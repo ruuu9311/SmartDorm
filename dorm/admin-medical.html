@@ -3,281 +3,1715 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+
   <title>緊急醫療監控 - 智慧宿舍</title>
+
+  <link rel="icon" type="image/png" href="./favicon.png?v=2">
+
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  >
+
   <script src="https://unpkg.com/lucide@latest"></script>
+
   <style>
-    body { font-family: 'Noto Sans TC', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-    /* 強力閃爍動畫 */
-    .alert-active { animation: alert-red 0.8s infinite alternate; }
-    @keyframes alert-red {
-      from { background-color: #fef2f2; border-color: #ef4444; box-shadow: 0 0 10px #f87171; }
-      to { background-color: #fee2e2; border-color: #b91c1c; box-shadow: 0 0 30px #ef4444; }
+    :root {
+      --admin-sidebar: #111827;
+      --admin-header: #172554;
+      --admin-primary: #1A237E;
+      --admin-text: #172033;
+      --admin-muted: #475569;
+      --admin-border: #DCE3ED;
+      --admin-surface: #F8FAFC;
+      --admin-accent: #FFB300;
     }
-    .pulse-icon { animation: pulse 1s infinite; }
-    @keyframes pulse {
-      0% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.2); opacity: 0.7; }
-      100% { transform: scale(1); opacity: 1; }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #FFFFFF;
+      color: var(--admin-text);
+      font-family:
+        "Noto Sans TC", system-ui, -apple-system,
+        BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font: inherit;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+
+    :focus-visible {
+      outline: 3px solid #6478CE;
+      outline-offset: 3px;
+    }
+
+    /* 側邊欄 */
+    #adminSidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      width: 256px;
+      max-width: 90vw;
+      border-right: 1px solid #253047;
+      background: var(--admin-sidebar);
+      color: #FFFFFF;
+      box-shadow: 5px 0 18px rgba(15, 23, 42, 0.08);
+      transition: transform 220ms ease;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 94px;
+      padding: 20px 18px;
+      border-bottom: 1px solid #283347;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 42px;
+      height: 42px;
+      border: 1px solid #35415A;
+      border-radius: 12px;
+      background: #FFFFFF;
+    }
+
+    .brand-logo img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+
+    .admin-nav {
+      flex: 1;
+      min-height: 0;
+      padding: 18px 12px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #475569 #111827;
+    }
+
+    .admin-nav a {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 47px;
+      margin-bottom: 5px;
+      padding: 12px 14px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: #CBD5E1;
+      font-size: 14px;
+      font-weight: 500;
+      transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease;
+    }
+
+    .admin-nav a svg {
+      flex-shrink: 0;
+    }
+
+    .admin-nav a:hover {
+      border-color: #36435C;
+      background: #1E293B;
+      color: #FFFFFF;
+    }
+
+    .admin-nav a.medical-link {
+      color: #FDA4AF;
+    }
+
+    .admin-nav a[aria-current="page"] {
+      border-color: #80404A;
+      background: #48232E;
+      color: #FFE4E6;
+      font-weight: 700;
+    }
+
+    .admin-nav a[aria-current="page"]::before {
+      content: "";
+      position: absolute;
+      left: -1px;
+      top: 12px;
+      bottom: 12px;
+      width: 3px;
+      border-radius: 999px;
+      background: #FB7185;
+    }
+
+    .sidebar-footer {
+      flex-shrink: 0;
+      padding: 16px 12px;
+      border-top: 1px solid #283347;
+    }
+
+    #logoutBtn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: #CBD5E1;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    #logoutBtn:hover {
+      background: #39202B;
+      color: #FDA4AF;
+    }
+
+    /* 主內容 */
+    .admin-content {
+      min-width: 0;
+      min-height: 100vh;
+      margin-left: 256px;
+      background: #FFFFFF;
+    }
+
+    .admin-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 126px;
+      padding: 22px 30px;
+      border-bottom: 1px solid #243667;
+      background: var(--admin-header);
+      color: #FFFFFF;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .header-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border: 1px solid #8F5365;
+      border-radius: 11px;
+      background: #6C3046;
+      color: #FFE4E6;
+    }
+
+    .admin-header h1 {
+      margin: 0;
+      color: #FFFFFF;
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: 0.02em;
+    }
+
+    .workspace {
+      width: 100%;
+      max-width: 1700px;
+      margin: 0 auto;
+      padding: 26px 30px 36px;
+    }
+
+    /* 音效提示 */
+    .audio-notice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 24px;
+      padding: 16px 18px;
+      border: 1px solid #D0DAF0;
+      border-radius: 12px;
+      background: #F1F5FF;
+    }
+
+    .audio-notice[hidden] {
+      display: none;
+    }
+
+    .audio-notice-text {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      min-width: 0;
+      color: #334776;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .audio-notice-text svg {
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+
+    .audio-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      min-height: 40px;
+      padding: 9px 16px;
+      border: 1px solid var(--admin-primary);
+      border-radius: 9px;
+      background: var(--admin-primary);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .audio-button:hover:not(:disabled) {
+      background: #11185E;
+    }
+
+    /* 區塊標題 */
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 14px;
+      color: var(--admin-text);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .section-title-danger {
+      color: #B42335;
+    }
+
+    .status-dot {
+      flex-shrink: 0;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #DC3545;
+      box-shadow: 0 0 0 4px #FDE8EC;
+    }
+
+    .active-section {
+      margin-bottom: 28px;
+    }
+
+    #activeAlerts {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* 緊急通報卡片 */
+    .alert-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 26px;
+      border: 2px solid #DC6A77;
+      border-left: 6px solid #C62D42;
+      border-radius: 15px;
+      background: #FFF5F6;
+      box-shadow: 0 5px 18px rgba(157, 30, 48, 0.07);
+    }
+
+    .alert-content {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .alert-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 66px;
+      height: 66px;
+      border: 1px solid #B42335;
+      border-radius: 17px;
+      background: #C62D42;
+      color: #FFFFFF;
+    }
+
+    .alert-title {
+      color: #A91F32;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .alert-student {
+      margin-top: 5px;
+      color: #8E2736;
+      font-size: 16px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .alert-student-id {
+      display: inline-block;
+      margin-left: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .alert-time {
+      margin-top: 6px;
+      color: #8C5360;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .alert-actions {
+      display: flex;
+      flex-shrink: 0;
+      gap: 10px;
+    }
+
+    .resolve-button,
+    .false-alarm-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 46px;
+      padding: 11px 18px;
+      border: 1px solid;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .resolve-button {
+      border-color: #B42335;
+      background: #B42335;
+      color: #FFFFFF;
+    }
+
+    .resolve-button:hover:not(:disabled) {
+      background: #941B2A;
+    }
+
+    .false-alarm-button {
+      border-color: #DEB2BA;
+      background: #FFFFFF;
+      color: #9F2435;
+    }
+
+    .false-alarm-button:hover:not(:disabled) {
+      background: #FCE7EB;
+    }
+
+    /* 處理紀錄 */
+    .admin-panel {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--admin-border);
+      border-radius: 15px;
+      background: #FFFFFF;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.035);
+    }
+
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 64px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--admin-border);
+      background: var(--admin-surface);
+      color: var(--admin-text);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .panel-heading svg {
+      flex-shrink: 0;
+      color: var(--admin-primary);
+    }
+
+    #historyCount {
+      flex-shrink: 0;
+      padding: 4px 11px;
+      border: 1px solid #D8DFF5;
+      border-radius: 999px;
+      background: #EEF1FF;
+      color: var(--admin-primary);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .table-scroll {
+      max-height: 560px;
+      overflow: auto;
+    }
+
+    .history-table {
+      width: 100%;
+      min-width: 700px;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .history-table th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--admin-border);
+      background: #F8FAFC;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .history-table td {
+      padding: 16px 18px;
+      border-bottom: 1px solid #E8EDF4;
+      color: #475569;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    .history-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .history-table tbody tr:hover {
+      background: #F8FAFC;
+    }
+
+    .history-name {
+      color: var(--admin-text);
+      font-size: 14px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .history-id {
+      margin-top: 3px;
+      color: #64748B;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .history-room {
+      color: var(--admin-primary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+    }
+
+    .history-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border: 1px solid #D0E7DA;
+      border-radius: 7px;
+      background: #EDF8F2;
+      color: #176344;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .history-badge-false {
+      border-color: #DCE3ED;
+      background: #F1F5F9;
+      color: #475569;
+    }
+
+    .empty-state {
+      padding: 50px 20px;
+      border: 1px solid var(--admin-border);
+      border-radius: 15px;
+      background: #F8FAFC;
+      color: #64748B;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .history-empty {
+      padding: 36px 20px !important;
+      color: #64748B;
+      text-align: center;
+    }
+
+    /* 手機選單 */
+    .mobile-menu-button {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border: 1px solid #455786;
+      border-radius: 10px;
+      background: #273B6B;
+      color: #FFFFFF;
+    }
+
+    #sidebarOverlay {
+      display: none;
+    }
+
+    @media (max-width: 1199px) {
+      .alert-card {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .alert-actions {
+        justify-content: flex-end;
+      }
+    }
+
+    @media (max-width: 1023px) {
+      #adminSidebar {
+        transform: translateX(-100%);
+      }
+
+      #adminSidebar.is-open {
+        transform: translateX(0);
+      }
+
+      #sidebarOverlay.is-open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        background: rgba(15, 23, 42, 0.5);
+      }
+
+      .admin-content {
+        margin-left: 0;
+      }
+
+      .mobile-menu-button {
+        display: inline-flex;
+      }
+
+      .admin-header {
+        min-height: 116px;
+        padding: 18px 20px;
+      }
+
+      .workspace {
+        padding: 20px;
+      }
+    }
+
+    @media (max-width: 639px) {
+      .admin-header {
+        align-items: flex-start;
+        gap: 10px;
+        padding: 16px;
+      }
+
+      .admin-header h1 {
+        font-size: 21px;
+      }
+
+      .header-icon {
+        width: 33px;
+        height: 33px;
+      }
+
+      .workspace {
+        padding: 16px;
+      }
+
+      .audio-notice {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+        padding: 15px;
+      }
+
+      .audio-button {
+        width: 100%;
+        min-height: 44px;
+      }
+
+      .alert-card {
+        padding: 20px 16px;
+      }
+
+      .alert-content {
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .alert-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+      }
+
+      .alert-icon svg {
+        width: 25px;
+        height: 25px;
+      }
+
+      .alert-title {
+        font-size: 21px;
+      }
+
+      .alert-student {
+        font-size: 14px;
+      }
+
+      .alert-student-id {
+        display: block;
+        margin: 3px 0 0;
+      }
+
+      .alert-actions {
+        gap: 8px;
+      }
+
+      .alert-actions button {
+        flex: 1;
+        min-width: 0;
+        padding-inline: 10px;
+        font-size: 13px;
+      }
+
+      .panel-heading {
+        min-height: 60px;
+        padding: 14px 16px;
+      }
+
+      .active-section {
+        margin-bottom: 22px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+        .history-heading {
+      flex-wrap: wrap;
+    }
+
+    .history-heading-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .history-tools {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex: 1;
+      gap: 12px;
+      min-width: 260px;
+    }
+
+    .history-search-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .history-search-icon {
+      position: absolute;
+      inset: 0 auto 0 12px;
+      display: flex;
+      align-items: center;
+      color: #64748B;
+      pointer-events: none;
+    }
+
+    .history-search-input {
+      display: block;
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 12px 9px 38px;
+      border: 1px solid #C7D2E1;
+      border-radius: 9px;
+      background: #FFFFFF;
+      color: var(--admin-text);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 400;
+      outline: none;
+      transition:
+        border-color 160ms ease,
+        box-shadow 160ms ease;
+    }
+
+    .history-search-input::placeholder {
+      color: #748297;
+    }
+
+    .history-search-input:focus {
+      border-color: var(--admin-primary);
+      box-shadow: 0 0 0 3px rgba(26, 35, 126, 0.1);
+    }
+
+    @media (max-width: 639px) {
+      .history-tools {
+        justify-content: space-between;
+        flex-basis: 100%;
+        min-width: 0;
+      }
+
+      .history-search-wrapper {
+        max-width: none;
+      }
+
+      .history-search-input {
+        font-size: 16px;
+      }
+    }
+        .history-table {
+      min-width: 880px;
+    }
+
+    .history-detail-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid #C9D3EF;
+      border-radius: 8px;
+      background: #EEF1FF;
+      color: var(--admin-primary);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition:
+        background-color 160ms ease,
+        color 160ms ease;
+    }
+
+    .history-detail-link:hover {
+      border-color: var(--admin-primary);
+      background: var(--admin-primary);
+      color: #FFFFFF;
     }
   </style>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen">
 
+<body>
   <div class="min-h-screen">
+    <div id="sidebarOverlay"></div>
+
     <!-- 側邊選單 -->
-    <aside class="fixed inset-y-0 z-50 flex w-64 flex-col border-r border-slate-800 bg-slate-950 p-6 text-white shadow-xl">
-      <div class="mb-8 flex items-center gap-3 border-b border-slate-800 pb-5">
-        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-500 to-cyan-400">
-          <i data-lucide="shield-check" class="h-5 w-5"></i>
+    <aside id="adminSidebar">
+      <div class="sidebar-brand">
+        <div class="flex min-w-0 items-center gap-3">
+          <div class="brand-logo">
+            <img src="./favicon.png" alt="">
+          </div>
+
+          <div class="min-w-0">
+            <p class="text-[10px] uppercase tracking-[0.15em] text-slate-300">
+              Smart Dormitory
+            </p>
+            <p class="whitespace-nowrap text-lg font-bold">
+              管理端後台
+            </p>
+          </div>
         </div>
-        <div>
-          <p class="text-[11px] uppercase tracking-[0.22em] text-slate-400">Smart Dormitory</p>
-          <p class="text-lg font-bold">管理端後台</p>
-        </div>
+
+        <button
+          id="sidebarClose"
+          type="button"
+          aria-label="關閉選單"
+          class="mobile-menu-button"
+        >
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
       </div>
 
-      <nav class="flex-1 space-y-1 text-sm">
-        <a
-          href="./admin-dashboard.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-        >
+      <nav class="admin-nav">
+        <a href="./admin-dashboard.html">
           <i data-lucide="layout-dashboard" class="h-4 w-4"></i>
           <span>數據概覽</span>
         </a>
 
-        <a
-          href="./admin-students.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-        >
+        <a href="./admin-students.html">
           <i data-lucide="users" class="h-4 w-4"></i>
           <span>學生名單管理</span>
         </a>
 
-        <a
-          href="./admin-face-records.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-        >
+        <a href="./admin-face-records.html">
           <i data-lucide="scan-face" class="h-4 w-4"></i>
           <span>人臉識別紀錄</span>
         </a>
 
-        <a
-          href="./admin-package.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-        >
+        <a href="./admin-package.html">
           <i data-lucide="package" class="h-4 w-4"></i>
           <span>包裹入庫登記</span>
         </a>
 
-        <a
-          href="./admin-visitor.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-        >
+        <a href="./admin-visitor.html">
           <i data-lucide="user-plus" class="h-4 w-4"></i>
           <span>訪客申請審核</span>
         </a>
 
-        <a
-          href="./admin-maintenance.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-        >
+        <a href="./admin-maintenance.html">
           <i data-lucide="wrench" class="h-4 w-4"></i>
           <span>設備報修處理</span>
         </a>
 
         <a
           href="./admin-medical.html"
+          class="medical-link"
           aria-current="page"
-          class="flex items-center gap-3 rounded-xl bg-red-900/40 px-4 py-3 font-semibold text-red-300 ring-1 ring-red-800/60"
         >
           <i data-lucide="ambulance" class="h-4 w-4"></i>
           <span>緊急醫療監控</span>
         </a>
       </nav>
 
-      <button
-        id="logoutBtn"
-        type="button"
-        class="mt-6 flex items-center gap-3 border-t border-slate-800 px-4 pt-4 text-xs text-slate-500 hover:text-red-400"
-      >
-        <i data-lucide="log-out" class="h-4 w-4"></i>
-        <span>安全登出</span>
-      </button>
+      <div class="sidebar-footer">
+        <button id="logoutBtn" type="button">
+          <i data-lucide="log-out" class="h-4 w-4"></i>
+          <span>安全登出</span>
+        </button>
+      </div>
     </aside>
 
     <!-- 主內容 -->
-    <main class="ml-64 p-6 lg:p-10">
-      <div class="max-w-6xl">
-        <div class="mb-10 flex items-center gap-4 border-b border-slate-800 pb-6">
-          <div class="bg-red-600 p-3 rounded-2xl shadow-lg shadow-red-900/20 pulse-icon">
-            <i data-lucide="ambulance" class="w-8 h-8 text-white"></i>
-          </div>
-          <div>
-            <h1 class="text-3xl font-bold tracking-tight text-white">醫療緊急通報中心</h1>
-            <p class="text-slate-400 text-sm">即時監控全校舍求助訊號 (24H)</p>
-          </div>
-        </div>
+    <div id="adminContent" class="admin-content">
+      <header class="admin-header">
+        <button
+          id="sidebarOpen"
+          type="button"
+          aria-label="開啟選單"
+          aria-controls="adminSidebar"
+          aria-expanded="false"
+          class="mobile-menu-button"
+        >
+          <i data-lucide="menu" class="h-5 w-5"></i>
+        </button>
 
-        <div id="audioNotice" class="mb-6 bg-blue-900/30 border border-blue-500/50 p-4 rounded-2xl text-blue-200 text-sm flex items-center justify-between">
-          <p class="flex items-center gap-2">
-            <i data-lucide="volume-2" class="w-4 h-4"></i> 瀏覽器音效功能檢查：請點擊右側按鈕以確保警報聲可正常播放。
+        <div class="min-w-0">
+          <p class="text-[10px] uppercase tracking-[0.2em] text-slate-300 sm:text-xs">
+            Emergency Medical Monitoring
           </p>
-          <button onclick="enableAudio()" class="bg-blue-600 text-white px-4 py-1 rounded-lg text-xs font-bold hover:bg-blue-500 transition-colors">測試音效</button>
+
+          <div class="mt-2 flex items-center gap-3">
+            <div class="header-icon">
+              <i data-lucide="ambulance" class="h-5 w-5"></i>
+            </div>
+
+            <h1>醫療緊急通報中心</h1>
+          </div>
+
+          <p class="mt-2 text-xs text-slate-200 sm:text-sm">
+            即時監控全校舍求助訊號 (24H)
+          </p>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <!-- 音效提示 -->
+        <div id="audioNotice" class="audio-notice">
+          <div class="audio-notice-text">
+            <i data-lucide="volume-2" class="h-4 w-4"></i>
+
+            <p id="audioNoticeText">
+              瀏覽器音效功能檢查：請點擊右側按鈕以確保警報聲可正常播放。
+            </p>
+          </div>
+
+          <button
+            id="enableAudioBtn"
+            type="button"
+            class="audio-button"
+          >
+            測試音效
+          </button>
         </div>
 
-        <section class="mb-12">
-          <h2 class="text-red-500 font-bold mb-4 flex items-center gap-2 uppercase tracking-widest text-sm">
-            <span class="w-2 h-2 bg-red-500 rounded-full animate-ping"></span> 正在發生的求助案件
+        <!-- 目前通報 -->
+        <section class="active-section">
+          <h2 class="section-title section-title-danger">
+            <span class="status-dot" aria-hidden="true"></span>
+            正在發生的求助案件
           </h2>
-          <div id="activeAlerts" class="space-y-6">
-            <div class="bg-slate-800/50 p-20 text-center rounded-3xl border border-slate-700 text-slate-500 italic">
-              目前暫無緊急求助訊號，系統持續監視中...
+
+          <div id="activeAlerts" aria-busy="true">
+            <div class="empty-state">
+              正在讀取緊急求助訊號…
             </div>
           </div>
         </section>
 
-        <section>
-          <h2 class="text-slate-400 font-bold mb-4 flex items-center gap-2 uppercase tracking-widest text-sm">
-            <i data-lucide="history" class="w-4 h-4"></i> 最近處理紀錄 (今日)
-          </h2>
-          <div class="bg-slate-800 rounded-3xl border border-slate-700 overflow-hidden shadow-2xl">
-            <table class="w-full text-left">
-              <thead class="bg-slate-700/50 text-slate-400 text-xs uppercase">
+        <!-- 處理紀錄 -->
+        <section class="admin-panel">
+          <div class="panel-heading history-heading">
+            <div class="history-heading-title">
+              <i data-lucide="history" class="h-5 w-5"></i>
+              <h2>最近處理紀錄</h2>
+            </div>
+
+            <div class="history-tools">
+              <span id="historyCount" aria-live="polite">
+                共 0 筆
+              </span>
+
+              <div class="history-search-wrapper">
+                <span class="history-search-icon">
+                  <i
+                    data-lucide="search"
+                    class="h-4 w-4"
+                    aria-hidden="true"
+                  ></i>
+                </span>
+
+                <input
+                  id="historySearch"
+                  type="search"
+                  class="history-search-input"
+                  placeholder="搜尋姓名、學號、房號…"
+                  aria-label="搜尋醫療通報處理紀錄"
+                  aria-controls="historyList"
+                  autocomplete="off"
+                >
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="table-scroll"
+            tabindex="0"
+            role="region"
+            aria-label="醫療通報處理紀錄"
+          >
+            <table class="history-table">
+              <thead>
                 <tr>
-                  <th class="p-4">通報時間</th>
-                  <th class="p-4">學生資訊</th>
-                  <th class="p-4">房號-床號</th>
-                  <th class="p-4">處置進度</th>
-                  <th class="p-4">反應時間</th>
+                  <th scope="col">通報時間</th>
+                  <th scope="col">學生資訊</th>
+                  <th scope="col">房號</th>
+                  <th scope="col">床號</th>
+                  <th scope="col">處置進度</th>
+                  <th scope="col">處理時間</th>
+                  <th scope="col">操作</th>
                 </tr>
               </thead>
-              <tbody id="historyList" class="text-sm divide-y divide-slate-700/50">
+
+              <tbody id="historyList">
+                <tr>
+                  <td colspan="7" class="history-empty">
+                    正在讀取處理紀錄…
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
         </section>
-      </div>
-    </main>
+      </main>
+    </div>
   </div>
 
-  <audio id="alarmSound" src="https://assets.mixkit.co/active_storage/sfx/995/995-preview.mp3" preload="auto" loop></audio>
+  <audio
+    id="alarmSound"
+    src="https://assets.mixkit.co/active_storage/sfx/995/995-preview.mp3"
+    preload="auto"
+    loop
+  ></audio>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
-    import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
-    import { getFirestore, collection, doc, onSnapshot, updateDoc, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+    import {
+      initializeApp
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
 
-    const firebaseConfig = { 
-      apiKey: "AIzaSyAs6t5RsKjIr0mJEI6gnk579AIcG-_FJ_I", 
-      authDomain: "smartdorm-3ab79.firebaseapp.com", 
-      projectId: "smartdorm-3ab79", 
-      storageBucket: "smartdorm-3ab79.firebasestorage.app", 
-      messagingSenderId: "240227925869", 
-      appId: "1:240227925869:web:5a71f95a2f18bef1972464" 
+    import {
+      getAuth,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+
+    import {
+      getFirestore,
+      collection,
+      doc,
+      onSnapshot,
+      updateDoc,
+      query,
+      orderBy,
+      limit
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAs6t5RsKjIr0mJEI6gnk579AIcG-_FJ_I",
+      authDomain: "smartdorm-3ab79.firebaseapp.com",
+      projectId: "smartdorm-3ab79",
+      storageBucket: "smartdorm-3ab79.firebasestorage.app",
+      messagingSenderId: "240227925869",
+      appId: "1:240227925869:web:5a71f95a2f18bef1972464"
     };
+
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const auth = getAuth(app);
 
-    // 管理員權限檢查（與其他管理頁一致）
-    if (localStorage.getItem('userRole') !== 'admin') {
-      window.location.href = './login.html';
+    // 前端角色檢查；實際資料權限仍須由 Security Rules 控制。
+    if (localStorage.getItem("userRole") !== "admin") {
+      window.location.replace("./login.html");
+    } else {
+      initializeAdminPage();
     }
 
-    const alarm = document.getElementById('alarmSound');
-    window.enableAudio = () => {
-      alarm.play().then(() => {
-        alarm.pause(); alarm.currentTime = 0;
-        alert("音效功能已啟用！當有緊急通報時將會播放警報聲。");
-        document.getElementById('audioNotice').classList.add('hidden');
+    function initializeAdminPage() {
+      let disposed = false;
+
+      function refreshIcons() {
+        if (window.lucide) {
+          window.lucide.createIcons();
+        }
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "").replace(
+          /[&<>"']/g,
+          character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+          }[character])
+        );
+      }
+
+      function dateText(value) {
+        if (typeof value?.toDate === "function") {
+          return value.toDate().toLocaleString("zh-TW");
+        }
+
+        if (
+          value === null ||
+          value === undefined ||
+          value === ""
+        ) {
+          return "處理中…";
+        }
+
+        return String(value);
+      }
+
+      function roomBedText(data) {
+        const room = String(data.room ?? "").trim();
+        const bed = String(data.bed ?? "").trim();
+
+        return [room, bed].filter(Boolean).join("-") || "—";
+      }
+
+      // createdAt 尚未寫入時，視為剛建立並排在最前面。
+      function recordMillis(data) {
+        return data.createdAt?.toMillis?.() ?? Date.now();
+      }
+
+      // 手機版側邊選單
+      const sidebar = document.getElementById("adminSidebar");
+      const sidebarOverlay =
+        document.getElementById("sidebarOverlay");
+      const sidebarOpen = document.getElementById("sidebarOpen");
+      const sidebarClose = document.getElementById("sidebarClose");
+      const adminContent = document.getElementById("adminContent");
+      const desktop = window.matchMedia("(min-width: 1024px)");
+
+      let menuOpen = false;
+
+      function syncSidebar() {
+        const mobile = !desktop.matches;
+        const opened = mobile && menuOpen;
+
+        sidebar.classList.toggle("is-open", opened);
+        sidebarOverlay.classList.toggle("is-open", opened);
+
+        document.body.style.overflow = opened ? "hidden" : "";
+        sidebar.inert = mobile && !menuOpen;
+        adminContent.inert = opened;
+
+        sidebarOpen.setAttribute(
+          "aria-expanded",
+          String(opened)
+        );
+      }
+
+      function closeSidebar(restoreFocus = true) {
+        const wasOpen = menuOpen;
+
+        menuOpen = false;
+        syncSidebar();
+
+        if (restoreFocus && wasOpen && !desktop.matches) {
+          sidebarOpen.focus();
+        }
+      }
+
+      sidebarOpen.addEventListener("click", () => {
+        menuOpen = true;
+        syncSidebar();
+        sidebarClose.focus();
       });
-    };
 
-    // 監聽緊急醫療通報
-    onSnapshot(query(collection(db, 'medical'), orderBy('createdAt', 'desc')), (snap) => {
-      const activeContainer = document.getElementById('activeAlerts');
-      const historyContainer = document.getElementById('historyList');
-      
-      let activeHTML = '';
-      let historyHTML = '';
-      let hasEmergency = false;
+      sidebarClose.addEventListener("click", () => {
+        closeSidebar();
+      });
 
-      snap.forEach(d => {
-        const m = d.data();
-        const time = m.createdAt?.toDate().toLocaleTimeString() || '處理中...';
+      sidebarOverlay.addEventListener("click", () => {
+        closeSidebar();
+      });
 
-        if (m.status === 'processing') {
-          hasEmergency = true;
-          activeHTML += `
-            <div class="alert-active p-8 rounded-3xl border-2 flex flex-col md:flex-row justify-between items-center gap-6">
-              <div class="flex items-center gap-6">
-                <div class="bg-red-600 text-white p-5 rounded-full pulse-icon shadow-lg">
-                  <i data-lucide="alert-circle" class="w-10 h-10"></i>
-                </div>
-                <div>
-                  <h3 class="text-3xl font-black text-red-700">緊急求助中</h3>
-                  <p class="text-red-600 font-bold text-lg">${m.room} 房 - ${m.name} (${m.studentId})</p>
-                  <p class="text-red-500/70 text-sm">發出時間：${time}</p>
-                </div>
-              </div>
-              <div class="flex gap-4 w-full md:w-auto">
-                <button onclick="resolveMedical('${d.id}', '已派人前往')" class="flex-1 md:flex-none bg-red-700 text-white px-8 py-4 rounded-2xl font-bold hover:bg-red-800 transition-all shadow-xl shadow-red-900/40">
-                  確認處理
-                </button>
-                <button onclick="resolveMedical('${d.id}', '誤報')" class="flex-1 md:flex-none bg-white/20 text-red-900 px-6 py-4 rounded-2xl font-bold border border-red-200">
-                  誤報排除
-                </button>
-              </div>
-            </div>`;
-        } else {
-          historyHTML += `
-            <tr class="hover:bg-slate-700/30 transition-colors">
-              <td class="p-4 text-slate-500">${time}</td>
-              <td class="p-4"><p class="font-bold">${m.name}</p><p class="text-xs text-slate-500">${m.studentId}</p></td>
-              <td class="p-4 font-mono">${m.room}</td>
-              <td class="p-4"><span class="bg-emerald-500/10 text-emerald-500 px-3 py-1 rounded-full text-xs font-bold border border-emerald-500/20">${m.notes || '完成處置'}</span></td>
-              <td class="p-4 text-slate-500">${m.responseTime || '--'}</td>
-            </tr>`;
+      document.querySelectorAll(".admin-nav a").forEach(link => {
+        link.addEventListener("click", () => {
+          closeSidebar(false);
+        });
+      });
+
+      desktop.addEventListener("change", () => {
+        closeSidebar(false);
+      });
+
+      document.addEventListener("keydown", event => {
+        if (!menuOpen || desktop.matches) return;
+
+        if (event.key === "Escape") {
+          closeSidebar();
+          return;
+        }
+
+        if (event.key !== "Tab") return;
+
+        const elements = Array.from(
+          sidebar.querySelectorAll(
+            "a[href], button:not([disabled])"
+          )
+        ).filter(element => element.getClientRects().length);
+
+        const first = elements[0];
+        const last = elements[elements.length - 1];
+
+        if (!first || !last) return;
+
+        if (
+          event.shiftKey &&
+          document.activeElement === first
+        ) {
+          event.preventDefault();
+          last.focus();
+        } else if (
+          !event.shiftKey &&
+          document.activeElement === last
+        ) {
+          event.preventDefault();
+          first.focus();
         }
       });
 
-      activeContainer.innerHTML = activeHTML || '<div class="bg-slate-800/50 p-20 text-center rounded-3xl border border-slate-700 text-slate-500 italic">目前暫無緊急求助訊號，系統持續監視中...</div>';
-      historyContainer.innerHTML = historyHTML || '<tr><td colspan="5" class="p-8 text-center text-slate-600">尚無今日處置紀錄</td></tr>';
+      syncSidebar();
+
+      // 音效控制
+      const alarm = document.getElementById("alarmSound");
+      const audioNotice = document.getElementById("audioNotice");
+      const audioNoticeText =
+        document.getElementById("audioNoticeText");
+      const enableAudioBtn =
+        document.getElementById("enableAudioBtn");
+
+      let hasEmergency = false;
+      let audioTestTimer = null;
+
+      function stopAlarm() {
+        alarm.pause();
+        alarm.currentTime = 0;
+      }
+
+      async function playEmergencyAlarm() {
+        try {
+          await alarm.play();
+
+          if (disposed || !hasEmergency) {
+            stopAlarm();
+          }
+        } catch (error) {
+          if (disposed || !hasEmergency) return;
+
+          audioNotice.hidden = false;
+          audioNoticeText.textContent =
+            "目前有緊急求助，但警報音效尚未成功播放，請點擊「測試音效」。";
+        }
+      }
+
+      enableAudioBtn.addEventListener("click", async () => {
+        enableAudioBtn.disabled = true;
+
+        if (audioTestTimer !== null) {
+          clearTimeout(audioTestTimer);
+          audioTestTimer = null;
+        }
+
+        try {
+          await alarm.play();
+
+          if (disposed) {
+            stopAlarm();
+            return;
+          }
+
+          audioNotice.hidden = true;
+
+          // 有通報時持續播放，不因測試音效而關閉警報。
+          if (!hasEmergency) {
+            audioTestTimer = setTimeout(() => {
+              audioTestTimer = null;
+
+              if (!hasEmergency) {
+                stopAlarm();
+              }
+            }, 1000);
+          }
+        } catch (error) {
+          audioNotice.hidden = false;
+          audioNoticeText.textContent =
+            "音效播放失敗，請確認裝置音量、音訊檔案與瀏覽器播放權限後再試。";
+        } finally {
+          enableAudioBtn.disabled = false;
+        }
+      });
+
+      // 醫療通報
+      const activeContainer =
+        document.getElementById("activeAlerts");
+      const historyContainer =
+        document.getElementById("historyList");
+      const historyCount = document.getElementById("historyCount");
       
-      // 自動警鈴邏輯
-      if (hasEmergency) {
-        alarm.play().catch(() => {}); // 嘗試播放，若被瀏覽器擋下則靜默
-      } else {
-        alarm.pause(); alarm.currentTime = 0;
-      }
-      lucide.createIcons();
-    });
+      const historySearch =
+        document.getElementById("historySearch");
 
-    // 處理通報
-    window.resolveMedical = async (id, note) => {
-      const now = new Date();
-      if(confirm('確認已聯繫校安人員或救護單位？')) {
-        await updateDoc(doc(db, 'medical', id), {
-          status: 'completed',
-          notes: note,
-          responseTime: now.toLocaleTimeString()
+      function normalizeSearchText(value) {
+        return String(value ?? "")
+          .normalize("NFKC")
+          .toLowerCase()
+          .trim();
+      }
+
+      historySearch.addEventListener("input", () => {
+        if (disposed) return;
+        renderMedicalRecords();
+      });
+
+      let medicalRecords = [];
+      const resolvingIds = new Set();
+
+      // 即時自動整理：進行中置頂，處理紀錄由新到舊排序。
+      function renderMedicalRecords() {
+        const sortedRecords = [...medicalRecords].sort(
+          (a, b) => recordMillis(b.data) - recordMillis(a.data)
+        );
+
+        const activeRecords = sortedRecords.filter(
+          record => record.data.status === "processing"
+        );
+
+                // 搜尋不影響正在發生的求助案件。
+        const allHistoryRecords = sortedRecords.filter(
+          record => record.data.status !== "processing"
+        );
+
+        const keyword = normalizeSearchText(
+          historySearch.value
+        );
+
+        const keywords = keyword
+          ? keyword.split(/\s+/).filter(Boolean)
+          : [];
+
+        const historyRecords = allHistoryRecords.filter(
+          ({ data }) => {
+            if (!keywords.length) return true;
+
+            const searchableText = normalizeSearchText(
+              [
+                data.name,
+                data.studentId,
+                data.room,
+                data.bed,
+                roomBedText(data),
+                data.notes || "完成處置",
+                data.status,
+                data.status === "completed" ? "已處理 已完成" : "",
+                dateText(data.createdAt),
+                data.responseTime
+              ]
+                .map(value => String(value ?? ""))
+                .join(" ")
+            );
+
+            // 每個關鍵字都必須符合，可分別出現在不同欄位。
+            return keywords.every(word =>
+              searchableText.includes(word)
+            );
+          }
+        );
+
+        historyCount.textContent = keyword
+          ? `${historyRecords.length} / ${allHistoryRecords.length} 筆`
+          : `共 ${allHistoryRecords.length} 筆`;
+
+
+        hasEmergency = activeRecords.length > 0;
+
+        activeContainer.setAttribute("aria-busy", "false");
+
+        activeContainer.innerHTML = activeRecords.map(
+          ({ id, data }) => {
+            const resolving = resolvingIds.has(id);
+
+            return `
+              <article class="alert-card">
+                <div class="alert-content">
+                  <div class="alert-icon">
+                    <i
+                      data-lucide="circle-alert"
+                      class="h-8 w-8"
+                    ></i>
+                  </div>
+
+                  <div class="min-w-0">
+                    <h3 class="alert-title">緊急求助中</h3>
+
+                    <p class="alert-student">
+                      ${escapeHtml(roomBedText(data))}
+                      房／床
+                      －
+                      ${escapeHtml(data.name || "—")}
+
+                      <span class="alert-student-id">
+                        ${escapeHtml(data.studentId || "—")}
+                      </span>
+                    </p>
+
+                    <p class="alert-time">
+                      發出時間：${escapeHtml(
+                        dateText(data.createdAt)
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                <div class="alert-actions">
+                  <button
+                    type="button"
+                    class="resolve-button"
+                    data-medical-id="${escapeHtml(id)}"
+                    data-note="已派人前往"
+                    ${resolving ? "disabled" : ""}
+                  >
+                    <i
+                      data-lucide="check-circle-2"
+                      class="h-4 w-4"
+                    ></i>
+
+                    ${resolving ? "處理中…" : "確認處理"}
+                  </button>
+
+                  <button
+                    type="button"
+                    class="false-alarm-button"
+                    data-medical-id="${escapeHtml(id)}"
+                    data-note="誤報"
+                    ${resolving ? "disabled" : ""}
+                  >
+                    誤報排除
+                  </button>
+                </div>
+              </article>
+            `;
+          }
+        ).join("") || `
+          <div class="empty-state">
+            目前暫無緊急求助訊號，系統持續監視中...
+          </div>
+        `;
+
+        historyContainer.innerHTML = historyRecords.map(
+          ({ id, data }) => {
+            const studentId =
+              String(data.studentId ?? "").trim();
+
+            const room =
+              String(data.room ?? "").trim();
+
+            const bed =
+              String(data.bed ?? "").trim();
+
+            const params = new URLSearchParams();
+
+            if (studentId) {
+              params.set("studentId", studentId);
+            }
+
+            if (room) {
+              params.set("room", room);
+            }
+
+            if (bed) {
+              params.set("bed", bed);
+            }
+
+            params.set("medicalId", id);
+
+            const studentPageUrl =
+              `./admin-students.html?${params.toString()}`;
+
+            return `
+              <tr>
+                <td>
+                  ${escapeHtml(dateText(data.createdAt))}
+                </td>
+
+                <td>
+                  <p class="history-name">
+                    ${escapeHtml(data.name || "—")}
+                  </p>
+
+                  <p class="history-id">
+                    ${escapeHtml(studentId || "—")}
+                  </p>
+                </td>
+
+                <td>
+                  <span class="history-room">
+                    ${escapeHtml(room || "—")}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="history-room">
+                    ${escapeHtml(bed || "未記錄")}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="history-badge ${
+                    data.notes === "誤報"
+                      ? "history-badge-false"
+                      : ""
+                  }">
+                    ${escapeHtml(data.notes || "完成處置")}
+                  </span>
+                </td>
+
+                <td>
+                  ${escapeHtml(data.responseTime || "--")}
+                </td>
+
+                <td>
+                  <a
+                    href="${escapeHtml(studentPageUrl)}"
+                    class="history-detail-link"
+                    aria-label="${escapeHtml(
+                      `前往名單管理查看${data.name || studentId || "學生"}的基本資料`
+                    )}"
+                  >
+                    詳細資訊
+                  </a>
+                </td>
+              </tr>
+            `;
+          }
+        ).join("") || `
+          <tr>
+            <td colspan="7" class="history-empty">
+              ${
+                keywords.length
+                  ? "查無符合關鍵字的處理紀錄"
+                  : "尚無處置紀錄"
+              }
+            </td>
+          </tr>
+        `;
+
+        refreshIcons();
+      }
+
+      const unsubscribeMedical = onSnapshot(
+        query(
+          collection(db, "medical"),
+          orderBy("createdAt", "desc"),
+          limit(200)
+        ),
+        snap => {
+          if (disposed) return;
+
+          medicalRecords = snap.docs.map(item => ({
+            id: item.id,
+            data: item.data()
+          }));
+
+          renderMedicalRecords();
+
+          if (hasEmergency) {
+            if (audioTestTimer !== null) {
+              clearTimeout(audioTestTimer);
+              audioTestTimer = null;
+            }
+
+            playEmergencyAlarm();
+          } else {
+            stopAlarm();
+          }
+        },
+        error => {
+          if (disposed) return;
+
+          console.error("讀取醫療通報失敗：", error);
+
+          activeContainer.setAttribute("aria-busy", "false");
+          activeContainer.innerHTML = `
+            <div class="empty-state">
+              醫療通報連線中斷，無法確認目前求助狀態。
+              請重新整理並確認登入狀態與存取權限。
+            </div>
+          `;
+
+          historyContainer.innerHTML = `
+            <tr>
+              <td colspan="5" class="history-empty">
+                無法讀取處理紀錄
+              </td>
+            </tr>
+          `;
+
+          // 若先前已有緊急通報，不因讀取失敗而關閉警報。
+        }
+      );
+
+      // 處理通報
+      async function resolveMedical(id, note) {
+        if (resolvingIds.has(id)) return;
+
+        if (note !== "已派人前往" && note !== "誤報") {
+          return;
+        }
+
+        const record = medicalRecords.find(
+          item => item.id === id
+        );
+
+        if (!record || record.data.status !== "processing") {
+          return;
+        }
+
+        const question = note === "誤報"
+          ? "確認已查證此通報為誤報，並排除此案件？"
+          : "確認已聯繫校安人員或救護單位？";
+
+        if (!confirm(question)) return;
+
+        resolvingIds.add(id);
+        renderMedicalRecords();
+
+        try {
+          await updateDoc(doc(db, "medical", id), {
+            status: "completed",
+            notes: note,
+            responseTime: new Date().toLocaleTimeString("zh-TW")
+          });
+        } catch (error) {
+          console.error("更新醫療通報失敗：", error);
+          alert("更新失敗：" + error.message);
+        } finally {
+          resolvingIds.delete(id);
+
+          if (!disposed) {
+            renderMedicalRecords();
+          }
+        }
+      }
+
+      activeContainer.addEventListener("click", event => {
+        const button = event.target.closest(
+          "button[data-medical-id][data-note]"
+        );
+
+        if (!button || button.disabled) return;
+
+        resolveMedical(
+          button.dataset.medicalId,
+          button.dataset.note
+        );
+      });
+
+      // 登出
+      document.getElementById("logoutBtn")
+        .addEventListener("click", async () => {
+          disposed = true;
+          unsubscribeMedical();
+
+          if (audioTestTimer !== null) {
+            clearTimeout(audioTestTimer);
+            audioTestTimer = null;
+          }
+
+          stopAlarm();
+
+          try {
+            await signOut(auth);
+          } catch (error) {
+            console.error("Firebase 登出失敗：", error);
+          } finally {
+            localStorage.clear();
+            window.location.href = "./login.html";
+          }
         });
-      }
-    };
 
-    // 登出（同時登出 Firebase 管理員驗證）
-    document.getElementById('logoutBtn').onclick = async () => {
-      try {
-        await signOut(auth);
-      } finally {
-        localStorage.clear();
-        window.location.href = './login.html';
-      }
-    };
-
-    lucide.createIcons();
+      refreshIcons();
+    }
   </script>
 </body>
 </html>

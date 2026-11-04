@@ -3,361 +3,1561 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+
   <title>維修管理 - 智慧宿舍系統</title>
+
+  <link rel="icon" type="image/png" href="./favicon.png?v=2">
+
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
   <script src="https://unpkg.com/lucide@latest"></script>
+
   <style>
-    body { font-family: 'Noto Sans TC', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-  </style>
-</head>
-<body class="bg-slate-100 text-slate-900">
+    :root {
+      --admin-sidebar: #111827;
+      --admin-header: #172554;
+      --admin-primary: #1A237E;
+      --admin-text: #172033;
+      --admin-muted: #475569;
+      --admin-border: #DCE3ED;
+      --admin-surface: #F8FAFC;
+      --admin-accent: #FFB300;
+    }
 
-<div class="min-h-screen">
-  <!-- 側邊選單 -->
-  <aside class="fixed inset-y-0 z-50 flex w-64 flex-col bg-slate-950 p-6 text-white shadow-xl">
-    <div class="mb-8 flex items-center gap-3 border-b border-slate-800 pb-5">
-      <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-500 to-cyan-400">
-        <i data-lucide="shield-check" class="h-5 w-5"></i>
-      </div>
-      <div>
-        <p class="text-[11px] uppercase tracking-[0.22em] text-slate-400">Smart Dormitory</p>
-        <p class="text-lg font-bold">管理端後台</p>
-      </div>
-    </div>
+    * {
+      box-sizing: border-box;
+    }
 
-    <nav class="flex-1 space-y-1 text-sm">
-      <a
-        href="./admin-dashboard.html"
-        class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-      >
-        <i data-lucide="layout-dashboard" class="h-4 w-4"></i>
-        <span>數據概覽</span>
-      </a>
+    body {
+      margin: 0;
+      background: #FFFFFF;
+      color: var(--admin-text);
+      font-family:
+        "Noto Sans TC", system-ui, -apple-system,
+        BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
 
-      <a
-        href="./admin-students.html"
-        class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-      >
-        <i data-lucide="users" class="h-4 w-4"></i>
-        <span>學生名單管理</span>
-      </a>
+    button,
+    input {
+      font: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-      <a
-        href="./admin-face-records.html"
-        class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-      >
-        <i data-lucide="scan-face" class="h-4 w-4"></i>
-        <span>人臉識別紀錄</span>
-      </a>
+    button {
+      touch-action: manipulation;
+    }
 
-      <a
-        href="./admin-package.html"
-        class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-      >
-        <i data-lucide="package" class="h-4 w-4"></i>
-        <span>包裹入庫登記</span>
-      </a>
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
 
-      <a
-        href="./admin-visitor.html"
-        class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-      >
-        <i data-lucide="user-plus" class="h-4 w-4"></i>
-        <span>訪客申請審核</span>
-      </a>
+    :focus-visible {
+      outline: 3px solid #6478CE;
+      outline-offset: 3px;
+    }
 
-      <a
-        href="./admin-maintenance.html"
-        aria-current="page"
-        class="flex items-center gap-3 rounded-xl bg-slate-800 px-4 py-3 font-semibold text-white ring-1 ring-slate-700"
-      >
-        <i data-lucide="wrench" class="h-4 w-4"></i>
-        <span>設備報修處理</span>
-      </a>
+    /* 側邊欄 */
+    #adminSidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      width: 256px;
+      max-width: 90vw;
+      border-right: 1px solid #253047;
+      background: var(--admin-sidebar);
+      color: #FFFFFF;
+      box-shadow: 5px 0 18px rgba(15, 23, 42, 0.08);
+      transition: transform 220ms ease;
+    }
 
-      <a
-        href="./admin-medical.html"
-        class="flex items-center gap-3 rounded-xl px-4 py-3 text-red-400 transition hover:bg-red-900/40"
-      >
-        <i data-lucide="ambulance" class="h-4 w-4"></i>
-        <span>緊急醫療監控</span>
-      </a>
-    </nav>
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 94px;
+      padding: 20px 18px;
+      border-bottom: 1px solid #283347;
+    }
 
-    <button
-      id="logoutBtn"
-      type="button"
-      class="mt-6 flex items-center gap-3 border-t border-slate-800 px-4 pt-4 text-xs text-slate-500 hover:text-red-400"
-    >
-      <i data-lucide="log-out" class="h-4 w-4"></i>
-      <span>安全登出</span>
-    </button>
-  </aside>
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 42px;
+      height: 42px;
+      border: 1px solid #35415A;
+      border-radius: 12px;
+      background: #FFFFFF;
+    }
 
-  <!-- 主內容 -->
-  <main class="ml-64 p-6 lg:p-10">
-    <header class="mb-8">
-      <p class="text-xs uppercase tracking-[0.2em] text-slate-400">Maintenance Management</p>
-      <h1 class="mt-1 flex items-center gap-2 text-3xl font-bold">
-        <i data-lucide="wrench" class="h-7 w-7 text-orange-600"></i> 維修報修管理
-      </h1>
-      <p class="mt-2 text-sm text-slate-500">即時接收學生報修，點擊「完成」更新狀態</p>
-    </header>
+    .brand-logo img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
 
-    <!-- 統計卡 -->
-    <div class="mb-8 grid grid-cols-1 gap-4 md:grid-cols-3">
-      <div class="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div>
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">房間報修</p>
-          <p id="roomCount" class="text-3xl font-bold text-orange-600">0</p>
-        </div>
-        <i data-lucide="home" class="h-12 w-12 text-slate-100"></i>
-      </div>
-      <div class="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div>
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">公共區域</p>
-          <p id="publicCount" class="text-3xl font-bold text-blue-600">0</p>
-        </div>
-        <i data-lucide="building-2" class="h-12 w-12 text-slate-100"></i>
-      </div>
-      <div class="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div>
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">已完成</p>
-          <p id="doneCount" class="text-3xl font-bold text-emerald-600">0</p>
-        </div>
-        <i data-lucide="check-circle-2" class="h-12 w-12 text-slate-100"></i>
-      </div>
-    </div>
+    .admin-nav {
+      flex: 1;
+      min-height: 0;
+      padding: 18px 12px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #475569 #111827;
+    }
 
-    <!-- 分頁切換 -->
-    <div class="mb-4 flex gap-2">
-      <button id="tabPending" onclick="showTab('pending')"
-        class="rounded-xl bg-orange-500 px-4 py-2 text-sm font-bold text-white transition-all">
-        待處理
-      </button>
-      <button id="tabDone" onclick="showTab('done')"
-        class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-500 transition-all">
-        已完成
-      </button>
-    </div>
+    .admin-nav a {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 47px;
+      margin-bottom: 5px;
+      padding: 12px 14px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: #CBD5E1;
+      font-size: 14px;
+      font-weight: 500;
+      transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease;
+    }
 
-    <!-- 列表 -->
-    <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-      <div class="flex items-center justify-between border-b bg-slate-50 p-5">
-        <span id="listTitle" class="font-bold text-slate-700">待處理報修</span>
-        <span id="listCount" class="text-xs text-slate-400"></span>
-      </div>
-      <div id="maintenanceList" class="divide-y divide-slate-100">
-        <div class="p-20 text-center italic text-slate-300">載入中...</div>
-      </div>
-    </div>
-  </main>
-</div>
+    .admin-nav a svg {
+      flex-shrink: 0;
+    }
 
-<audio id="alarmAudio" src="https://assets.mixkit.co/active_storage/sfx/995/995-preview.mp3" preload="auto"></audio>
+    .admin-nav a:hover {
+      border-color: #36435C;
+      background: #1E293B;
+      color: #FFFFFF;
+    }
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
-  import {
-    getAuth, signOut
-  } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
-  import {
-    getFirestore, collection, doc,
-    onSnapshot, updateDoc,
-    query, where, orderBy
-  } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+    .admin-nav a[aria-current="page"] {
+      border-color: #46557A;
+      background: #283759;
+      color: #FFFFFF;
+      font-weight: 700;
+    }
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyAs6t5RsKjIr0mJEI6gnk579AIcG-_FJ_I",
-    authDomain: "smartdorm-3ab79.firebaseapp.com",
-    projectId: "smartdorm-3ab79",
-    storageBucket: "smartdorm-3ab79.firebasestorage.app",
-    messagingSenderId: "240227925869",
-    appId: "1:240227925869:web:5a71f95a2f18bef1972464"
-  };
-  const app = initializeApp(firebaseConfig);
-  const db  = getFirestore(app);
-  const auth = getAuth(app);
+    .admin-nav a[aria-current="page"]::before {
+      content: "";
+      position: absolute;
+      left: -1px;
+      top: 12px;
+      bottom: 12px;
+      width: 3px;
+      border-radius: 999px;
+      background: var(--admin-accent);
+    }
 
-  // 1. 管理員權限檢查
-  if (localStorage.getItem('userRole') !== 'admin') {
-    window.location.href = './login.html';
-  }
+    .admin-nav a.medical-link {
+      color: #FDA4AF;
+    }
 
-  // 2. 緊急醫療警報監聽（跨頁通用）
-  const alarm = document.getElementById('alarmAudio');
-  onSnapshot(
-    query(collection(db, 'medical'), where('status', '==', 'processing')),
-    snap => {
-      if (!snap.empty) {
-        alarm.play().catch(() => {});
-        const data = snap.docs[0].data();
-        setTimeout(() => {
-          if (confirm(`🚨 緊急求助！${data.room} ${data.name}`))
-            window.location.href = './admin-medical.html';
-        }, 500);
-      } else {
-        alarm.pause();
-        alarm.currentTime = 0;
+    .admin-nav a.medical-link:hover {
+      border-color: #6B3543;
+      background: #39202B;
+    }
+
+    .sidebar-footer {
+      flex-shrink: 0;
+      padding: 16px 12px;
+      border-top: 1px solid #283347;
+    }
+
+    #logoutBtn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: #CBD5E1;
+      font-size: 13px;
+      text-align: left;
+      transition: background-color 160ms ease, color 160ms ease;
+    }
+
+    #logoutBtn:hover {
+      background: #39202B;
+      color: #FDA4AF;
+    }
+
+    /* 頁首與工作區 */
+    .admin-content {
+      min-height: 100vh;
+      min-width: 0;
+      margin-left: 256px;
+      background: #FFFFFF;
+    }
+
+    .admin-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 126px;
+      padding: 22px 30px;
+      border-bottom: 1px solid #243667;
+      background: var(--admin-header);
+      color: #FFFFFF;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .header-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border: 1px solid #455786;
+      border-radius: 11px;
+      background: #273B6B;
+      color: #FFCB55;
+    }
+
+    .admin-header h1 {
+      margin: 0;
+      color: #FFFFFF;
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: 0.02em;
+    }
+
+    .workspace {
+      width: 100%;
+      max-width: 1700px;
+      margin: 0 auto;
+      padding: 26px 30px 36px;
+    }
+
+    /* 統計卡 */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-width: 0;
+      min-height: 124px;
+      overflow: hidden;
+      padding: 22px;
+      border: 1px solid var(--admin-border);
+      border-radius: 15px;
+      background: #FFFFFF;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.035);
+    }
+
+    .stat-card::before {
+      content: "";
+      position: absolute;
+      inset: 18px auto 18px 0;
+      width: 3px;
+      border-radius: 0 4px 4px 0;
+      background: var(--stat-color);
+    }
+
+    .stat-room {
+      --stat-color: #A65B12;
+      --stat-background: #FFF5E7;
+      --stat-border: #F1DEC2;
+    }
+
+    .stat-public {
+      --stat-color: #1A237E;
+      --stat-background: #EEF1FF;
+      --stat-border: #D8DFF5;
+    }
+
+    .stat-done {
+      --stat-color: #176344;
+      --stat-background: #EDF8F2;
+      --stat-border: #D0E7DA;
+    }
+
+    .stat-label {
+      color: var(--admin-muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .stat-value {
+      margin-top: 5px;
+      color: var(--stat-color);
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 48px;
+      height: 48px;
+      border: 1px solid var(--stat-border);
+      border-radius: 13px;
+      background: var(--stat-background);
+      color: var(--stat-color);
+    }
+
+    /* 分頁切換 */
+    .tab-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+      padding: 5px;
+      border: 1px solid var(--admin-border);
+      border-radius: 12px;
+      background: #F1F5F9;
+    }
+
+    .tab-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 114px;
+      min-height: 42px;
+      padding: 9px 18px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: #475569;
+      font-size: 14px;
+      font-weight: 700;
+      transition:
+        background-color 160ms ease,
+        color 160ms ease,
+        border-color 160ms ease;
+    }
+
+    .tab-button:hover {
+      background: #E2E8F0;
+      color: var(--admin-primary);
+    }
+
+    .tab-button[aria-pressed="true"] {
+      border-color: var(--admin-primary);
+      background: var(--admin-primary);
+      color: #FFFFFF;
+      box-shadow: 0 2px 5px rgba(26, 35, 126, 0.12);
+    }
+
+    /* 報修清單 */
+    .admin-panel {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--admin-border);
+      border-radius: 15px;
+      background: #FFFFFF;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.035);
+    }
+
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 64px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--admin-border);
+      background: var(--admin-surface);
+    }
+
+    .panel-heading-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      color: var(--admin-text);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .panel-heading-title svg {
+      flex-shrink: 0;
+      color: var(--admin-primary);
+    }
+
+    #listCount {
+      flex-shrink: 0;
+      padding: 4px 11px;
+      border: 1px solid #D8DFF5;
+      border-radius: 999px;
+      background: #EEF1FF;
+      color: var(--admin-primary);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .maintenance-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 24px;
+      border-bottom: 1px solid #E8EDF4;
+      background: #FFFFFF;
+      transition: background-color 160ms ease;
+    }
+
+    .maintenance-item:last-child {
+      border-bottom: 0;
+    }
+
+    .maintenance-item:hover {
+      background: #F8FAFC;
+    }
+
+    .maintenance-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .maintenance-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .category-badge,
+    .done-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 25px;
+      padding: 3px 9px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .category-room {
+      border-color: #F1DEC2;
+      background: #FFF5E7;
+      color: #94500D;
+    }
+
+    .category-public {
+      border-color: #D8DFF5;
+      background: #EEF1FF;
+      color: var(--admin-primary);
+    }
+
+    .done-badge {
+      border-color: #D0E7DA;
+      background: #EDF8F2;
+      color: #176344;
+    }
+
+    .maintenance-time {
+      color: #64748B;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .maintenance-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 12px;
+      color: var(--admin-text);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .maintenance-thing {
+      color: #334155;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .maintenance-description {
+      margin-top: 8px;
+      color: var(--admin-muted);
+      font-size: 14px;
+      line-height: 1.85;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .reporter-info {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 18px;
+      max-width: 100%;
+      margin-top: 15px;
+      padding: 8px 11px;
+      border: 1px solid #E2E8F0;
+      border-radius: 9px;
+      background: #FFFFFF;
+      color: #475569;
+      font-size: 12px;
+    }
+
+    .reporter-info span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .reporter-info svg {
+      flex-shrink: 0;
+      color: #64748B;
+    }
+
+    .complete-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      gap: 8px;
+      min-height: 44px;
+      padding: 11px 18px;
+      border: 1px solid #BDDCCB;
+      border-radius: 10px;
+      background: #EDF8F2;
+      color: #176344;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition:
+        background-color 160ms ease,
+        color 160ms ease,
+        border-color 160ms ease;
+    }
+
+    .complete-button:hover:not(:disabled) {
+      border-color: #176344;
+      background: #176344;
+      color: #FFFFFF;
+    }
+
+    .empty-state {
+      padding: 58px 20px;
+      color: #64748B;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    /* 手機選單 */
+    .mobile-menu-button {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border: 1px solid #455786;
+      border-radius: 10px;
+      background: #273B6B;
+      color: #FFFFFF;
+    }
+
+    #sidebarOverlay {
+      display: none;
+    }
+
+    @media (max-width: 1023px) {
+      #adminSidebar {
+        transform: translateX(-100%);
+      }
+
+      #adminSidebar.is-open {
+        transform: translateX(0);
+      }
+
+      #sidebarOverlay.is-open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        background: rgba(15, 23, 42, 0.5);
+      }
+
+      .admin-content {
+        margin-left: 0;
+      }
+
+      .mobile-menu-button {
+        display: inline-flex;
+      }
+
+      .admin-header {
+        min-height: 116px;
+        padding: 18px 20px;
+      }
+
+      .workspace {
+        padding: 20px;
       }
     }
-  );
 
-  // 3. 讀取全部維修單（不加 where status 篩選，統一由前端分流）
-  let allDocs = [];
-  let currentTab = 'pending';
+    @media (max-width: 767px) {
+      .stats-grid {
+        gap: 12px;
+      }
 
-  function renderList() {
-    const list  = document.getElementById('maintenanceList');
-    const title = document.getElementById('listTitle');
-    const count = document.getElementById('listCount');
+      .stat-card {
+        min-height: 112px;
+        padding: 16px;
+      }
 
-    // 判斷「已完成」：status === 'completed' 或 status === '已完成'
-    // 判斷「待處理」：其他所有狀態（包含沒有 status 欄位的）
-    const filtered = allDocs.filter(({ data }) => {
-      const s = data.status || '';
-      const isDone = (s === 'completed' || s === '已完成');
-      return currentTab === 'done' ? isDone : !isDone;
-    });
+      .stat-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+      }
 
-    // 更新統計
-    const roomTotal   = allDocs.filter(({ data }) => {
-      const s = data.status || '';
-      return data.side === '房間' && s !== 'completed' && s !== '已完成';
-    }).length;
-    const publicTotal = allDocs.filter(({ data }) => {
-      const s = data.status || '';
-      return data.side !== '房間' && s !== 'completed' && s !== '已完成';
-    }).length;
-    const doneTotal   = allDocs.filter(({ data }) => {
-      const s = data.status || '';
-      return s === 'completed' || s === '已完成';
-    }).length;
+      .stat-value {
+        font-size: 28px;
+      }
 
-    document.getElementById('roomCount').innerText   = roomTotal;
-    document.getElementById('publicCount').innerText = publicTotal;
-    document.getElementById('doneCount').innerText   = doneTotal;
+      .maintenance-item {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 16px;
+      }
 
-    title.innerText = currentTab === 'pending' ? '待處理報修' : '已完成報修';
-    count.innerText = `共 ${filtered.length} 筆`;
-
-    if (filtered.length === 0) {
-      list.innerHTML = `<div class="p-20 text-center text-slate-400 italic font-medium">
-        ${currentTab === 'pending' ? '目前沒有待處理的報修 👍' : '尚無已完成紀錄'}
-      </div>`;
-      lucide.createIcons();
-      return;
+      .complete-button {
+        width: 100%;
+      }
     }
 
-    list.innerHTML = filtered.map(({ id, data: m }) => {
-      const isRoom = m.side === '房間';
-      const timeStr = m.timestamp?.toDate
-        ? m.timestamp.toDate().toLocaleString('zh-TW')
-        : (m.timestamp || '—');
-      const isDone = (m.status === 'completed' || m.status === '已完成');
+    @media (max-width: 639px) {
+      .admin-header {
+        align-items: flex-start;
+        gap: 10px;
+        padding: 16px;
+      }
 
-      return `
-        <div class="p-6 hover:bg-slate-50 transition-all flex flex-col md:flex-row justify-between gap-6">
-          <div class="flex-1">
-            <div class="flex items-center gap-2 mb-2">
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full
-                ${isRoom ? 'bg-orange-100 text-orange-600' : 'bg-blue-100 text-blue-600'}">
-                ${m.side || '—'}
-              </span>
-              <span class="text-xs text-slate-400 italic">${timeStr}</span>
-              ${isDone ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-600">已完成</span>' : ''}
-            </div>
-            <h3 class="text-lg font-bold text-slate-800">
-              ${isRoom ? (m.room || '') : (m.place || '')} &nbsp;
-              <span class="text-base font-semibold text-slate-600">${m.thing || '（未填品項）'}</span>
-            </h3>
-            <p class="text-sm text-slate-500 mt-1 leading-relaxed">${m.description || '（無描述）'}</p>
-            <div class="flex items-center gap-4 mt-4 text-xs text-slate-400 bg-white p-2 rounded-lg border border-slate-100 w-fit">
-              <span class="flex items-center gap-1">
-                <i data-lucide="user" class="w-3 h-3"></i> ${m.name || '—'}
-              </span>
-              <span class="flex items-center gap-1">
-                <i data-lucide="hash" class="w-3 h-3"></i> ${m.ID || m.studentId || '—'}
-              </span>
-            </div>
+      .admin-header h1 {
+        font-size: 21px;
+      }
+
+      .header-icon {
+        width: 33px;
+        height: 33px;
+      }
+
+      .workspace {
+        padding: 16px;
+      }
+
+      .stats-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .stat-card {
+        min-height: 92px;
+        padding: 16px 20px;
+      }
+
+      .stat-icon {
+        width: 44px;
+        height: 44px;
+      }
+
+      .stat-value {
+        margin-top: 3px;
+        font-size: 28px;
+      }
+
+      .tab-bar {
+        display: flex;
+      }
+
+      .tab-button {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .panel-heading {
+        min-height: 60px;
+        padding: 14px 16px;
+      }
+
+      .maintenance-item {
+        padding: 18px 16px;
+      }
+
+      .maintenance-title {
+        font-size: 17px;
+      }
+
+      .maintenance-thing {
+        font-size: 15px;
+      }
+
+      .reporter-info {
+        display: flex;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="min-h-screen">
+    <div id="sidebarOverlay"></div>
+
+    <!-- 側邊選單 -->
+    <aside id="adminSidebar">
+      <div class="sidebar-brand">
+        <div class="flex min-w-0 items-center gap-3">
+          <div class="brand-logo">
+            <img src="./favicon.png" alt="">
           </div>
-          ${!isDone ? `
-            <div class="flex items-center">
-              <button onclick="completeMaintenance('${id}')"
-                class="w-full md:w-auto bg-emerald-500 text-white px-6 py-3 rounded-2xl font-bold
-                       hover:bg-emerald-600 transition-all shadow-lg shadow-emerald-100
-                       flex items-center justify-center gap-2">
-                <i data-lucide="check-circle" class="w-5 h-5"></i> 標記完成
-              </button>
-            </div>` : ''}
-        </div>`;
-    }).join('');
 
-    lucide.createIcons();
-  }
+          <div class="min-w-0">
+            <p class="text-[10px] uppercase tracking-[0.15em] text-slate-300">
+              Smart Dormitory
+            </p>
 
-  // 監聽 maintenance 集合（無篩選條件，取全部）
-  onSnapshot(
-    query(collection(db, 'maintenance'), orderBy('timestamp', 'desc')),
-    snap => {
-      allDocs = snap.docs.map(d => ({ id: d.id, data: d.data() }));
-      renderList();
-    },
-    // 若 timestamp 欄位索引尚未建立，fallback 不排序
-    err => {
-      console.warn('orderBy 索引未建立，改用無排序查詢', err.message);
-      onSnapshot(collection(db, 'maintenance'), snap => {
-        allDocs = snap.docs.map(d => ({ id: d.id, data: d.data() }));
-        // 前端手動排序（timestamp 可能是 Firestore Timestamp 或字串）
-        allDocs.sort((a, b) => {
-          const ta = a.data.timestamp?.toDate?.() || new Date(a.data.timestamp || 0);
-          const tb = b.data.timestamp?.toDate?.() || new Date(b.data.timestamp || 0);
-          return tb - ta;
+            <p class="whitespace-nowrap text-lg font-bold">
+              管理端後台
+            </p>
+          </div>
+        </div>
+
+        <button
+          id="sidebarClose"
+          type="button"
+          aria-label="關閉選單"
+          class="mobile-menu-button"
+        >
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <nav class="admin-nav">
+        <a href="./admin-dashboard.html">
+          <i data-lucide="layout-dashboard" class="h-4 w-4"></i>
+          <span>數據概覽</span>
+        </a>
+
+        <a href="./admin-students.html">
+          <i data-lucide="users" class="h-4 w-4"></i>
+          <span>學生名單管理</span>
+        </a>
+
+        <a href="./admin-face-records.html">
+          <i data-lucide="scan-face" class="h-4 w-4"></i>
+          <span>人臉識別紀錄</span>
+        </a>
+
+        <a href="./admin-package.html">
+          <i data-lucide="package" class="h-4 w-4"></i>
+          <span>包裹入庫登記</span>
+        </a>
+
+        <a href="./admin-visitor.html">
+          <i data-lucide="user-plus" class="h-4 w-4"></i>
+          <span>訪客申請審核</span>
+        </a>
+
+        <a href="./admin-maintenance.html" aria-current="page">
+          <i data-lucide="wrench" class="h-4 w-4"></i>
+          <span>設備報修處理</span>
+        </a>
+
+        <a href="./admin-medical.html" class="medical-link">
+          <i data-lucide="ambulance" class="h-4 w-4"></i>
+          <span>緊急醫療監控</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="logoutBtn" type="button">
+          <i data-lucide="log-out" class="h-4 w-4"></i>
+          <span>安全登出</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 主內容 -->
+    <div id="adminContent" class="admin-content">
+      <header class="admin-header">
+        <button
+          id="sidebarOpen"
+          type="button"
+          aria-label="開啟選單"
+          aria-controls="adminSidebar"
+          aria-expanded="false"
+          class="mobile-menu-button"
+        >
+          <i data-lucide="menu" class="h-5 w-5"></i>
+        </button>
+
+        <div class="min-w-0">
+          <p class="text-[10px] uppercase tracking-[0.2em] text-slate-300 sm:text-xs">
+            Maintenance Management
+          </p>
+
+          <div class="mt-2 flex items-center gap-3">
+            <div class="header-icon">
+              <i data-lucide="wrench" class="h-5 w-5"></i>
+            </div>
+
+            <h1>維修報修管理</h1>
+          </div>
+
+          <p class="mt-2 text-xs text-slate-200 sm:text-sm">
+            即時接收學生報修，點擊「完成」更新狀態
+          </p>
+        </div>
+      </header>
+
+      <main class="workspace">
+
+        <!-- 統計卡 -->
+        <div class="stats-grid">
+          <section class="stat-card stat-room">
+            <div>
+              <h2 class="stat-label">房間報修</h2>
+              <p id="roomCount" class="stat-value">0</p>
+            </div>
+
+            <div class="stat-icon">
+              <i data-lucide="home" class="h-6 w-6"></i>
+            </div>
+          </section>
+
+          <section class="stat-card stat-public">
+            <div>
+              <h2 class="stat-label">公共區域</h2>
+              <p id="publicCount" class="stat-value">0</p>
+            </div>
+
+            <div class="stat-icon">
+              <i data-lucide="building-2" class="h-6 w-6"></i>
+            </div>
+          </section>
+
+          <section class="stat-card stat-done">
+            <div>
+              <h2 class="stat-label">已完成</h2>
+              <p id="doneCount" class="stat-value">0</p>
+            </div>
+
+            <div class="stat-icon">
+              <i data-lucide="check-circle-2" class="h-6 w-6"></i>
+            </div>
+          </section>
+        </div>
+
+        <!-- 狀態切換 -->
+        <div class="tab-bar" role="group" aria-label="報修狀態篩選">
+          <button
+            id="tabPending"
+            type="button"
+            class="tab-button"
+            aria-pressed="true"
+            aria-controls="maintenanceList"
+          >
+            <i data-lucide="clipboard-list" class="h-4 w-4"></i>
+            <span>待處理</span>
+          </button>
+
+          <button
+            id="tabDone"
+            type="button"
+            class="tab-button"
+            aria-pressed="false"
+            aria-controls="maintenanceList"
+          >
+            <i data-lucide="check-circle-2" class="h-4 w-4"></i>
+            <span>已完成</span>
+          </button>
+        </div>
+
+        <!-- 報修清單 -->
+        <section class="admin-panel">
+          <div class="panel-heading">
+            <div class="panel-heading-title">
+              <i data-lucide="clipboard-list" class="h-5 w-5"></i>
+              <h2 id="listTitle">待處理報修</h2>
+            </div>
+
+            <span id="listCount" aria-live="polite">共 0 筆</span>
+          </div>
+
+          <div id="maintenanceList" aria-busy="true">
+            <div class="empty-state">載入中...</div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <audio
+    id="alarmAudio"
+    src="https://assets.mixkit.co/active_storage/sfx/995/995-preview.mp3"
+    preload="auto"
+  ></audio>
+
+  <script type="module">
+    import {
+      initializeApp
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
+
+    import {
+      getAuth,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+
+    import {
+      getFirestore,
+      collection,
+      doc,
+      onSnapshot,
+      updateDoc,
+      query,
+      where
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAs6t5RsKjIr0mJEI6gnk579AIcG-_FJ_I",
+      authDomain: "smartdorm-3ab79.firebaseapp.com",
+      projectId: "smartdorm-3ab79",
+      storageBucket: "smartdorm-3ab79.firebasestorage.app",
+      messagingSenderId: "240227925869",
+      appId: "1:240227925869:web:5a71f95a2f18bef1972464"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    // 保留原本的前端角色檢查。
+    // 實際資料存取仍須由 Firestore Security Rules 控制。
+    if (localStorage.getItem("userRole") !== "admin") {
+      window.location.replace("./login.html");
+    } else {
+      initializeAdminPage();
+    }
+
+    function initializeAdminPage() {
+      const unsubscribeListeners = [];
+
+      function refreshIcons() {
+        if (window.lucide) {
+          window.lucide.createIcons();
+        }
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "").replace(
+          /[&<>"']/g,
+          character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+          }[character])
+        );
+      }
+
+      // 手機版選單
+      const sidebar = document.getElementById("adminSidebar");
+      const sidebarOverlay =
+        document.getElementById("sidebarOverlay");
+      const sidebarOpen = document.getElementById("sidebarOpen");
+      const sidebarClose = document.getElementById("sidebarClose");
+      const adminContent = document.getElementById("adminContent");
+      const desktop = window.matchMedia("(min-width: 1024px)");
+
+      let menuOpen = false;
+
+      function syncSidebar() {
+        const mobile = !desktop.matches;
+        const opened = mobile && menuOpen;
+
+        sidebar.classList.toggle("is-open", opened);
+        sidebarOverlay.classList.toggle("is-open", opened);
+
+        document.body.style.overflow = opened ? "hidden" : "";
+
+        sidebar.inert = mobile && !menuOpen;
+        adminContent.inert = opened;
+
+        sidebarOpen.setAttribute(
+          "aria-expanded",
+          String(opened)
+        );
+      }
+
+      function closeSidebar(restoreFocus = true) {
+        const wasOpen = menuOpen;
+
+        menuOpen = false;
+        syncSidebar();
+
+        if (restoreFocus && wasOpen && !desktop.matches) {
+          sidebarOpen.focus();
+        }
+      }
+
+      sidebarOpen.addEventListener("click", () => {
+        menuOpen = true;
+        syncSidebar();
+        sidebarClose.focus();
+      });
+
+      sidebarClose.addEventListener("click", () => {
+        closeSidebar();
+      });
+
+      sidebarOverlay.addEventListener("click", () => {
+        closeSidebar();
+      });
+
+      document.querySelectorAll(".admin-nav a").forEach(link => {
+        link.addEventListener("click", () => {
+          closeSidebar(false);
         });
+      });
+
+      desktop.addEventListener("change", () => {
+        closeSidebar(false);
+      });
+
+      document.addEventListener("keydown", event => {
+        if (!menuOpen || desktop.matches) return;
+
+        if (event.key === "Escape") {
+          closeSidebar();
+          return;
+        }
+
+        if (event.key !== "Tab") return;
+
+        const elements = Array.from(
+          sidebar.querySelectorAll(
+            "a[href], button:not([disabled])"
+          )
+        ).filter(element => element.getClientRects().length);
+
+        const first = elements[0];
+        const last = elements[elements.length - 1];
+
+        if (!first || !last) return;
+
+        if (
+          event.shiftKey &&
+          document.activeElement === first
+        ) {
+          event.preventDefault();
+          last.focus();
+        } else if (
+          !event.shiftKey &&
+          document.activeElement === last
+        ) {
+          event.preventDefault();
+          first.focus();
+        }
+      });
+
+      syncSidebar();
+
+      // 緊急醫療警報：保留原本 processing 狀態條件。
+      const alarm = document.getElementById("alarmAudio");
+      let alarmTimer = null;
+
+      unsubscribeListeners.push(
+        onSnapshot(
+          query(
+            collection(db, "medical"),
+            where("status", "==", "processing")
+          ),
+          snap => {
+            if (alarmTimer !== null) {
+              clearTimeout(alarmTimer);
+              alarmTimer = null;
+            }
+
+            if (snap.empty) {
+              alarm.pause();
+              alarm.currentTime = 0;
+              return;
+            }
+
+            alarm.play().catch(() => {});
+
+            const data = snap.docs[0].data();
+
+            alarmTimer = setTimeout(() => {
+              alarmTimer = null;
+
+              if (
+                confirm(
+                  `🚨 緊急求助！${data.room ?? ""} ${data.name ?? ""}`
+                )
+              ) {
+                window.location.href = "./admin-medical.html";
+              }
+            }, 500);
+          },
+          error => {
+            console.error("緊急醫療監聽失敗：", error);
+          }
+        )
+      );
+
+      // 報修資料
+      let allDocs = [];
+      let currentTab = "pending";
+      let isLoading = true;
+      let loadFailed = false;
+
+      const completingIds = new Set();
+
+      const maintenanceList =
+        document.getElementById("maintenanceList");
+
+      const tabPending = document.getElementById("tabPending");
+      const tabDone = document.getElementById("tabDone");
+
+      function isCompleted(data) {
+        return (
+          data.status === "completed" ||
+          data.status === "已完成"
+        );
+      }
+
+      function timestampMillis(value) {
+        if (typeof value?.toMillis === "function") {
+          return value.toMillis();
+        }
+
+        if (typeof value?.toDate === "function") {
+          const time = value.toDate().getTime();
+          return Number.isFinite(time) ? time : 0;
+        }
+
+        if (
+          value === null ||
+          value === undefined ||
+          value === ""
+        ) {
+          return 0;
+        }
+
+        const time = new Date(value).getTime();
+        return Number.isFinite(time) ? time : 0;
+      }
+
+      function timestampText(value) {
+        if (typeof value?.toDate === "function") {
+          return value.toDate().toLocaleString("zh-TW");
+        }
+
+        if (
+          value === null ||
+          value === undefined ||
+          value === ""
+        ) {
+          return "—";
+        }
+
+        if (typeof value === "string") {
+          return value;
+        }
+
+        const date = new Date(value);
+
+        return Number.isFinite(date.getTime())
+          ? date.toLocaleString("zh-TW")
+          : "—";
+      }
+
+      function renderList() {
+        const title = document.getElementById("listTitle");
+        const count = document.getElementById("listCount");
+
+        tabPending.setAttribute(
+          "aria-pressed",
+          String(currentTab === "pending")
+        );
+
+        tabDone.setAttribute(
+          "aria-pressed",
+          String(currentTab === "done")
+        );
+
+        title.textContent =
+          currentTab === "pending"
+            ? "待處理報修"
+            : "已完成報修";
+
+        maintenanceList.setAttribute(
+          "aria-busy",
+          String(isLoading)
+        );
+
+        if (isLoading) {
+          count.textContent = "載入中";
+          maintenanceList.innerHTML = `
+            <div class="empty-state">載入中...</div>
+          `;
+          return;
+        }
+
+        if (loadFailed) {
+          count.textContent = "讀取失敗";
+
+          ["roomCount", "publicCount", "doneCount"]
+            .forEach(id => {
+              document.getElementById(id).textContent = "—";
+            });
+
+          maintenanceList.innerHTML = `
+            <div class="empty-state">
+              無法讀取報修資料，請確認登入狀態與存取權限。
+            </div>
+          `;
+          return;
+        }
+
+        const roomTotal = allDocs.filter(({ data }) =>
+          data.side === "房間" && !isCompleted(data)
+        ).length;
+
+        const publicTotal = allDocs.filter(({ data }) =>
+          data.side !== "房間" && !isCompleted(data)
+        ).length;
+
+        const doneTotal = allDocs.filter(({ data }) =>
+          isCompleted(data)
+        ).length;
+
+        document.getElementById("roomCount").textContent =
+          roomTotal;
+
+        document.getElementById("publicCount").textContent =
+          publicTotal;
+
+        document.getElementById("doneCount").textContent =
+          doneTotal;
+
+        const filtered = allDocs.filter(({ data }) =>
+          currentTab === "done"
+            ? isCompleted(data)
+            : !isCompleted(data)
+        );
+
+        count.textContent = `共 ${filtered.length} 筆`;
+
+        if (!filtered.length) {
+          maintenanceList.innerHTML = `
+            <div class="empty-state">
+              ${
+                currentTab === "pending"
+                  ? "目前沒有待處理的報修 👍"
+                  : "尚無已完成紀錄"
+              }
+            </div>
+          `;
+          return;
+        }
+
+        maintenanceList.innerHTML = filtered
+          .map(({ id, data: maintenance }) => {
+            const isRoom = maintenance.side === "房間";
+            const done = isCompleted(maintenance);
+            const completing = completingIds.has(id);
+
+            const location = isRoom
+              ? maintenance.room || ""
+              : maintenance.place || "";
+
+            const studentId =
+              maintenance.ID ||
+              maintenance.studentId ||
+              "—";
+
+            return `
+              <article class="maintenance-item">
+                <div class="maintenance-info">
+                  <div class="maintenance-meta">
+                    <span
+                      class="category-badge ${
+                        isRoom
+                          ? "category-room"
+                          : "category-public"
+                      }"
+                    >
+                      <i
+                        data-lucide="${
+                          isRoom ? "home" : "building-2"
+                        }"
+                        class="h-3 w-3"
+                      ></i>
+
+                      ${escapeHtml(maintenance.side || "—")}
+                    </span>
+
+                    <span class="maintenance-time">
+                      ${escapeHtml(
+                        timestampText(maintenance.timestamp)
+                      )}
+                    </span>
+
+                    ${
+                      done
+                        ? `
+                          <span class="done-badge">
+                            <i
+                              data-lucide="check-circle-2"
+                              class="h-3 w-3"
+                            ></i>
+                            已完成
+                          </span>
+                        `
+                        : ""
+                    }
+                  </div>
+
+                  <h3 class="maintenance-title">
+                    ${
+                      location
+                        ? `<span>${escapeHtml(location)}</span>`
+                        : ""
+                    }
+
+                    <span class="maintenance-thing">
+                      ${escapeHtml(
+                        maintenance.thing || "（未填品項）"
+                      )}
+                    </span>
+                  </h3>
+
+                  <p class="maintenance-description">${escapeHtml(
+                    maintenance.description || "（無描述）"
+                  )}</p>
+
+                  <div class="reporter-info">
+                    <span>
+                      <i
+                        data-lucide="user"
+                        class="h-3.5 w-3.5"
+                      ></i>
+
+                      ${escapeHtml(maintenance.name || "—")}
+                    </span>
+
+                    <span>
+                      <i
+                        data-lucide="hash"
+                        class="h-3.5 w-3.5"
+                      ></i>
+
+                      ${escapeHtml(studentId)}
+                    </span>
+                  </div>
+                </div>
+
+                ${
+                  !done
+                    ? `
+                      <button
+                        type="button"
+                        class="complete-button"
+                        data-complete-id="${escapeHtml(id)}"
+                        ${completing ? "disabled" : ""}
+                      >
+                        <i
+                          data-lucide="check-circle"
+                          class="h-4 w-4"
+                        ></i>
+
+                        ${
+                          completing
+                            ? "處理中…"
+                            : "標記完成"
+                        }
+                      </button>
+                    `
+                    : ""
+                }
+              </article>
+            `;
+          })
+          .join("");
+
+        refreshIcons();
+      }
+
+      // 讀取全部資料，再以前端 timestamp 排序。
+      // 保留沒有 timestamp 欄位的舊報修單。
+      unsubscribeListeners.push(
+        onSnapshot(
+          collection(db, "maintenance"),
+          snap => {
+            allDocs = snap.docs
+              .map(item => ({
+                id: item.id,
+                data: item.data()
+              }))
+              .sort((a, b) =>
+                timestampMillis(b.data.timestamp) -
+                timestampMillis(a.data.timestamp)
+              );
+
+            isLoading = false;
+            loadFailed = false;
+
+            renderList();
+          },
+          error => {
+            console.error("讀取維修資料失敗：", error);
+
+            allDocs = [];
+            isLoading = false;
+            loadFailed = true;
+
+            renderList();
+          }
+        )
+      );
+
+      // 切換待處理／已完成
+      function showTab(tab) {
+        if (tab !== "pending" && tab !== "done") return;
+
+        currentTab = tab;
         renderList();
+      }
+
+      tabPending.addEventListener("click", () => {
+        showTab("pending");
       });
-    }
-  );
 
-  // 4. 切換分頁
-  window.showTab = function(tab) {
-    currentTab = tab;
-    document.getElementById('tabPending').className =
-      tab === 'pending'
-        ? 'px-4 py-2 rounded-xl text-sm font-bold bg-orange-500 text-white transition-all'
-        : 'px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-500 border border-slate-200 transition-all';
-    document.getElementById('tabDone').className =
-      tab === 'done'
-        ? 'px-4 py-2 rounded-xl text-sm font-bold bg-emerald-500 text-white transition-all'
-        : 'px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-500 border border-slate-200 transition-all';
-    renderList();
-  };
-
-  // 5. 完成報修
-  window.completeMaintenance = async function(id) {
-    if (!confirm('確認標記此報修為「已完成」？')) return;
-    try {
-      await updateDoc(doc(db, 'maintenance', id), {
-        status: 'completed',
-        completedAt: new Date().toLocaleString('zh-TW')
+      tabDone.addEventListener("click", () => {
+        showTab("done");
       });
-    } catch (err) {
-      alert('更新失敗：' + err.message);
-    }
-  };
 
-  // 6. 登出（同時登出 Firebase 管理員驗證，避免人臉紀錄頁殘留登入）
-  document.getElementById('logoutBtn').onclick = async () => {
-    try {
-      await signOut(auth);
-    } finally {
-      localStorage.clear();
-      window.location.href = './login.html';
-    }
-  };
+      // 標記完成
+      async function completeMaintenance(id) {
+        if (completingIds.has(id)) return;
 
-  lucide.createIcons();
-</script>
+        const record = allDocs.find(item => item.id === id);
+
+        if (!record || isCompleted(record.data)) return;
+
+        if (!confirm("確認標記此報修為「已完成」？")) {
+          return;
+        }
+
+        completingIds.add(id);
+        renderList();
+
+        try {
+          await updateDoc(doc(db, "maintenance", id), {
+            status: "completed",
+            completedAt: new Date().toLocaleString("zh-TW")
+          });
+        } catch (error) {
+          console.error("更新報修狀態失敗：", error);
+          alert("更新失敗：" + error.message);
+        } finally {
+          completingIds.delete(id);
+          renderList();
+        }
+      }
+
+      maintenanceList.addEventListener("click", event => {
+        const button = event.target.closest(
+          "button[data-complete-id]"
+        );
+
+        if (!button || button.disabled) return;
+
+        completeMaintenance(button.dataset.completeId);
+      });
+
+      // 登出
+      document.getElementById("logoutBtn")
+        .addEventListener("click", async () => {
+          unsubscribeListeners.forEach(unsubscribe => {
+            unsubscribe();
+          });
+
+          if (alarmTimer !== null) {
+            clearTimeout(alarmTimer);
+            alarmTimer = null;
+          }
+
+          alarm.pause();
+          alarm.currentTime = 0;
+
+          try {
+            await signOut(auth);
+          } catch (error) {
+            console.error("Firebase 登出失敗：", error);
+          } finally {
+            localStorage.clear();
+            window.location.href = "./login.html";
+          }
+        });
+
+      refreshIcons();
+    }
+  </script>
 </body>
 </html>

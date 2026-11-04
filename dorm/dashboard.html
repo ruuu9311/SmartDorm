@@ -1,359 +1,2014 @@
-<!doctype html>
-<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#E0F7FA">
+
   <title>Dashboard - 智慧宿舍系統</title>
+
+  <link rel="icon" type="image/png" href="./favicon.png?v=2">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Quicksand:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  >
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+
   <style>
-    body { font-family: 'Noto Sans TC', sans-serif; }
+    :root {
+      --snow: #FFFFFF;
+      --aurora: #E0F7FA;
+      --ocean: #1A237E;
+      --penguin: #FFB300;
+      --text-secondary: #526480;
+      --ice-border: #CBE9EE;
+      --ice-shadow: 0 8px 24px rgba(26, 35, 126, 0.055);
+    }
+
+    @font-face {
+      font-family: "OpenHuninn";
+      src: url("./fonts/jf-openhuninn-2.1.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ocean);
+      background:
+        radial-gradient(
+          ellipse at 100% 0%,
+          rgba(224, 247, 250, 0.9),
+          transparent 55%
+        ),
+        linear-gradient(
+          180deg,
+          #F7FCFD 0%,
+          #EDF8FA 100%
+        );
+      font-family:
+        "OpenHuninn",
+        "Noto Sans TC",
+        "Microsoft JhengHei",
+        sans-serif;
+      font-weight: 400;
+      font-synthesis: none;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    a,
+    button {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      touch-action: manipulation;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--ocean);
+      outline-offset: 4px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .brand-title,
+    .page-title,
+    .section-title,
+    .card-title {
+      font-family:
+        "Quicksand",
+        "Zen Maru Gothic",
+        "Noto Sans TC",
+        sans-serif;
+      font-weight: 700;
+      color: var(--ocean);
+      letter-spacing: 0.02em;
+    }
+
+    .text-secondary {
+      color: var(--text-secondary);
+    }
+
+    /* 側邊欄 */
+    #sidebar {
+      background: var(--snow);
+      border-color: var(--ice-border);
+      box-shadow: 5px 0 24px rgba(26, 35, 126, 0.035);
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      border-radius: 15px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease;
+    }
+
+    .sidebar-link:hover {
+      background: #F0FBFD;
+      border-color: #D9EFF3;
+      color: var(--ocean);
+    }
+
+    .sidebar-link[aria-current="page"] {
+      background: var(--aurora);
+      border-color: #BEE8EF;
+      color: var(--ocean);
+      box-shadow: 0 3px 9px rgba(26, 35, 126, 0.035);
+    }
+
+    .visitor-unread-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-left: auto;
+      min-width: 23px;
+      height: 23px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--penguin);
+      color: var(--ocean);
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    /* 頁首 */
+    .page-header {
+      background: rgba(255, 255, 255, 0.91);
+      border-color: var(--ice-border);
+      box-shadow: 0 3px 15px rgba(26, 35, 126, 0.025);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .menu-button {
+      border-radius: 13px;
+      color: var(--ocean);
+    }
+
+    .menu-button:hover {
+      background: var(--aurora);
+    }
+
+    /* 浮冰卡片 */
+    .ice-panel {
+      border: 1px solid var(--ice-border);
+      border-radius: 24px;
+      background: var(--snow);
+      box-shadow: var(--ice-shadow);
+    }
+
+    .dashboard-card {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      padding: 20px;
+      transition:
+        transform 180ms ease,
+        box-shadow 180ms ease,
+        border-color 180ms ease;
+    }
+
+    .dashboard-card:hover {
+      border-color: #A8D8E3;
+      box-shadow: 0 12px 28px rgba(26, 35, 126, 0.09);
+      transform: translateY(-3px);
+    }
+
+    .dashboard-card:active {
+      transform: translateY(0);
+    }
+
+    .card-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: 14px;
+    }
+
+    .card-number {
+      font-size: 32px;
+      line-height: 1.25;
+      font-weight: 400;
+      color: var(--ocean);
+    }
+
+    .card-action {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid #E8F1F5;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    /* 緊急功能 */
+    .medical-card {
+      border-color: #F0D9DF;
+    }
+
+    .medical-card:hover {
+      border-color: #E4B6C1;
+    }
+
+    .medical-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border: 1px solid #EAA300;
+      border-radius: 10px;
+      background: var(--penguin);
+      color: var(--ocean);
+    }
+
+    /* 區塊標題 */
+    .section-heading {
+      border-bottom: 1px solid #E7F1F4;
+      background: linear-gradient(
+        90deg,
+        #FFFFFF,
+        #F4FCFD
+      );
+    }
+
+    .heading-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      border-radius: 11px;
+      background: var(--aurora);
+      color: var(--ocean);
+    }
+
+    /* 公告欄 */
+    #announcementBoard {
+      scroll-margin-top: 130px;
+    }
+
+    .announcement-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 3px 10px;
+      border: 1px solid var(--ice-border);
+      border-radius: 999px;
+      background: var(--aurora);
+      color: var(--ocean);
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 12px;
+    }
+
+    .announcement-list {
+      max-height: 560px;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      scrollbar-width: thin;
+      scrollbar-color: #B8DCE4 #F6FCFD;
+    }
+
+    .announcement-item {
+      padding: 20px;
+      border-bottom: 1px solid #E7F1F4;
+      background: #FFFFFF;
+    }
+
+    .announcement-item:last-child {
+      border-bottom: 0;
+    }
+
+    .announcement-item-pinned {
+      background: #FFFCF3;
+    }
+
+    .announcement-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      margin-bottom: 8px;
+    }
+
+    .announcement-pin {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border: 1px solid #F1D991;
+      border-radius: 8px;
+      background: #FFF4D6;
+      color: #855400;
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .announcement-time {
+      color: #667892;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .announcement-title {
+      margin: 0;
+      color: var(--ocean);
+      font-family:
+        "Quicksand",
+        "Zen Maru Gothic",
+        "Noto Sans TC",
+        sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .announcement-content {
+      margin-top: 10px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.95;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .announcement-links {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .announcement-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px;
+      padding: 10px 13px;
+      border: 1px solid var(--ice-border);
+      border-radius: 12px;
+      background: #F2FBFD;
+      color: var(--ocean);
+      font-size: 13px;
+      text-decoration: none;
+      transition:
+        background-color 180ms ease,
+        border-color 180ms ease;
+    }
+
+    .announcement-link:hover {
+      border-color: #A8D8E3;
+      background: var(--aurora);
+    }
+
+    .announcement-link span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .announcement-link svg {
+      flex-shrink: 0;
+    }
+
+    .announcement-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 40px 20px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      text-align: center;
+    }
+
+    /* 近期活動 */
+    .activity-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid #E4F0F4;
+      border-radius: 16px;
+      background: #F6FCFD;
+    }
+
+    /* 錯誤提示 */
+    .error-note {
+      color: #B84453;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    /* 手機版 */
+    @media (max-width: 639px) {
+      .ice-panel {
+        border-radius: 20px;
+      }
+
+      .dashboard-card {
+        padding: 14px;
+      }
+
+      .card-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+      }
+
+      .card-number {
+        font-size: 28px;
+      }
+
+      .card-action {
+        font-size: 12px;
+      }
+
+      .announcement-list {
+        max-height: 480px;
+      }
+
+      .announcement-item {
+        padding: 16px;
+      }
+
+      .announcement-title {
+        font-size: 15px;
+      }
+
+      .announcement-content {
+        font-size: 13px;
+      }
+    }
+
+    /* 減少動畫 */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+        /* 公告摘要：左側標題、右側少量內容 */
+    .announcement-item {
+      padding: 0;
+    }
+
+    .announcement-summary {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 22px;
+      align-items: center;
+      gap: 20px;
+      padding: 20px;
+      cursor: pointer;
+      list-style: none;
+      transition: background-color 180ms ease;
+    }
+
+    .announcement-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .announcement-summary::marker {
+      content: "";
+    }
+
+    .announcement-summary:hover {
+      background: #F2FBFD;
+    }
+
+    .announcement-summary-main {
+      min-width: 0;
+    }
+
+    .announcement-title {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .announcement-meta {
+      margin-top: 8px;
+      margin-bottom: 0;
+    }
+
+    .announcement-preview {
+      display: -webkit-box;
+      min-width: 0;
+      margin: 0;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .announcement-chevron {
+      flex-shrink: 0;
+      color: #6B849C;
+      transition: transform 180ms ease;
+    }
+
+    .announcement-item[open] .announcement-chevron {
+      transform: rotate(180deg);
+    }
+
+    .announcement-item[open] .announcement-summary {
+      background: #F2FBFD;
+    }
+
+    .announcement-detail {
+      padding: 0 20px 20px;
+    }
+
+    .announcement-detail-inner {
+      padding-top: 16px;
+      border-top: 1px solid #DCEEF2;
+    }
+
+    .announcement-detail .announcement-content {
+      margin: 0;
+    }
+
+    @media (max-width: 639px) {
+      .announcement-summary {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr) 16px;
+        gap: 10px;
+        padding: 16px;
+      }
+
+      .announcement-title {
+        font-size: 18px;
+      }
+
+      .announcement-preview {
+        font-size: 12px;
+      }
+
+      .announcement-detail {
+        padding: 0 16px 16px;
+      }
+
+      .announcement-chevron {
+        width: 16px;
+        height: 16px;
+      }
+    }
+        .announcement-summary {
+      grid-template-columns: minmax(0, 1fr) auto 22px;
+    }
+
+    .announcement-publish-date {
+      margin: 0;
+      color: var(--text-secondary);
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    @media (max-width: 639px) {
+      .announcement-summary {
+        grid-template-columns: minmax(0, 1fr) auto 16px;
+        gap: 10px;
+      }
+
+      .announcement-publish-date {
+        font-size: 12px;
+      }
+    }
+        .dashboard-card-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .dashboard-card-heading .card-title {
+      min-width: 0;
+      margin: 0;
+      font-size: 19px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 639px) {
+      .dashboard-card-heading {
+        gap: 8px;
+      }
+
+      .dashboard-card-heading .card-title {
+        font-size: 16px;
+      }
+    }
   </style>
 </head>
-<body class="bg-gray-50 text-gray-900">
-
-<div id="page">
-  <div class="flex items-center justify-center min-h-screen flex-col gap-4 text-gray-400">
-    <div class="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-    <p>載入中...</p>
+<body>
+  <div id="page">
+    <div
+      class="flex min-h-screen flex-col items-center justify-center gap-4 text-slate-400"
+    >
+      <div
+        class="h-8 w-8 animate-spin rounded-full border-4 border-[#1A237E] border-t-transparent"
+      ></div>
+      <p>載入中...</p>
+    </div>
   </div>
-</div>
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
-  import {
-    getFirestore, doc, collection, onSnapshot
-  } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+  <script type="module">
+    import {
+      initializeApp
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyAs6t5RsKjIr0mJEI6gnk579AIcG-_FJ_I",
-    authDomain: "smartdorm-3ab79.firebaseapp.com",
-    projectId: "smartdorm-3ab79",
-    storageBucket: "smartdorm-3ab79.firebasestorage.app",
-    messagingSenderId: "240227925869",
-    appId: "1:240227925869:web:5a71f95a2f18bef1972464"
-  };
+    import {
+      getFirestore,
+      doc,
+      collection,
+      onSnapshot,
+      query,
+      where
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
 
-  const firebaseApp = initializeApp(firebaseConfig);
-  const db = getFirestore(firebaseApp);
+    // =====================================================
+    // Firebase
+    // =====================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyAs6t5RsKjIr0mJEI6gnk579AIcG-_FJ_I",
+      authDomain: "smartdorm-3ab79.firebaseapp.com",
+      projectId: "smartdorm-3ab79",
+      storageBucket: "smartdorm-3ab79.firebasestorage.app",
+      messagingSenderId: "240227925869",
+      appId: "1:240227925869:web:5a71f95a2f18bef1972464"
+    };
 
-  const studentId = localStorage.getItem('studentId');
-  if (!studentId) {
-    window.location.href = './login.html';
-    throw new Error('未登入');
-  }
+    const firebaseApp = initializeApp(firebaseConfig);
+    const db = getFirestore(firebaseApp);
 
-  const cachedUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
-  let userData = {
-    name: cachedUser?.name || '使用者',
-    room: cachedUser?.room || '—',
-    sid: cachedUser?.studentId || studentId
-  };
+    // =====================================================
+    // 登入資料
+    // =====================================================
+    const studentId = localStorage.getItem("studentId");
 
-  let statsData = { pkgCount: 0, visCount: 0, mntCount: 0 };
-  let activities = [];
-  let shellBuilt = false;
+    if (!studentId) {
+      window.location.replace("./login.html");
+      throw new Error("未登入");
+    }
 
-  function initIcons() {
-    if (window.lucide) window.lucide.createIcons();
-  }
+    let cachedUser = null;
 
-  function bindLogout() {
-    document.getElementById('logoutBtn')?.addEventListener('click', () => {
-      localStorage.removeItem('studentId');
-      localStorage.removeItem('currentUser');
-      window.location.href = './login.html';
-    });
-  }
+    try {
+      cachedUser = JSON.parse(
+        localStorage.getItem("currentUser") || "null"
+      );
+    } catch (error) {
+      console.warn("登入快取格式錯誤：", error);
+    }
 
-  function getGreeting() {
-    const now = new Date();
-    const hour = now.getHours();
-    if (hour >= 5 && hour < 11) return '早安';
-    if (hour >= 11 && hour < 14) return '中午好';
-    if (hour >= 14 && hour < 18) return '下午好';
-    return '晚安';
-  }
+    let userData = {
+      name: cachedUser?.name || "使用者",
+      room: cachedUser?.room || "—",
+      sid: cachedUser?.studentId || studentId
+    };
 
-  function renderContent() {
-    const cards = [
+    const statsData = {
+      pkgCount: null,
+      visCount: null,
+      mntCount: null
+    };
+
+    const dataState = {
+      packages: "loading",
+      visitor: "loading",
+      maintenance: "loading",
+      announcements: "loading"
+    };
+
+    let announcements = [];
+
+    // 保留公告展開狀態，避免資料更新後自動收合。
+    const expandedAnnouncementIds = new Set();
+    let userError = false;
+    let shellBuilt = false;
+    let listenersStarted = false;
+    let loggingOut = false;
+
+    const subscriptions = [];
+
+    // =====================================================
+    // 共用工具
+    // =====================================================
+    function escapeHtml(value) {
+      return String(value ?? "").replace(
+        /[&<>"']/g,
+        character => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[character])
+      );
+    }
+
+    function initIcons() {
+      window.lucide?.createIcons();
+    }
+
+    function getGreeting() {
+      const hour = new Date().getHours();
+
+      if (hour >= 5 && hour < 11) return "早安";
+      if (hour >= 11 && hour < 14) return "中午好";
+      if (hour >= 14 && hour < 18) return "下午好";
+
+      return "晚安";
+    }
+
+    function displayCount(value, source) {
+      return dataState[source] === "ready"
+        ? String(value ?? 0)
+        : "—";
+    }
+
+    // =====================================================
+    // 訪客通知
+    // =====================================================
+    const notificationKey =
+      `smartdorm:visitor-notifications:v1:${studentId}`;
+
+    let notificationMemory = {
+      initialized: false,
+      statuses: {},
+      unread: 0
+    };
+
+    function readNotificationState() {
+      try {
+        const value = JSON.parse(
+          localStorage.getItem(notificationKey) || "null"
+        );
+
+        if (
+          value &&
+          value.statuses &&
+          typeof value.statuses === "object"
+        ) {
+          return {
+            initialized: value.initialized === true,
+            statuses: value.statuses,
+            unread: Math.max(
+              0,
+              Math.floor(Number(value.unread) || 0)
+            )
+          };
+        }
+      } catch (error) {
+        console.warn("通知快取讀取失敗：", error);
+      }
+
+      return notificationMemory;
+    }
+
+    function updateNotificationBadge() {
+      const link = document.querySelector(
+        '#sidebar a[href="./visitor.html"]'
+      );
+
+      if (!link) return;
+
+      const count = readNotificationState().unread;
+
+      let badge = link.querySelector(
+        ".visitor-unread-badge"
+      );
+
+      if (!count) {
+        badge?.remove();
+        return;
+      }
+
+      if (!badge) {
+        badge = document.createElement("span");
+        badge.className = "visitor-unread-badge";
+        link.appendChild(badge);
+      }
+
+      badge.textContent =
+        count > 99 ? "99+" : String(count);
+
+      badge.setAttribute(
+        "aria-label",
+        `${count} 筆未讀訪客通知`
+      );
+    }
+
+    function processVisitorNotifications(records) {
+      const previous = readNotificationState();
+      const statuses = {};
+
+      let additions = 0;
+
+      records.forEach(record => {
+        const status = String(record.status || "");
+
+        statuses[record.id] = status;
+
+        const existed =
+          Object.prototype.hasOwnProperty.call(
+            previous.statuses,
+            record.id
+          );
+
+        const changed =
+          !existed ||
+          previous.statuses[record.id] !== status;
+
+        if (
+          previous.initialized &&
+          changed &&
+          ["approved", "rejected"].includes(status)
+        ) {
+          additions += 1;
+        }
+      });
+
+      const state = {
+        initialized: true,
+        statuses,
+        unread: previous.unread + additions
+      };
+
+      notificationMemory = state;
+
+      try {
+        localStorage.setItem(
+          notificationKey,
+          JSON.stringify(state)
+        );
+      } catch (error) {
+        console.warn("通知快取儲存失敗：", error);
+      }
+
+      updateNotificationBadge();
+    }
+
+    // =====================================================
+    // 側邊選單
+    // =====================================================
+    const navItems = [
       {
-        title: '待領包裹',
-        value: statsData.pkgCount,
-        unit: '件',
-        icon: 'package',
-        color: 'bg-blue-500',
-        href: './package.html',
-        desc: '只顯示你目前尚未領取的包裹'
+        href: "./dashboard.html",
+        icon: "layout-dashboard",
+        label: "首頁 Dashboard",
+        active: true
       },
       {
-        title: '訪客申請',
-        value: statsData.visCount,
-        unit: '筆',
-        icon: 'users',
-        color: 'bg-green-500',
-        href: './visitor.html',
-        desc: '只顯示你自己的訪客申請紀錄'
+        href: "./room-control.html",
+        icon: "home",
+        label: "房間控制"
       },
       {
-        title: '維修案件',
-        value: statsData.mntCount,
-        unit: '件',
-        icon: 'wrench',
-        color: 'bg-orange-500',
-        href: './maintenance.html',
-        desc: '只顯示你目前尚未完成的報修案件'
+        href: "./energy.html",
+        icon: "zap",
+        label: "能源監控"
       },
       {
-        title: '緊急醫療通報',
-        value: '立即',
-        unit: '',
-        icon: 'heart-pulse',
-        color: 'bg-red-500',
-        href: './medical.html',
-        desc: '身體不適或緊急狀況時，可快速進入醫療通知頁面。'
+        href: "./package.html",
+        icon: "package",
+        label: "包裹管理"
+      },
+      {
+        href: "./maintenance.html",
+        icon: "wrench",
+        label: "維修報修"
+      },
+      {
+        href: "./visitor.html",
+        icon: "users",
+        label: "訪客管理"
+      },
+      {
+        href: "./medical.html",
+        icon: "heart-pulse",
+        label: "緊急通知"
       }
     ];
 
-    return `
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-7 mb-10">
-        ${cards.map(card => `
-          <a href="${card.href}"
-             class="group bg-white rounded-2xl shadow-sm p-6 md:p-7 border border-gray-100 hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col justify-between min-h-[190px]">
-            <div class="flex items-start justify-between mb-5">
-              <div class="${card.color} p-3.5 rounded-xl inline-flex shadow-sm">
-                <i data-lucide="${card.icon}" class="w-6 h-6 text-white"></i>
-              </div>
-              <i data-lucide="arrow-up-right"
-                 class="w-5 h-5 text-gray-300 group-hover:text-blue-500 transition-colors"></i>
-            </div>
+    // =====================================================
+    // 頁首
+    // =====================================================
+    function renderHeader() {
+      return `
+        <div class="min-w-0">
+          <h1 class="page-title break-words text-xl sm:text-2xl">
+            ${getGreeting()}，${escapeHtml(userData.name)}
+          </h1>
 
-            <div>
-              <h3 class="text-gray-900 text-base font-semibold mb-2">${card.title}</h3>
-              <p class="text-gray-500 text-sm leading-6 mb-4">${card.desc}</p>
-              <div class="flex items-baseline gap-2">
-                <span class="text-2xl md:text-3xl font-bold text-gray-900">${card.value}</span>
-                ${card.unit ? `<span class="text-gray-400 text-sm">${card.unit}</span>` : ''}
-              </div>
-            </div>
-          </a>
-        `).join('')}
-      </div>
+          <p class="mt-1 break-words text-xs sm:text-sm text-secondary">
+            房間：${escapeHtml(userData.room)}
+            <span class="px-1 text-slate-300">｜</span>
+            學號：${escapeHtml(userData.sid)}
+          </p>
 
-      <div class="bg-white rounded-2xl shadow-sm p-7 border border-gray-100">
-        <div class="flex items-center justify-between mb-6">
-          <h2 class="text-xl font-semibold text-gray-900">近期活動</h2>
-          <span class="text-xs text-gray-400">Latest</span>
+          ${userError ? `
+            <p class="error-note mt-1">
+              個人資料暫時無法同步，目前使用登入快取。
+            </p>
+          ` : ""}
         </div>
-
-        ${activities.length === 0
-          ? `<div class="flex flex-col items-center py-12 text-gray-400">
-               <i data-lucide="bell-off" class="w-9 h-9 mb-3"></i>
-               <p class="text-sm">尚無近期活動紀錄</p>
-             </div>`
-          : `<div class="space-y-3">
-               ${activities.map(a => `
-                 <div class="flex items-start gap-4 p-4 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors">
-                   <div class="bg-blue-50 text-blue-600 p-2.5 rounded-lg flex-shrink-0">
-                     <i data-lucide="bell" class="w-4 h-4"></i>
-                   </div>
-                   <div>
-                     <p class="text-gray-900 font-medium text-sm">${a.title || ''}</p>
-                     <p class="text-gray-500 text-sm mt-1 leading-6">${a.description || ''}</p>
-                   </div>
-                 </div>
-               `).join('')}
-             </div>`
-        }
-      </div>`;
-  }
-
-  function renderHeader() {
-    const greet = getGreeting();
-    return `
-      <div class="flex flex-col gap-1">
-        <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-gray-900">
-          ${greet}，${userData.name}
-        </h1>
-        <p class="text-sm md:text-base text-gray-400">
-          房間號碼：${userData.room}｜學號：${userData.sid}
-        </p>
-      </div>
-    `;
-  }
-
-  function renderShell() {
-    shellBuilt = true;
-    document.getElementById('page').innerHTML = `
-      <div class="flex min-h-screen">
-        <aside class="w-64 bg-white border-r border-gray-200 flex flex-col fixed inset-y-0 left-0 z-10">
-          <div class="p-6 border-b border-gray-100">
-            <a href="./dashboard.html"
-               class="flex items-center gap-3 rounded-lg px-2 py-1 -mx-2 hover:bg-blue-50 cursor-pointer transition-colors">
-              <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-                <i data-lucide="house" class="w-5 h-5 text-white"></i>
-              </div>
-              <div>
-                <p class="font-semibold text-gray-900 text-sm">智慧宿舍系統</p>
-                <p class="text-xs text-gray-400">Smart Dorm</p>
-              </div>
-            </a>
-          </div>
-
-          <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
-            <a href="./dashboard.html"
-               class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-blue-50 text-blue-600 text-sm font-medium">
-              <i data-lucide="layout-dashboard" class="w-4 h-4"></i> 首頁 Dashboard
-            </a>
-            <a href="./room-control.html"
-               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 text-sm transition-colors">
-              <i data-lucide="home" class="w-4 h-4"></i> 房間控制
-            </a>
-            <a href="./energy.html"
-               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 text-sm transition-colors">
-              <i data-lucide="zap" class="w-4 h-4"></i> 能源監控
-            </a>
-            <a href="./package.html"
-               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 text-sm transition-colors">
-              <i data-lucide="package" class="w-4 h-4"></i> 包裹管理
-            </a>
-            <a href="./maintenance.html"
-               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 text-sm transition-colors">
-              <i data-lucide="wrench" class="w-4 h-4"></i> 維修報修
-            </a>
-            <a href="./visitor.html"
-               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 text-sm transition-colors">
-              <i data-lucide="users" class="w-4 h-4"></i> 訪客管理
-            </a>
-            <a href="./medical.html"
-               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 text-sm transition-colors">
-              <i data-lucide="heart-pulse" class="w-4 h-4"></i> 緊急通知
-            </a>
-          </nav>
-
-          <div class="p-4 border-t border-gray-100">
-            <div class="flex items-center gap-3 mb-3">
-              <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
-                <i data-lucide="user" class="w-4 h-4 text-blue-600"></i>
-              </div>
-              <div class="flex-1 min-w-0">
-                <p id="sidebar-name" class="text-sm font-medium text-gray-900 truncate">${userData.name}</p>
-                <p id="sidebar-room" class="text-xs text-gray-400 truncate">${userData.room}</p>
-              </div>
-            </div>
-            <button id="logoutBtn"
-              class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-600 text-sm transition-colors">
-              <i data-lucide="log-out" class="w-4 h-4"></i> 登出
-            </button>
-          </div>
-        </aside>
-
-        <div class="flex-1 flex flex-col ml-64 min-h-screen">
-          <header id="dynamic-header" class="bg-gray-50 border-b border-gray-200 px-8 py-6 sticky top-0 z-10">
-            ${renderHeader()}
-          </header>
-
-          <main id="main-content" class="p-8 max-w-[1500px] mx-auto w-full">
-            ${renderContent()}
-          </main>
-        </div>
-      </div>`;
-    initIcons();
-    bindLogout();
-  }
-
-  function updateContent() {
-    if (!shellBuilt) {
-      renderShell();
-      return;
+      `;
     }
 
-    const headerEl = document.getElementById('dynamic-header');
-    if (headerEl) headerEl.innerHTML = renderHeader();
+    // =====================================================
+    // 功能統計卡片
+    // =====================================================
+    function renderCards() {
+      const cards = [
+        {
+          title: "待領包裹",
+          value: displayCount(statsData.pkgCount, "packages"),
+          unit: "件",
+          icon: "package",
+          iconStyle: "background:#E0F7FA;color:#1A237E;",
+          href: "./package.html",
+          description: "目前尚未領取的包裹",
+          action: "查看包裹",
+          source: "packages"
+        },
+        {
+          title: "訪客申請",
+          value: displayCount(statsData.visCount, "visitor"),
+          unit: "筆",
+          icon: "users",
+          iconStyle: "background:#E7F5EF;color:#26745C;",
+          href: "./visitor.html",
+          description: "待審核與已核准的申請",
+          action: "管理訪客",
+          source: "visitor"
+        },
+        {
+          title: "維修案件",
+          value: displayCount(statsData.mntCount, "maintenance"),
+          unit: "件",
+          icon: "wrench",
+          iconStyle: "background:#FFF4D6;color:#986400;",
+          href: "./maintenance.html",
+          description: "待處理及處理中的案件",
+          action: "查看報修",
+          source: "maintenance"
+        },
+        {
+          title: "緊急醫療通報",
+          value: "立即",
+          unit: "",
+          icon: "heart-pulse",
+          iconStyle: "background:#FCE8ED;color:#B84453;",
+          href: "./medical.html",
+          description: "身體不適或緊急狀況通報",
+          action: "前往通報",
+          medical: true
+        }
+      ];
 
-    const mainEl = document.getElementById('main-content');
-    if (mainEl) mainEl.innerHTML = renderContent();
+      return `
+        <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+          ${cards.map(card => `
+            <a
+              href="${card.href}"
+              class="ice-panel dashboard-card ${
+                card.medical ? "medical-card" : ""
+              }"
+            >
+              <div class="mb-4 flex items-start justify-between gap-2">
+                <div class="dashboard-card-heading">
+                  <div
+                    class="card-icon"
+                    style="${card.iconStyle}"
+                  >
+                    <i
+                      data-lucide="${card.icon}"
+                      class="h-5 w-5 sm:h-6 sm:w-6"
+                      aria-hidden="true"
+                    ></i>
+                  </div>
 
-    const nameEl = document.getElementById('sidebar-name');
-    const roomEl = document.getElementById('sidebar-room');
+                  <h3 class="card-title">
+                    ${card.title}
+                  </h3>
+                </div>
 
-    if (nameEl) nameEl.textContent = userData.name;
-    if (roomEl) roomEl.textContent = userData.room;
+                <i
+                  data-lucide="arrow-up-right"
+                  class="mt-1 h-4 w-4 shrink-0 text-slate-400"
+                  aria-hidden="true"
+                ></i>
+              </div>
 
-    initIcons();
-  }
+              <div class="mt-2 mb-3 flex items-baseline gap-1.5">
+                <span class="card-number">${card.value}</span>
 
-  renderShell();
+                ${card.unit ? `
+                  <span class="text-xs sm:text-sm text-secondary">
+                    ${card.unit}
+                  </span>
+                ` : ""}
+              </div>
 
-  function tryOnSnapshot(ref, onData, colName) {
-    const unsub = onSnapshot(ref, onData, (err) => {
-      console.warn(`[${colName}] 監聽失敗:`, err.code);
-      unsub();
+              <p class="mb-4 text-xs sm:text-sm leading-6 text-secondary">
+                ${card.description}
+              </p>
+
+              ${
+                card.source &&
+                dataState[card.source] === "error"
+                  ? `
+                    <p class="error-note mb-3">
+                      資料讀取失敗
+                    </p>
+                  `
+                  : ""
+              }
+
+              <div class="card-action">
+                ${card.medical ? `
+                  <span class="medical-cta">
+                    ${card.action}
+                    <i
+                      data-lucide="arrow-right"
+                      class="h-3.5 w-3.5"
+                    ></i>
+                  </span>
+                ` : `
+                  <span>${card.action}</span>
+                  <i
+                    data-lucide="chevron-right"
+                    class="h-4 w-4"
+                  ></i>
+                `}
+              </div>
+            </a>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    // =====================================================
+    // 公告工具
+    // =====================================================
+    function safeAnnouncementUrl(value) {
+      const raw = String(value ?? "").trim();
+
+      if (!raw) return "";
+
+      try {
+        const url = new URL(raw);
+
+        if (
+          !["http:", "https:"].includes(url.protocol) ||
+          url.username ||
+          url.password
+        ) {
+          return "";
+        }
+
+        return url.href;
+      } catch {
+        return "";
+      }
+    }
+
+    function getAnnouncementLinks(data) {
+      if (Array.isArray(data.links)) {
+        return data.links
+          .filter(link =>
+            link &&
+            typeof link === "object" &&
+            safeAnnouncementUrl(link.url)
+          )
+          .map(link => ({
+            text: String(link.text ?? "").trim(),
+            url: safeAnnouncementUrl(link.url)
+          }));
+      }
+
+      const oldUrl = safeAnnouncementUrl(data.linkUrl);
+
+      if (!oldUrl) return [];
+
+      return [{
+        text: String(data.linkText ?? "").trim(),
+        url: oldUrl
+      }];
+    }
+
+    function announcementMillis(value) {
+      if (typeof value?.toMillis === "function") {
+        return value.toMillis();
+      }
+
+      if (!value) return 0;
+
+      const time = new Date(value).getTime();
+
+      return Number.isFinite(time) ? time : 0;
+    }
+
+    function announcementTimeText(value) {
+      let date;
+
+      if (typeof value?.toDate === "function") {
+        date = value.toDate();
+      } else if (value) {
+        date = new Date(value);
+      }
+
+      if (!date || !Number.isFinite(date.getTime())) {
+        return "時間未記錄";
+      }
+
+      return date.toLocaleString("zh-TW", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      });
+    }
+    // =====================================================
+    // 公告發布日期
+    // =====================================================
+    function announcementPublishDate(value) {
+      let date;
+
+      if (typeof value?.toDate === "function") {
+        date = value.toDate();
+      } else if (value) {
+        date = new Date(value);
+      }
+
+      if (!date || !Number.isFinite(date.getTime())) {
+        return "日期未記錄";
+      }
+
+      return date.toLocaleDateString("zh-TW", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      });
+    }
+    // =====================================================
+    // 公告欄
+    // =====================================================
+    function renderAnnouncements() {
+      let content;
+
+      if (dataState.announcements === "loading") {
+        content = `
+          <div class="announcement-empty">
+            <span
+              class="h-5 w-5 animate-spin rounded-full border-2 border-[#1A237E] border-t-transparent"
+              aria-hidden="true"
+            ></span>
+            <p>公告讀取中...</p>
+          </div>
+        `;
+      } else if (dataState.announcements === "error") {
+        content = `
+          <div class="announcement-empty">
+            <div class="heading-icon">
+              <i
+                data-lucide="circle-alert"
+                class="h-4 w-4"
+                aria-hidden="true"
+              ></i>
+            </div>
+
+            <p class="error-note">
+              公告暫時無法讀取，請稍後再試。
+            </p>
+          </div>
+        `;
+      } else if (!announcements.length) {
+        content = `
+          <div class="announcement-empty">
+            <div
+              class="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F0FAFC]"
+            >
+              <i
+                data-lucide="megaphone"
+                class="h-6 w-6"
+                aria-hidden="true"
+              ></i>
+            </div>
+
+            <p>目前沒有公告</p>
+          </div>
+        `;
+      } else {
+        content = announcements.map(announcement => {
+          const links = getAnnouncementLinks(announcement);
+
+          const time = announcementTimeText(
+            announcement.updatedAt ||
+            announcement.createdAt
+          );
+
+                    const publishDate = announcementPublishDate(
+            announcement.createdAt
+          );
+
+          const opened = expandedAnnouncementIds.has(
+            announcement.id
+          );
+
+          return `
+            <details
+              class="announcement-item ${
+                announcement.pinned
+                  ? "announcement-item-pinned"
+                  : ""
+              }"
+              data-announcement-id="${escapeHtml(announcement.id)}"
+              ${opened ? "open" : ""}
+            >
+              <summary class="announcement-summary">
+                <div class="announcement-summary-main">
+                  <h3 class="announcement-title">
+                    ${escapeHtml(
+                      announcement.title || "未命名公告"
+                    )}
+                  </h3>
+
+                  <div class="announcement-meta">
+                    ${announcement.pinned ? `
+                      <span class="announcement-pin">
+                        <i
+                          data-lucide="pin"
+                          class="h-3 w-3"
+                          aria-hidden="true"
+                        ></i>
+                        置頂
+                      </span>
+                    ` : ""}
+                  </div>
+                </div>
+
+                <p class="announcement-publish-date">
+                  ${escapeHtml(publishDate)}
+                </p>
+
+                <i
+                  data-lucide="chevron-down"
+                  class="announcement-chevron h-5 w-5"
+                  aria-hidden="true"
+                ></i>
+              </summary>
+
+              <div class="announcement-detail">
+                <div class="announcement-detail-inner">
+                  <p class="announcement-content">${escapeHtml(
+                    announcement.content || ""
+                  )}</p>
+
+                  ${links.length ? `
+                    <div class="announcement-links">
+                      ${links.map(link => `
+                        <a
+                          href="${escapeHtml(link.url)}"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="announcement-link"
+                        >
+                          <span>
+                            ${escapeHtml(
+                              link.text || link.url
+                            )}
+                          </span>
+
+                          <i
+                            data-lucide="external-link"
+                            class="h-4 w-4"
+                            aria-hidden="true"
+                          ></i>
+                        </a>
+                      `).join("")}
+                    </div>
+                  ` : ""}
+                </div>
+              </div>
+            </details>
+          `;
+        }).join("");
+      }
+
+      const countText =
+        dataState.announcements === "ready"
+          ? `${announcements.length} 則`
+          : dataState.announcements === "error"
+            ? "讀取失敗"
+            : "讀取中";
+
+      return `
+        <section
+          id="announcementBoard"
+          class="ice-panel mt-4 overflow-hidden sm:mt-5"
+          aria-labelledby="announcementBoardTitle"
+        >
+          <div
+            class="section-heading flex items-center justify-between gap-3 px-4 py-4 sm:px-5"
+          >
+            <div class="flex items-center gap-2">
+              <div class="heading-icon">
+                <i
+                  data-lucide="megaphone"
+                  class="h-4 w-4"
+                  aria-hidden="true"
+                ></i>
+              </div>
+
+              <h2
+                id="announcementBoardTitle"
+                class="section-title text-base"
+              >
+                宿舍公告欄
+              </h2>
+            </div>
+
+            <span class="announcement-count">
+              ${escapeHtml(countText)}
+            </span>
+          </div>
+
+          <div
+            id="announcementList"
+            class="announcement-list"
+            tabindex="0"
+            role="region"
+            aria-label="宿舍公告清單"
+            aria-busy="${
+              dataState.announcements === "loading"
+            }"
+          >
+            ${content}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderContent() {
+      return `
+        ${renderCards()}
+        ${renderAnnouncements()}
+      `;
+    }
+
+    // =====================================================
+    // 頁面外框
+    // =====================================================
+    function renderShell() {
+      shellBuilt = true;
+
+      document.getElementById("page").innerHTML = `
+        <div class="flex min-h-screen">
+          <div
+            id="sidebar-overlay"
+            class="hidden fixed inset-0 z-40 bg-black/40 lg:hidden"
+          ></div>
+
+          <aside
+            id="sidebar"
+            aria-label="主要選單"
+            class="fixed inset-y-0 left-0 z-50 flex w-64 max-w-[90vw] -translate-x-full flex-col border-r transition-transform duration-300 lg:translate-x-0"
+          >
+            <div
+              class="flex shrink-0 items-center justify-between gap-2 border-b border-[#E7F1F4] px-4 py-5"
+            >
+              <a
+                href="./dashboard.html"
+                class="flex min-w-0 items-center gap-2 rounded-xl p-1 transition hover:bg-[#F0FBFD]"
+              >
+                <img
+                  src="./favicon.png"
+                  alt="智慧宿舍 Logo"
+                  class="h-10 w-10 shrink-0 rounded-[14px] object-contain"
+                >
+
+                <div class="min-w-0">
+                  <p class="brand-title whitespace-nowrap text-base">
+                    智慧宿舍系統
+                  </p>
+
+                  <p class="text-xs text-slate-400">
+                    Smart Dorm
+                  </p>
+                </div>
+              </a>
+
+              <button
+                id="sidebar-close"
+                type="button"
+                aria-label="關閉選單"
+                class="menu-button shrink-0 p-2 lg:hidden"
+              >
+                <i data-lucide="x" class="h-5 w-5"></i>
+              </button>
+            </div>
+
+            <nav
+              class="min-h-0 flex-1 space-y-1 overflow-y-auto p-4"
+            >
+              ${navItems.map(item => `
+                <a
+                  href="${item.href}"
+                  ${item.active ? 'aria-current="page"' : ""}
+                  class="sidebar-link"
+                >
+                  <i
+                    data-lucide="${item.icon}"
+                    class="h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  ></i>
+
+                  <span>${item.label}</span>
+                </a>
+              `).join("")}
+            </nav>
+
+            <div
+              class="shrink-0 border-t border-[#E7F1F4] p-4"
+            >
+              <div class="mb-3 flex items-center gap-3">
+                <div
+                  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E0F7FA]"
+                >
+                  <i
+                    data-lucide="user"
+                    class="h-4 w-4 text-[#1A237E]"
+                  ></i>
+                </div>
+
+                <div class="min-w-0 flex-1">
+                  <p
+                    id="sidebar-name"
+                    class="truncate text-sm text-[#1A237E]"
+                  >
+                    ${escapeHtml(userData.name)}
+                  </p>
+
+                  <p
+                    id="sidebar-room"
+                    class="truncate text-xs text-slate-400"
+                  >
+                    ${escapeHtml(userData.room)}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                id="logoutBtn"
+                type="button"
+                class="flex min-h-[42px] w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-secondary transition hover:bg-red-50 hover:text-red-600"
+              >
+                <i data-lucide="log-out" class="h-4 w-4"></i>
+                登出
+              </button>
+            </div>
+          </aside>
+
+          <div
+            id="content-wrapper"
+            class="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-64"
+          >
+            <header
+              class="page-header sticky top-0 z-20 flex items-center gap-3 border-b px-4 py-4 sm:px-6 sm:py-5"
+            >
+              <button
+                id="menu-btn"
+                type="button"
+                aria-label="開啟選單"
+                aria-controls="sidebar"
+                aria-expanded="false"
+                class="menu-button -ml-2 shrink-0 p-2 transition active:scale-95 lg:hidden"
+              >
+                <i data-lucide="menu" class="h-6 w-6"></i>
+              </button>
+
+              <div
+                id="dynamic-header"
+                class="min-w-0 flex-1"
+              >
+                ${renderHeader()}
+              </div>
+            </header>
+
+            <main
+              id="main-content"
+              class="mx-auto w-full max-w-[1500px] p-4 sm:p-6"
+            >
+              ${renderContent()}
+            </main>
+          </div>
+        </div>
+      `;
+
+      initIcons();
+      bindSidebar();
+      updateNotificationBadge();
+    }
+
+    // =====================================================
+    // 更新畫面
+    // =====================================================
+    function updateContent() {
+      if (loggingOut) return;
+
+      if (!shellBuilt) {
+        renderShell();
+        return;
+      }
+
+      const oldAnnouncementList =
+        document.getElementById("announcementList");
+
+      const announcementScrollTop =
+        oldAnnouncementList?.scrollTop || 0;
+
+      const announcementWasFocused =
+        document.activeElement === oldAnnouncementList;
+
+      document.getElementById("dynamic-header").innerHTML =
+        renderHeader();
+
+      document.getElementById("main-content").innerHTML =
+        renderContent();
+
+      document.getElementById("sidebar-name").textContent =
+        userData.name;
+
+      document.getElementById("sidebar-room").textContent =
+        userData.room;
+
+      initIcons();
+      updateNotificationBadge();
+
+      const newAnnouncementList =
+        document.getElementById("announcementList");
+
+      if (newAnnouncementList) {
+        newAnnouncementList.scrollTop =
+          announcementScrollTop;
+
+        if (announcementWasFocused) {
+          newAnnouncementList.focus({
+            preventScroll: true
+          });
+        }
+      }
+    }
+
+    // =====================================================
+    // 漢堡選單與登出
+    // =====================================================
+    function bindSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      const overlay =
+        document.getElementById("sidebar-overlay");
+      const menuButton = document.getElementById("menu-btn");
+      const closeButton =
+        document.getElementById("sidebar-close");
+      const content =
+        document.getElementById("content-wrapper");
+
+      const desktop = window.matchMedia(
+        "(min-width: 1024px)"
+      );
+
+      let sidebarOpen = false;
+
+      function syncSidebar() {
+        const mobile = !desktop.matches;
+
+        sidebar.classList.toggle(
+          "-translate-x-full",
+          !sidebarOpen
+        );
+
+        overlay.classList.toggle(
+          "hidden",
+          !mobile || !sidebarOpen
+        );
+
+        document.body.classList.toggle(
+          "overflow-hidden",
+          mobile && sidebarOpen
+        );
+
+        sidebar.inert = mobile && !sidebarOpen;
+        content.inert = mobile && sidebarOpen;
+
+        menuButton.setAttribute(
+          "aria-expanded",
+          String(mobile && sidebarOpen)
+        );
+      }
+
+      function openSidebar() {
+        sidebarOpen = true;
+        syncSidebar();
+        closeButton.focus();
+      }
+
+      function closeSidebar(restoreFocus = true) {
+        const wasOpen = sidebarOpen;
+
+        sidebarOpen = false;
+        syncSidebar();
+
+        if (
+          restoreFocus &&
+          wasOpen &&
+          !desktop.matches
+        ) {
+          menuButton.focus();
+        }
+      }
+
+      menuButton.addEventListener("click", openSidebar);
+
+      closeButton.addEventListener(
+        "click",
+        () => closeSidebar()
+      );
+
+      overlay.addEventListener(
+        "click",
+        () => closeSidebar()
+      );
+
+      document.querySelectorAll(".sidebar-link")
+        .forEach(link => {
+          link.addEventListener(
+            "click",
+            () => closeSidebar(false)
+          );
+        });
+
+      document.addEventListener("keydown", event => {
+        if (!sidebarOpen || desktop.matches) return;
+
+        if (event.key === "Escape") {
+          closeSidebar();
+          return;
+        }
+
+        if (event.key !== "Tab") return;
+
+        const focusable = Array.from(
+          sidebar.querySelectorAll(
+            'a[href], button:not([disabled]), [tabindex="0"]'
+          )
+        ).filter(element => element.getClientRects().length);
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (!first || !last) return;
+
+        if (
+          event.shiftKey &&
+          document.activeElement === first
+        ) {
+          event.preventDefault();
+          last.focus();
+        } else if (
+          !event.shiftKey &&
+          document.activeElement === last
+        ) {
+          event.preventDefault();
+          first.focus();
+        }
+      });
+
+      desktop.addEventListener("change", () => {
+        closeSidebar(false);
+      });
+
+      document.getElementById("logoutBtn")
+        .addEventListener("click", () => {
+          loggingOut = true;
+          stopListeners();
+
+          [
+            "studentId",
+            "currentUser",
+            "isLoggedIn",
+            "userId",
+            "userName",
+            "userRole",
+            "userRoom"
+          ].forEach(key => {
+            localStorage.removeItem(key);
+          });
+
+          window.location.replace("./login.html");
+        });
+
+      syncSidebar();
+    }
+
+    // =====================================================
+    // Firestore 監聽工具
+    // =====================================================
+    function listen(reference, onData, source) {
+      const unsubscribe = onSnapshot(
+        reference,
+        { includeMetadataChanges: true },
+        snapshot => {
+          if (loggingOut) return;
+          onData(snapshot);
+        },
+        error => {
+          if (loggingOut) return;
+
+          console.warn(
+            `[${source}] 監聽失敗：`,
+            error.code,
+            error.message
+          );
+
+          if (source === "users") {
+            userError = true;
+          } else {
+            dataState[source] = "error";
+          }
+
+          updateContent();
+        }
+      );
+
+      subscriptions.push(unsubscribe);
+    }
+
+    // =====================================================
+    // 啟動即時資料監聽
+    // =====================================================
+    function startListeners() {
+      if (listenersStarted || loggingOut) return;
+
+      listenersStarted = true;
+
+      // 個人資料
+      listen(
+        doc(db, "users", studentId),
+        snapshot => {
+          if (!snapshot.exists()) {
+            userError = true;
+            updateContent();
+            return;
+          }
+
+          const data = snapshot.data();
+
+          userError = false;
+
+          userData = {
+            name: data.name || cachedUser?.name || "使用者",
+            room: data.room || cachedUser?.room || "—",
+            sid: data.studentId || studentId
+          };
+
+          try {
+            localStorage.setItem(
+              "currentUser",
+              JSON.stringify({
+                id: studentId,
+                studentId: userData.sid,
+                name: userData.name,
+                room: userData.room,
+                bed: data.bed || "",
+                class: data.class || "",
+                role:
+                  data.role ||
+                  cachedUser?.role ||
+                  "student",
+                phone: data.phone || ""
+              })
+            );
+          } catch (error) {
+            console.warn("使用者快取儲存失敗：", error);
+          }
+
+          updateContent();
+        },
+        "users"
+      );
+
+      // 待領包裹
+      listen(
+        collection(db, "packages"),
+        snapshot => {
+          statsData.pkgCount = snapshot.docs.filter(item => {
+            const data = item.data();
+
+            return (
+              data.status === "waiting" &&
+              data.studentId === studentId
+            );
+          }).length;
+
+          dataState.packages = "ready";
+          updateContent();
+        },
+        "packages"
+      );
+
+      // 訪客申請
+      listen(
+        collection(db, "visitor"),
+        snapshot => {
+          const ownRecords = snapshot.docs
+            .map(item => ({
+              ...item.data(),
+              id: item.id
+            }))
+            .filter(data =>
+              data.studentId === studentId
+            );
+
+          statsData.visCount = ownRecords.filter(data =>
+            ["pending", "approved"].includes(data.status)
+          ).length;
+
+          dataState.visitor = "ready";
+          updateContent();
+
+          if (
+            !snapshot.metadata.fromCache &&
+            !snapshot.metadata.hasPendingWrites
+          ) {
+            processVisitorNotifications(ownRecords);
+          }
+        },
+        "visitor"
+      );
+
+      // 維修案件
+      listen(
+        collection(db, "maintenance"),
+        snapshot => {
+          statsData.mntCount = snapshot.docs.filter(item => {
+            const data = item.data();
+
+            const isMyRecord =
+              data.studentId === studentId ||
+              data.ID === studentId;
+
+            const isPending = [
+              "processing",
+              "處理中",
+              "pending",
+              "待處理"
+            ].includes(data.status);
+
+            return isMyRecord && isPending;
+          }).length;
+
+          dataState.maintenance = "ready";
+          updateContent();
+        },
+        "maintenance"
+      );
+
+      // 公告欄：只讀取已發布公告
+      listen(
+        query(
+          collection(db, "announcements"),
+          where("status", "==", "published")
+        ),
+        snapshot => {
+          announcements = snapshot.docs
+            .map(item => ({
+              ...item.data(),
+              id: item.id
+            }))
+            .sort((a, b) =>
+              Number(Boolean(b.pinned)) -
+              Number(Boolean(a.pinned)) ||
+              announcementMillis(b.createdAt) -
+              announcementMillis(a.createdAt) ||
+              a.id.localeCompare(b.id)
+            );
+
+          dataState.announcements = "ready";
+          updateContent();
+        },
+        "announcements"
+      );
+    }
+
+    function stopListeners() {
+      subscriptions.splice(0).forEach(unsubscribe => {
+        unsubscribe();
+      });
+
+      listenersStarted = false;
+    }
+
+    // =====================================================
+    // 跨分頁通知同步
+    // =====================================================
+    window.addEventListener("storage", event => {
+      if (
+        event.key === notificationKey ||
+        event.key === null
+      ) {
+        updateNotificationBadge();
+      }
     });
-  }
 
-  tryOnSnapshot(
-    doc(db, 'users', studentId),
-    (snap) => {
-      if (!snap.exists()) return;
-      const d = snap.data();
-      userData = {
-        name: d.name || cachedUser?.name || '使用者',
-        room: d.room || cachedUser?.room || '—',
-        sid: d.studentId || studentId
-      };
-      localStorage.setItem('currentUser', JSON.stringify({ ...d, id: studentId }));
-      updateContent();
-    },
-    'users'
-  );
+    window.addEventListener(
+      "focus",
+      updateNotificationBadge
+    );
 
-  tryOnSnapshot(
-    collection(db, 'packages'),
-    (snap) => {
-      statsData.pkgCount = snap.docs.filter(d => {
-        const data = d.data();
-        return data.status === 'waiting' && data.studentId === studentId;
-      }).length;
-      updateContent();
-    },
-    'packages'
-  );
+    // =====================================================
+    // 離開與返回頁面
+    // =====================================================
+    window.addEventListener("pagehide", stopListeners);
 
-  tryOnSnapshot(
-    collection(db, 'visitor'),
-    (snap) => {
-      statsData.visCount = snap.docs.filter(d => {
-        const data = d.data();
-        return ['pending', 'approved'].includes(data.status) && data.studentId === studentId;
-      }).length;
-      updateContent();
-    },
-    'visitor'
-  );
+    window.addEventListener("pageshow", event => {
+      if (!event.persisted) return;
 
-  tryOnSnapshot(
-    collection(db, 'maintenance'),
-    (snap) => {
-      statsData.mntCount = snap.docs.filter(d => {
-        const data = d.data();
-        const isMyRecord = data.studentId === studentId || data.ID === studentId;
-        const isPending = data.status === 'processing' || data.status === '處理中' || data.status === 'pending' || data.status === '待處理';
-        return isMyRecord && isPending;
-      }).length;
-      updateContent();
-    },
-    'maintenance'
-  );
+      if (
+        loggingOut ||
+        localStorage.getItem("studentId") !== studentId
+      ) {
+        window.location.replace("./login.html");
+        return;
+      }
 
-  tryOnSnapshot(
-    collection(db, 'activities'),
-    (snap) => {
-      activities = snap.docs.map(d => d.data()).slice(0, 5);
-      updateContent();
-    },
-    'activities'
-  );
-</script>
+      updateNotificationBadge();
+      startListeners();
+    });
+
+    // =====================================================
+    // 啟動
+    // =====================================================
+    renderShell();
+    startListeners();
+  </script>
 </body>
 </html>

@@ -1,364 +1,1220 @@
-<!doctype html>
-<html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+
   <title>學生名單管理 - 智慧宿舍系統</title>
 
+  <link rel="icon" type="image/png" href="./favicon.png?v=2">
+
   <script src="https://cdn.tailwindcss.com"></script>
+
   <link
     rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap"
-  />
+  >
+
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
   <style>
+    :root {
+      --admin-sidebar: #111827;
+      --admin-header: #172554;
+      --admin-primary: #1A237E;
+      --admin-text: #172033;
+      --admin-muted: #475569;
+      --admin-border: #DCE3ED;
+      --admin-surface: #F8FAFC;
+      --admin-accent: #FFB300;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: "Noto Sans TC", system-ui, -apple-system, BlinkMacSystemFont,
-        "Segoe UI", sans-serif;
+      margin: 0;
+      background: #FFFFFF;
+      color: var(--admin-text);
+      font-family:
+        "Noto Sans TC",
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+      font-size: 14px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button,
+    a,
+    label {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      touch-action: manipulation;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    :focus-visible {
+      outline: 3px solid #6478CE;
+      outline-offset: 3px;
+    }
+
+    /* 側邊欄 */
+    #adminSidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      width: 256px;
+      max-width: 90vw;
+      background: var(--admin-sidebar);
+      color: #FFFFFF;
+      border-right: 1px solid #253047;
+      box-shadow: 5px 0 18px rgba(15, 23, 42, 0.08);
+      transition: transform 220ms ease;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 94px;
+      padding: 20px 18px;
+      border-bottom: 1px solid #283347;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 42px;
+      height: 42px;
+      border: 1px solid #35415A;
+      border-radius: 12px;
+      background: #FFFFFF;
+    }
+
+    .brand-logo img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+
+    .admin-nav {
+      flex: 1;
+      min-height: 0;
+      padding: 18px 12px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #475569 #111827;
+    }
+
+    .admin-nav a {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 47px;
+      margin-bottom: 5px;
+      padding: 12px 14px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: #CBD5E1;
+      font-size: 14px;
+      font-weight: 500;
+      transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease;
+    }
+
+    .admin-nav a svg {
+      flex-shrink: 0;
+    }
+
+    .admin-nav a:hover {
+      border-color: #36435C;
+      background: #1E293B;
+      color: #FFFFFF;
+    }
+
+    .admin-nav a[aria-current="page"] {
+      border-color: #46557A;
+      background: #283759;
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    .admin-nav a[aria-current="page"]::before {
+      content: "";
+      position: absolute;
+      left: -1px;
+      top: 12px;
+      bottom: 12px;
+      width: 3px;
+      border-radius: 999px;
+      background: var(--admin-accent);
+    }
+
+    .admin-nav a.medical-link {
+      color: #FDA4AF;
+    }
+
+    .admin-nav a.medical-link:hover {
+      border-color: #6B3543;
+      background: #39202B;
+    }
+
+    .sidebar-footer {
+      flex-shrink: 0;
+      padding: 16px 12px;
+      border-top: 1px solid #283347;
+    }
+
+    #logoutBtn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: #CBD5E1;
+      font-size: 13px;
+      text-align: left;
+      transition: background-color 160ms ease, color 160ms ease;
+    }
+
+    #logoutBtn:hover {
+      background: #39202B;
+      color: #FDA4AF;
+    }
+
+    /* 主內容 */
+    .admin-content {
+      min-height: 100vh;
+      min-width: 0;
+      margin-left: 256px;
+      background: #FFFFFF;
+    }
+
+    .admin-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 126px;
+      padding: 22px 30px;
+      border-bottom: 1px solid #243667;
+      background: var(--admin-header);
+      color: #FFFFFF;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .header-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border: 1px solid #455786;
+      border-radius: 11px;
+      background: #273B6B;
+      color: #FFCB55;
+    }
+
+    .admin-header h1 {
+      margin: 0;
+      color: #FFFFFF;
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: 0.02em;
+    }
+
+    .workspace {
+      width: 100%;
+      max-width: 1700px;
+      margin: 0 auto;
+      padding: 26px 30px 36px;
+    }
+
+    .admin-panel {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--admin-border);
+      border-radius: 15px;
+      background: #FFFFFF;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.035);
+    }
+
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 64px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--admin-border);
+      background: var(--admin-surface);
+      color: var(--admin-text);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .panel-heading-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .panel-heading-title svg {
+      flex-shrink: 0;
+      color: var(--admin-primary);
+    }
+
+    .panel-body {
+      padding: 20px;
+    }
+
+    .count-chip {
+      flex-shrink: 0;
+      padding: 4px 11px;
+      border: 1px solid #D7E0F0;
+      border-radius: 999px;
+      background: #EAF0FB;
+      color: var(--admin-primary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* 表單 */
+    .field-label {
+      display: block;
+      margin-bottom: 6px;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .admin-input {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 1px solid #C7D2E1;
+      border-radius: 10px;
+      background: #FFFFFF;
+      color: var(--admin-text);
+      outline: none;
+      transition:
+        border-color 160ms ease,
+        box-shadow 160ms ease;
+    }
+
+    .admin-input::placeholder {
+      color: #7C8AA0;
+    }
+
+    .admin-input:hover:not(:disabled) {
+      border-color: #94A3B8;
+    }
+
+    .admin-input:focus {
+      border-color: var(--admin-primary);
+      box-shadow: 0 0 0 4px rgba(26, 35, 126, 0.1);
+    }
+
+    .admin-input:disabled {
+      border-color: #D8E0EA;
+      background: #F1F5F9;
+      color: #64748B;
+      cursor: not-allowed;
+    }
+
+    .primary-action,
+    .success-action,
+    .secondary-action,
+    .light-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 10px 16px;
+      border: 1px solid;
+      border-radius: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease;
+    }
+
+    .primary-action {
+      border-color: var(--admin-primary);
+      background: var(--admin-primary);
+      color: #FFFFFF;
+    }
+
+    .primary-action:hover:not(:disabled) {
+      border-color: #11185E;
+      background: #11185E;
+    }
+
+    .success-action {
+      border-color: #176344;
+      background: #176344;
+      color: #FFFFFF;
+    }
+
+    .success-action:hover:not(:disabled) {
+      border-color: #104E35;
+      background: #104E35;
+    }
+
+    .secondary-action {
+      border-color: #D5DEEA;
+      background: #FFFFFF;
+      color: #334155;
+    }
+
+    .secondary-action:hover:not(:disabled) {
+      background: #F1F5F9;
+    }
+
+    .light-action {
+      min-height: 38px;
+      padding: 7px 12px;
+      border-color: #D5DEEA;
+      background: #FFFFFF;
+      color: #475569;
+      font-size: 13px;
+    }
+
+    .light-action:hover {
+      background: #F1F5F9;
+    }
+
+    .message-box {
+      border: 1px solid;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-weight: 500;
+      overflow-wrap: anywhere;
+    }
+
+    .message-success {
+      border-color: #BFE3D1;
+      background: #EDF8F2;
+      color: #176344;
+    }
+
+    .message-error {
+      border-color: #F0C4CD;
+      background: #FFF1F4;
+      color: #A12D44;
+    }
+
+    .file-chip {
+      min-width: 0;
+      color: #526176;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .code-chip {
+      display: inline-block;
+      padding: 2px 8px;
+      border: 1px solid #D5DEEA;
+      border-radius: 7px;
+      background: #F1F5F9;
+      color: #334155;
+      font-family:
+        ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        Consolas,
+        monospace;
+      font-size: 12px;
+    }
+
+    /* 搜尋 */
+    .search-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .search-icon {
+      position: absolute;
+      inset: 0 auto 0 12px;
+      display: flex;
+      align-items: center;
+      color: #64748B;
+      pointer-events: none;
+    }
+
+    .search-input {
+      padding-left: 38px;
+    }
+
+    /* 表格 */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .admin-table th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--admin-border);
+      background: #EEF3FA;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .admin-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid #E8EDF4;
+      color: #334155;
+      vertical-align: middle;
+    }
+
+    .admin-table tbody tr:nth-child(even) {
+      background: #FBFCFE;
+    }
+
+    .admin-table tbody tr:hover {
+      background: #F1F6FF;
+    }
+
+    .student-id {
+      color: var(--admin-primary);
+      font-family:
+        ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        Consolas,
+        monospace;
+      font-weight: 700;
+    }
+
+    .student-name {
+      color: var(--admin-text);
+      font-weight: 700;
+    }
+
+    .room-chip {
+      display: inline-flex;
+      padding: 3px 10px;
+      border: 1px solid #D5DEEA;
+      border-radius: 8px;
+      background: #F8FAFC;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #FFF4D6;
+      color: #855400;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .row-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .icon-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid #D5DEEA;
+      border-radius: 9px;
+      background: #FFFFFF;
+      color: #475569;
+      transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease;
+    }
+
+    .icon-edit:hover {
+      border-color: #A7D3BF;
+      background: #EDF8F2;
+      color: #176344;
+    }
+
+    .icon-delete:hover {
+      border-color: #E5BAC4;
+      background: #FFF1F4;
+      color: #A12D44;
+    }
+
+    .empty-cell {
+      padding: 56px 20px !important;
+      color: #64748B !important;
+      text-align: center;
+    }
+
+    /* 從醫療案件定位學生基本資料 */
+    #linkedStudentDetails {
+      scroll-margin-top: 150px;
+      border: 2px solid #C5D0EE;
+    }
+
+    #linkedStudentDetails[hidden] {
+      display: none;
+    }
+
+    #linkedStudentDetails .panel-heading {
+      flex-wrap: wrap;
+      background: #EEF1FF;
+    }
+
+    .linked-student-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 0;
+    }
+
+    .linked-student-field {
+      min-width: 0;
+      padding: 14px 16px;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      background: #F8FAFC;
+    }
+
+    .linked-student-field dt {
+      margin-bottom: 5px;
+      color: #64748B;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .linked-student-field dd {
+      margin: 0;
+      color: #172033;
+      font-size: 17px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .linked-student-phone {
+      color: #1A237E;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    /* 手機選單 */
+    .mobile-menu-button {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border: 1px solid #455786;
+      border-radius: 10px;
+      background: #273B6B;
+      color: #FFFFFF;
+    }
+
+    #sidebarOverlay {
+      display: none;
+    }
+
+    @media (max-width: 1023px) {
+      #adminSidebar {
+        transform: translateX(-100%);
+      }
+
+      #adminSidebar.is-open {
+        transform: translateX(0);
+      }
+
+      #sidebarOverlay.is-open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        background: rgba(15, 23, 42, 0.5);
+      }
+
+      .admin-content {
+        margin-left: 0;
+      }
+
+      .mobile-menu-button {
+        display: inline-flex;
+      }
+
+      .admin-header {
+        min-height: 116px;
+        padding: 18px 20px;
+      }
+
+      .workspace {
+        padding: 20px;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .linked-student-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .responsive-table thead {
+        display: none;
+      }
+
+      .responsive-table,
+      .responsive-table tbody,
+      .responsive-table tr,
+      .responsive-table td {
+        display: block;
+        width: 100%;
+      }
+
+      .responsive-table tbody tr {
+        padding: 14px 16px;
+        border-bottom: 1px solid #E8EDF4;
+      }
+
+      .responsive-table td {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 6px 0;
+        border: 0;
+        text-align: right;
+      }
+
+      .responsive-table td::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        color: #64748B;
+        font-size: 12px;
+        font-weight: 700;
+        text-align: left;
+      }
+
+      .responsive-table td.action-cell {
+        justify-content: flex-end;
+        padding-top: 12px;
+      }
+
+      .responsive-table td.action-cell::before {
+        display: none;
+      }
+
+      .responsive-table td.empty-cell {
+        display: block;
+        text-align: center;
+      }
+
+      .responsive-table td.empty-cell::before {
+        display: none;
+      }
+    }
+
+    @media (max-width: 639px) {
+      .admin-header {
+        align-items: flex-start;
+        gap: 10px;
+        padding: 16px;
+      }
+
+      .admin-header h1 {
+        font-size: 21px;
+      }
+
+      .header-icon {
+        width: 33px;
+        height: 33px;
+      }
+
+      .workspace {
+        padding: 16px;
+      }
+
+      .panel-heading {
+        min-height: 60px;
+        padding: 14px 16px;
+      }
+
+      .panel-body {
+        padding: 16px;
+      }
+    }
+
+    @media (max-width: 399px) {
+      .linked-student-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900">
+<body>
   <div class="min-h-screen">
+    <div id="sidebarOverlay"></div>
+
     <!-- 側邊選單 -->
-    <aside class="fixed inset-y-0 z-40 flex w-64 flex-col bg-slate-950 p-6 text-white shadow-xl">
-      <div class="mb-8 flex items-center gap-3 border-b border-slate-800 pb-5">
-        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-500 to-cyan-400">
-          <i data-lucide="shield-check" class="h-5 w-5"></i>
+    <aside id="adminSidebar">
+      <div class="sidebar-brand">
+        <div class="flex min-w-0 items-center gap-3">
+          <div class="brand-logo">
+            <img src="./favicon.png" alt="">
+          </div>
+
+          <div class="min-w-0">
+            <p class="text-[10px] uppercase tracking-[0.15em] text-slate-300">
+              Smart Dormitory
+            </p>
+            <p class="whitespace-nowrap text-lg font-bold">
+              管理端後台
+            </p>
+          </div>
         </div>
-        <div>
-          <p class="text-[11px] uppercase tracking-[0.22em] text-slate-400">Smart Dormitory</p>
-          <p class="text-lg font-bold">管理端後台</p>
-        </div>
+
+        <button
+          id="sidebarClose"
+          type="button"
+          aria-label="關閉選單"
+          class="mobile-menu-button"
+        >
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
       </div>
 
-      <nav class="flex-1 space-y-1 text-sm">
-        <a
-          href="./admin-dashboard.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-        >
+      <nav class="admin-nav">
+        <a href="./admin-dashboard.html">
           <i data-lucide="layout-dashboard" class="h-4 w-4"></i>
           <span>數據概覽</span>
         </a>
 
-        <a
-          href="./admin-students.html"
-          aria-current="page"
-          class="flex items-center gap-3 rounded-xl bg-slate-800 px-4 py-3 font-semibold text-white ring-1 ring-slate-700"
-        >
+        <a href="./admin-students.html" aria-current="page">
           <i data-lucide="users" class="h-4 w-4"></i>
           <span>學生名單管理</span>
         </a>
 
-        <a
-          href="./admin-face-records.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-        >
+        <a href="./admin-face-records.html">
           <i data-lucide="scan-face" class="h-4 w-4"></i>
           <span>人臉識別紀錄</span>
         </a>
 
-        <a
-          href="./admin-package.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-        >
+        <a href="./admin-package.html">
           <i data-lucide="package" class="h-4 w-4"></i>
           <span>包裹入庫登記</span>
         </a>
 
-        <a
-          href="./admin-visitor.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-        >
+        <a href="./admin-visitor.html">
           <i data-lucide="user-plus" class="h-4 w-4"></i>
           <span>訪客申請審核</span>
         </a>
 
-        <a
-          href="./admin-maintenance.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-        >
+        <a href="./admin-maintenance.html">
           <i data-lucide="wrench" class="h-4 w-4"></i>
           <span>設備報修處理</span>
         </a>
 
-        <a
-          href="./admin-medical.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-red-400 transition hover:bg-red-900/40"
-        >
+        <a href="./admin-medical.html" class="medical-link">
           <i data-lucide="ambulance" class="h-4 w-4"></i>
           <span>緊急醫療監控</span>
         </a>
       </nav>
 
-      <button
-        id="logoutBtn"
-        type="button"
-        class="mt-6 flex items-center gap-3 border-t border-slate-800 px-4 pt-4 text-xs text-slate-500 hover:text-red-400"
-      >
-        <i data-lucide="log-out" class="h-4 w-4"></i>
-        <span>安全登出</span>
-      </button>
+      <div class="sidebar-footer">
+        <button id="logoutBtn" type="button">
+          <i data-lucide="log-out" class="h-4 w-4"></i>
+          <span>安全登出</span>
+        </button>
+      </div>
     </aside>
 
     <!-- 主內容 -->
-    <main class="ml-64 p-6 lg:p-10">
-      <!-- 頁首 -->
-      <header class="mb-8">
-        <p class="text-xs uppercase tracking-[0.2em] text-slate-400">Student Management</p>
-        <h1 class="mt-1 flex items-center gap-2 text-3xl font-bold">
-          <i data-lucide="users" class="h-7 w-7 text-blue-600"></i>
-          <span>學生名單管理</span>
-        </h1>
-        <p class="mt-2 text-sm text-slate-500">管理宿舍成員資料與登入帳號</p>
+    <div id="adminContent" class="admin-content">
+      <header class="admin-header">
+        <button
+          id="sidebarOpen"
+          type="button"
+          aria-label="開啟選單"
+          aria-controls="adminSidebar"
+          aria-expanded="false"
+          class="mobile-menu-button"
+        >
+          <i data-lucide="menu" class="h-5 w-5"></i>
+        </button>
+
+        <div class="min-w-0">
+          <p class="text-[10px] uppercase tracking-[0.2em] text-slate-300 sm:text-xs">
+            Student Management
+          </p>
+
+          <div class="mt-2 flex items-center gap-3">
+            <div class="header-icon">
+              <i data-lucide="users" class="h-5 w-5"></i>
+            </div>
+
+            <h1>學生名單管理</h1>
+          </div>
+
+          <p class="mt-2 text-xs text-slate-200 sm:text-sm">
+            管理宿舍成員資料與登入帳號
+          </p>
+        </div>
       </header>
 
-      <!-- 單筆新增 / 編輯 -->
-      <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div class="mb-4 flex items-center justify-between">
-          <h2 class="flex items-center gap-2 text-lg font-bold text-slate-700">
-            <i data-lucide="user-plus" class="h-5 w-5"></i>
-            <span id="formTitle">輸入新學生</span>
-          </h2>
-          <button
-            id="cancelEditBtn"
-            type="button"
-            class="hidden rounded-lg border border-slate-300 px-3 py-1 text-xs text-slate-500 transition-colors hover:bg-slate-50"
-          >
-            取消編輯
-          </button>
-        </div>
-
-        <form
-          id="studentForm"
-          class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-6"
+      <main class="workspace space-y-5">
+        <!-- 從醫療案件定位的學生基本資料 -->
+        <section
+          id="linkedStudentDetails"
+          class="admin-panel"
+          tabindex="-1"
+          aria-labelledby="linkedStudentTitle"
+          hidden
         >
-          <div class="space-y-1">
-            <label class="ml-1 text-xs font-bold text-slate-400">系級</label>
-            <input
-              id="sClass"
-              type="text"
-              required
-              placeholder="例如：資管三B"
-              class="w-full rounded-xl border p-3 outline-none focus:ring-2 focus:ring-blue-500"
-            />
+          <div class="panel-heading">
+            <div class="panel-heading-title">
+              <i data-lucide="contact" class="h-5 w-5"></i>
+              <h2 id="linkedStudentTitle">學生基本資料</h2>
+            </div>
+
+            <button
+              id="clearLinkedStudent"
+              type="button"
+              class="light-action"
+            >
+              顯示全部學生
+            </button>
           </div>
 
-          <div class="space-y-1">
-            <label class="ml-1 text-xs font-bold text-slate-400">
-              學號（登入帳號）
-            </label>
-            <input
-              id="sId"
-              type="text"
-              required
-              placeholder="學號"
-              class="w-full rounded-xl border p-3 outline-none focus:ring-2 focus:ring-blue-500"
-            />
+          <div
+            id="linkedStudentBody"
+            class="panel-body"
+            aria-live="polite"
+          ></div>
+        </section>
+
+        <!-- 單筆新增 / 編輯 -->
+        <section class="admin-panel">
+          <div class="panel-heading">
+            <div class="panel-heading-title">
+              <i data-lucide="user-plus" class="h-5 w-5"></i>
+              <span id="formTitle">輸入新學生</span>
+            </div>
+
+            <button
+              id="cancelEditBtn"
+              type="button"
+              class="light-action hidden"
+            >
+              取消編輯
+            </button>
           </div>
 
-          <div class="space-y-1">
-            <label class="ml-1 text-xs font-bold text-slate-400">姓名</label>
-            <input
-              id="sName"
-              type="text"
-              required
-              placeholder="姓名"
-              class="w-full rounded-xl border p-3 outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
+          <div class="panel-body">
+            <form
+              id="studentForm"
+              class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-[1fr_1.2fr_1fr_1.2fr_1.5fr_auto]"
+            >
+              <div>
+                <label for="sClass" class="field-label">系級</label>
+                <input
+                  id="sClass"
+                  type="text"
+                  required
+                  placeholder="例如：資管三B"
+                  class="admin-input"
+                >
+              </div>
 
-          <div class="space-y-1">
-            <label class="ml-1 text-xs font-bold text-slate-400">電話</label>
-            <input
-              id="sPhone"
-              type="tel"
-              required
-              placeholder="09xx-xxx-xxx"
-              class="w-full rounded-xl border p-3 outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
+              <div>
+                <label for="sId" class="field-label">
+                  學號（登入帳號）
+                </label>
+                <input
+                  id="sId"
+                  type="text"
+                  required
+                  placeholder="學號"
+                  class="admin-input"
+                >
+              </div>
 
-          <div class="space-y-1">
-            <label class="ml-1 text-xs font-bold text-slate-400">房號 - 床號</label>
-            <div class="flex gap-1">
-              <input
-                id="sRoom"
-                type="text"
-                required
-                placeholder="房號"
-                class="w-2/3 rounded-xl border p-3 outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <input
-                id="sBed"
-                type="text"
-                required
-                placeholder="床"
-                class="w-1/3 rounded-xl border p-3 outline-none focus:ring-2 focus:ring-blue-500"
-              />
+              <div>
+                <label for="sName" class="field-label">姓名</label>
+                <input
+                  id="sName"
+                  type="text"
+                  required
+                  placeholder="姓名"
+                  class="admin-input"
+                >
+              </div>
+
+              <div>
+                <label for="sPhone" class="field-label">電話</label>
+                <input
+                  id="sPhone"
+                  type="tel"
+                  required
+                  placeholder="09xx-xxx-xxx"
+                  class="admin-input"
+                >
+              </div>
+
+              <div>
+                <label for="sRoom" class="field-label">
+                  房號 - 床號
+                </label>
+
+                <div class="grid grid-cols-[2fr_1fr] gap-2">
+                  <input
+                    id="sRoom"
+                    type="text"
+                    required
+                    placeholder="房號"
+                    class="admin-input"
+                  >
+
+                  <input
+                    id="sBed"
+                    type="text"
+                    required
+                    placeholder="床"
+                    aria-label="床號"
+                    class="admin-input"
+                  >
+                </div>
+              </div>
+
+              <div class="flex items-end">
+                <button
+                  id="submitBtn"
+                  type="submit"
+                  class="primary-action w-full xl:w-auto"
+                >
+                  新增學生
+                </button>
+              </div>
+            </form>
+
+            <div
+              id="formMsg"
+              role="status"
+              aria-live="polite"
+              class="message-box mt-4 hidden text-sm"
+            ></div>
+          </div>
+        </section>
+
+        <!-- Excel 批次匯入 -->
+        <section class="admin-panel">
+          <div class="panel-heading">
+            <div class="panel-heading-title">
+              <i data-lucide="file-spreadsheet" class="h-5 w-5"></i>
+              <span>Excel 批次匯入學生名單</span>
             </div>
           </div>
 
-          <div class="flex items-end">
-            <button
-              id="submitBtn"
-              type="submit"
-              class="w-full rounded-xl bg-blue-600 p-3 font-bold text-white shadow-lg shadow-blue-100 transition-colors hover:bg-blue-700"
-            >
-              新增學生
-            </button>
-          </div>
-        </form>
+          <div class="panel-body">
+            <p class="mb-4 text-sm leading-7 text-slate-600">
+              Excel 欄位順序依序為：
+              <span class="code-chip">
+                系級 / 學號 / 姓名 / 電話 / 房號 / 床號
+              </span>
+              ，第一列可為標題，系統會自動略過。
+            </p>
 
-        <div
-          id="formMsg"
-          class="mt-4 hidden rounded-xl p-3 text-sm"
-        ></div>
-      </section>
+            <div class="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+              <label class="success-action cursor-pointer">
+                <i data-lucide="upload" class="h-4 w-4"></i>
+                <span>選擇 Excel 檔案</span>
 
-      <!-- 批次 Excel 匯入 -->
-      <section class="mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 class="mb-3 flex items-center gap-2 text-lg font-bold text-slate-700">
-          <i data-lucide="file-spreadsheet" class="h-5 w-5 text-emerald-600"></i>
-          <span>Excel 批次匯入學生名單</span>
-        </h2>
+                <input
+                  id="excelInput"
+                  type="file"
+                  class="hidden"
+                  accept=".xlsx,.xls,.csv"
+                >
+              </label>
 
-        <p class="mb-4 text-xs text-slate-400">
-          Excel 欄位順序依序為：
-          <span
-            class="rounded bg-slate-100 px-2 py-0.5 font-mono"
-          >
-            系級 / 學號 / 姓名 / 電話 / 房號 / 床號
-          </span>
-          ，第一列可為標題，系統會自動略過。
-        </p>
-
-        <div class="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-          <label
-            class="flex cursor-pointer items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-100 transition-colors hover:bg-emerald-700"
-          >
-            <i data-lucide="upload" class="h-4 w-4"></i>
-            <span>選擇 Excel 檔案</span>
-            <input
-              id="excelInput"
-              type="file"
-              class="hidden"
-              accept=".xlsx,.xls,.csv"
-            />
-          </label>
-
-          <button
-            id="downloadTemplate"
-            type="button"
-            class="flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50"
-          >
-            <i data-lucide="download" class="h-4 w-4"></i>
-            <span>下載範本</span>
-          </button>
-
-          <span
-            id="importFileName"
-            class="text-xs italic text-slate-400"
-          >
-            尚未選擇檔案
-          </span>
-        </div>
-
-        <div id="previewArea" class="mt-5 hidden">
-          <div class="mb-3 flex items-center justify-between">
-            <p
-              id="previewCount"
-              class="text-sm font-bold text-slate-700"
-            ></p>
-            <button
-              id="confirmImportBtn"
-              type="button"
-              class="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2 text-sm font-bold text-white shadow-lg shadow-blue-100 transition-colors hover:bg-blue-700"
-            >
-              <i data-lucide="check-circle" class="h-4 w-4"></i>
-              <span>確認全部匯入</span>
-            </button>
-          </div>
-
-          <div class="overflow-x-auto rounded-xl border border-slate-200">
-            <table class="w-full text-sm">
-              <thead class="bg-slate-50 text-xs uppercase text-slate-400">
-                <tr>
-                  <th class="p-3 text-left">系級</th>
-                  <th class="p-3 text-left">學號</th>
-                  <th class="p-3 text-left">姓名</th>
-                  <th class="p-3 text-left">電話</th>
-                  <th class="p-3 text-left">房號</th>
-                  <th class="p-3 text-left">床號</th>
-                  <th class="p-3 text-left">狀態</th>
-                </tr>
-              </thead>
-              <tbody
-                id="previewBody"
-                class="divide-y divide-slate-100"
-              ></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div
-          id="importMsg"
-          class="mt-4 hidden rounded-xl p-3 text-sm"
-        ></div>
-      </section>
-
-      <!-- 學生列表 -->
-      <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <!-- 標題 + 搜尋列 -->
-        <div class="border-b bg-slate-50 p-4">
-          <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-slate-700">全體成員列表</span>
-              <span
-                id="studentCount"
-                class="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-700"
+              <button
+                id="downloadTemplate"
+                type="button"
+                class="secondary-action"
               >
+                <i data-lucide="download" class="h-4 w-4"></i>
+                <span>下載範本</span>
+              </button>
+
+              <span id="importFileName" class="file-chip">
+                尚未選擇檔案
+              </span>
+            </div>
+
+            <div id="previewArea" class="mt-5 hidden">
+              <div class="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p
+                  id="previewCount"
+                  class="text-sm font-bold text-slate-700"
+                ></p>
+
+                <button
+                  id="confirmImportBtn"
+                  type="button"
+                  class="primary-action"
+                >
+                  <i data-lucide="check-circle" class="h-4 w-4"></i>
+                  <span>確認全部匯入</span>
+                </button>
+              </div>
+
+              <div class="table-wrap rounded-xl border border-slate-200">
+                <table class="admin-table responsive-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">系級</th>
+                      <th scope="col">學號</th>
+                      <th scope="col">姓名</th>
+                      <th scope="col">電話</th>
+                      <th scope="col">房號</th>
+                      <th scope="col">床號</th>
+                      <th scope="col">狀態</th>
+                    </tr>
+                  </thead>
+
+                  <tbody id="previewBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div
+              id="importMsg"
+              role="status"
+              aria-live="polite"
+              class="message-box mt-4 hidden text-sm"
+            ></div>
+          </div>
+        </section>
+
+        <!-- 學生列表 -->
+        <section class="admin-panel">
+          <div class="panel-heading">
+            <div class="flex min-w-0 flex-wrap items-center gap-3">
+              <div class="panel-heading-title">
+                <i data-lucide="list" class="h-5 w-5"></i>
+                <span>全體成員列表</span>
+              </div>
+
+              <span id="studentCount" class="count-chip">
                 載入中…
               </span>
             </div>
+          </div>
 
-            <!-- 搜尋輸入框 -->
-            <div class="relative w-full md:w-80">
-              <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
+          <div class="border-b border-slate-200 bg-white p-4 sm:px-5">
+            <div class="search-wrap">
+              <span class="search-icon">
                 <i data-lucide="search" class="h-4 w-4"></i>
               </span>
+
               <input
                 id="studentSearch"
-                type="text"
+                type="search"
                 placeholder="搜尋姓名、學號、系級、電話或房號…"
-                class="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-700 outline-none ring-0 transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
-              />
+                aria-label="搜尋學生"
+                class="admin-input search-input"
+              >
             </div>
           </div>
-        </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full border-collapse text-left">
-            <thead>
-              <tr class="border-b text-xs uppercase tracking-wider text-slate-400">
-                <th class="p-4 font-medium">系級</th>
-                <th class="p-4 font-medium">學號</th>
-                <th class="p-4 font-medium">姓名</th>
-                <th class="p-4 font-medium">電話</th>
-                <th class="p-4 font-medium">房號 - 床號</th>
-                <th class="p-4 text-center font-medium">操作</th>
-              </tr>
-            </thead>
-            <tbody
-              id="studentList"
-              class="divide-y divide-slate-100"
-            ></tbody>
-          </table>
-        </div>
-      </section>
-    </main>
+          <div class="table-wrap">
+            <table class="admin-table responsive-table">
+              <thead>
+                <tr>
+                  <th scope="col">系級</th>
+                  <th scope="col">學號</th>
+                  <th scope="col">姓名</th>
+                  <th scope="col">電話</th>
+                  <th scope="col">房號 - 床號</th>
+                  <th scope="col" class="text-center">操作</th>
+                </tr>
+              </thead>
+
+              <tbody id="studentList">
+                <tr>
+                  <td colspan="6" class="empty-cell">
+                    正在讀取學生資料…
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
   </div>
 
   <audio
@@ -368,18 +1224,25 @@
   ></audio>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
-    import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+    import {
+      initializeApp
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
+
+    import {
+      getAuth,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+
     import {
       getFirestore,
       collection,
       doc,
-      setDoc,
       deleteDoc,
       onSnapshot,
       query,
       where,
       writeBatch,
+      runTransaction
     } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -388,398 +1251,1178 @@
       projectId: "smartdorm-3ab79",
       storageBucket: "smartdorm-3ab79.firebasestorage.app",
       messagingSenderId: "240227925869",
-      appId: "1:240227925869:web:5a71f95a2f18bef1972464",
+      appId: "1:240227925869:web:5a71f95a2f18bef1972464"
     };
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const auth = getAuth(app);
 
-    // 管理員權限檢查
     if (localStorage.getItem("userRole") !== "admin") {
-      window.location.href = "./login.html";
+      window.location.replace("./login.html");
+    } else {
+      initializeAdminPage();
     }
 
-    // 緊急醫療即時監聽
-    const alarm = document.getElementById("alarmAudio");
-    onSnapshot(
-      query(collection(db, "medical"), where("status", "==", "processing")),
-      (snap) => {
-        if (snap.empty) {
-          alarm.pause();
-          alarm.currentTime = 0;
+    function initializeAdminPage() {
+      let disposed = false;
+      const unsubscribeListeners = [];
+
+      function refreshIcons() {
+        if (window.lucide) {
+          window.lucide.createIcons();
+        }
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "").replace(
+          /[&<>"']/g,
+          character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+          }[character])
+        );
+      }
+
+      function normalizeText(value) {
+        return String(value ?? "")
+          .normalize("NFKC")
+          .trim()
+          .toLowerCase();
+      }
+
+      function validStudentId(value) {
+        return Boolean(
+          value &&
+          !value.includes("/") &&
+          value !== "." &&
+          value !== ".." &&
+          !/^__.*__$/.test(value) &&
+          new TextEncoder().encode(value).length <= 1500
+        );
+      }
+
+      function showMessage(element, text, success = false) {
+        element.textContent = text;
+        element.className = success
+          ? "message-box message-success mt-4 text-sm"
+          : "message-box message-error mt-4 text-sm";
+      }
+
+      // 手機版選單
+      const sidebar = document.getElementById("adminSidebar");
+      const sidebarOverlay =
+        document.getElementById("sidebarOverlay");
+      const sidebarOpen = document.getElementById("sidebarOpen");
+      const sidebarClose = document.getElementById("sidebarClose");
+      const adminContent = document.getElementById("adminContent");
+      const desktop = window.matchMedia("(min-width: 1024px)");
+
+      let menuOpen = false;
+
+      function syncSidebar() {
+        const mobile = !desktop.matches;
+        const opened = mobile && menuOpen;
+
+        sidebar.classList.toggle("is-open", opened);
+        sidebarOverlay.classList.toggle("is-open", opened);
+
+        document.body.style.overflow = opened ? "hidden" : "";
+        sidebar.inert = mobile && !menuOpen;
+        adminContent.inert = opened;
+
+        sidebarOpen.setAttribute(
+          "aria-expanded",
+          String(opened)
+        );
+      }
+
+      function closeSidebar(restoreFocus = true) {
+        const wasOpen = menuOpen;
+
+        menuOpen = false;
+        syncSidebar();
+
+        if (restoreFocus && wasOpen && !desktop.matches) {
+          sidebarOpen.focus();
+        }
+      }
+
+      sidebarOpen.addEventListener("click", () => {
+        menuOpen = true;
+        syncSidebar();
+        sidebarClose.focus();
+      });
+
+      sidebarClose.addEventListener("click", () => {
+        closeSidebar();
+      });
+
+      sidebarOverlay.addEventListener("click", () => {
+        closeSidebar();
+      });
+
+      document.querySelectorAll(".admin-nav a").forEach(link => {
+        link.addEventListener("click", () => {
+          closeSidebar(false);
+        });
+      });
+
+      desktop.addEventListener("change", () => {
+        closeSidebar(false);
+      });
+
+      document.addEventListener("keydown", event => {
+        if (!menuOpen || desktop.matches) return;
+
+        if (event.key === "Escape") {
+          closeSidebar();
           return;
         }
 
-        alarm.play().catch(() => {});
-        const data = snap.docs[0].data();
+        if (event.key !== "Tab") return;
 
-        setTimeout(() => {
-          const ok = confirm(
-            `🚨 【緊急求助】\n\n房號：${data.room}\n學生：${data.name}\n\n是否立刻前往醫療分頁處理？`
-          );
-          if (ok) window.location.href = "./admin-medical.html";
-        }, 500);
-      }
-    );
+        const elements = Array.from(
+          sidebar.querySelectorAll(
+            "a[href], button:not([disabled])"
+          )
+        ).filter(element => element.getClientRects().length);
 
-    // 表單與狀態
-    let editingId = null;
+        const first = elements[0];
+        const last = elements[elements.length - 1];
 
-    const form = document.getElementById("studentForm");
-    const formMsg = document.getElementById("formMsg");
-    const submitBtn = document.getElementById("submitBtn");
-    const formTitle = document.getElementById("formTitle");
-    const cancelEditBtn = document.getElementById("cancelEditBtn");
+        if (!first || !last) return;
 
-    const sClass = document.getElementById("sClass");
-    const sId = document.getElementById("sId");
-    const sName = document.getElementById("sName");
-    const sPhone = document.getElementById("sPhone");
-    const sRoom = document.getElementById("sRoom");
-    const sBed = document.getElementById("sBed");
-
-    function setCreateMode() {
-      editingId = null;
-      formTitle.textContent = "輸入新學生";
-      submitBtn.textContent = "新增學生";
-      submitBtn.className =
-        "w-full rounded-xl bg-blue-600 p-3 font-bold text-white shadow-lg shadow-blue-100 transition-colors hover:bg-blue-700";
-      sId.disabled = false;
-      cancelEditBtn.classList.add("hidden");
-      form.reset();
-    }
-
-    function setEditMode(student) {
-      editingId = student.studentId;
-      formTitle.textContent = `編輯學生：${student.studentId}`;
-      submitBtn.textContent = "更新學生資料";
-      submitBtn.className =
-        "w-full rounded-xl bg-emerald-600 p-3 font-bold text-white shadow-lg shadow-emerald-100 transition-colors hover:bg-emerald-700";
-      cancelEditBtn.classList.remove("hidden");
-
-      sClass.value = student.class || "";
-      sId.value = student.studentId || "";
-      sName.value = student.name || "";
-      sPhone.value = student.phone || "";
-      sRoom.value = student.room || "";
-      sBed.value = student.bed || "";
-      sId.disabled = true;
-
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    cancelEditBtn.addEventListener("click", setCreateMode);
-
-    // 搜尋相關 DOM & 狀態
-    const studentSearchInput = document.getElementById("studentSearch");
-    let studentsCache = []; // 會在 onSnapshot 裡更新
-
-    function renderStudentTable(list) {
-      const tbody = document.getElementById("studentList");
-
-      if (!list.length) {
-        tbody.innerHTML =
-          '<tr><td colspan="6" class="p-20 text-center text-slate-400">目前無學生資料</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = list
-        .map(
-          (s) => `
-        <tr class="transition-colors hover:bg-slate-50">
-          <td class="p-4 text-slate-600">${s.class || "未設定"}</td>
-          <td class="p-4 font-mono font-bold text-blue-600">${s.studentId}</td>
-          <td class="p-4 font-semibold text-slate-800">${s.name}</td>
-          <td class="p-4 text-slate-500">${s.phone || "—"}</td>
-          <td class="p-4">
-            <span
-              class="rounded-lg bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600"
-            >
-              ${s.room || "—"}-${s.bed || "—"}
-            </span>
-          </td>
-          <td class="p-4 space-x-2 text-center">
-            <button
-              type="button"
-              class="inline-flex items-center justify-center p-2 text-slate-400 transition-colors hover:text-emerald-600"
-              title="編輯"
-              onclick="editStudent('${s.studentId}')"
-            >
-              <i data-lucide="edit-3" class="h-5 w-5"></i>
-            </button>
-            <button
-              type="button"
-              class="inline-flex items-center justify-center p-2 text-slate-300 transition-colors hover:text-red-500"
-              title="刪除"
-              onclick="deleteStudent('${s.studentId}')"
-            >
-              <i data-lucide="trash-2" class="h-5 w-5"></i>
-            </button>
-          </td>
-        </tr>
-      `
-        )
-        .join("");
-
-      lucide.createIcons();
-    }
-
-    function applyStudentFilter() {
-      const keyword = studentSearchInput.value.trim().toLowerCase();
-      if (!keyword) {
-        renderStudentTable(studentsCache);
-        return;
-      }
-
-      const filtered = studentsCache.filter((s) => {
-        const classStr = (s.class || "").toLowerCase();
-        const idStr = (s.studentId || "").toLowerCase();
-        const nameStr = (s.name || "").toLowerCase();
-        const phoneStr = (s.phone || "").toLowerCase();
-        const roomStr = (s.room || "").toLowerCase();
-        const roomBedStr = `${s.room || ""}-${s.bed || ""}`.toLowerCase();
-
-        return (
-          classStr.includes(keyword) ||
-          idStr.includes(keyword) ||
-          nameStr.includes(keyword) ||
-          phoneStr.includes(keyword) ||
-          roomStr.includes(keyword) ||
-          roomBedStr.includes(keyword)
-        );
+        if (
+          event.shiftKey &&
+          document.activeElement === first
+        ) {
+          event.preventDefault();
+          last.focus();
+        } else if (
+          !event.shiftKey &&
+          document.activeElement === last
+        ) {
+          event.preventDefault();
+          first.focus();
+        }
       });
 
-      renderStudentTable(filtered);
-    }
+      syncSidebar();
 
-    studentSearchInput.addEventListener("input", applyStudentFilter);
+      // 緊急醫療即時監聽
+      const alarm = document.getElementById("alarmAudio");
+      let medicalAlertTimer = null;
 
-    // 學生列表即時更新
-    onSnapshot(collection(db, "users"), (snap) => {
-      const countEl = document.getElementById("studentCount");
+      unsubscribeListeners.push(
+        onSnapshot(
+          query(
+            collection(db, "medical"),
+            where("status", "==", "processing")
+          ),
+          snap => {
+            if (disposed) return;
 
-      const students = snap.docs
-        .map((d) => ({ id: d.id, ...d.data() }))
-        .filter((s) => s.role === "student")
-        .sort(
-          (a, b) =>
-            (a.room || "").localeCompare(b.room || "") ||
-            (a.bed || "").localeCompare(b.bed || "")
-        );
+            if (medicalAlertTimer !== null) {
+              clearTimeout(medicalAlertTimer);
+              medicalAlertTimer = null;
+            }
 
-      studentsCache = students;
-      window.__studentsCache = students;
+            if (snap.empty) {
+              alarm.pause();
+              alarm.currentTime = 0;
+              return;
+            }
 
-      countEl.textContent = `目前共計 ${students.length} 位學生`;
+            alarm.play().catch(() => {});
+            const data = snap.docs[0].data();
 
-      // 根據目前搜尋關鍵字決定顯示哪一批
-      applyStudentFilter();
-    });
+            medicalAlertTimer = setTimeout(() => {
+              medicalAlertTimer = null;
 
-    // 新增 / 更新單筆
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
+              if (disposed) return;
 
-      const sid = sId.value.trim();
-      const payload = {
-        class: sClass.value.trim(),
-        studentId: sid,
-        name: sName.value.trim(),
-        phone: sPhone.value.trim(),
-        room: sRoom.value.trim(),
-        bed: sBed.value.trim(),
-        role: "student",
-      };
+              const confirmed = confirm(
+                `🚨 【緊急求助】\n\n` +
+                `房號：${data.room ?? ""}\n` +
+                `學生：${data.name ?? ""}\n\n` +
+                "是否立刻前往醫療分頁處理？"
+              );
 
-      if (!editingId) {
-        payload.password = sid; // 預設密碼 = 學號
-      }
-
-      try {
-        await setDoc(doc(db, "users", sid), payload, { merge: true });
-
-        formMsg.textContent = editingId
-          ? "✅ 學生資料已更新"
-          : "✅ 學生帳號已建立（預設密碼同學號）";
-        formMsg.className =
-          "mt-4 block rounded-xl bg-green-50 p-3 text-sm font-bold text-green-700";
-
-        if (editingId) {
-          setCreateMode();
-        } else {
-          form.reset();
-        }
-      } catch (err) {
-        formMsg.textContent = "❌ 錯誤：" + err.message;
-        formMsg.className =
-          "mt-4 block rounded-xl bg-red-50 p-3 text-sm text-red-700";
-      }
-
-      setTimeout(() => formMsg.classList.add("hidden"), 5000);
-    });
-
-    // 刪除學生
-    window.deleteStudent = async (studentId) => {
-      const ok = confirm(
-        `確定要將學號 ${studentId} 從系統中移除嗎？\n此動作將使其無法登入。`
+              if (confirmed) {
+                window.location.href = "./admin-medical.html";
+              }
+            }, 500);
+          },
+          error => {
+            console.error("緊急醫療監聽失敗：", error);
+          }
+        )
       );
-      if (!ok) return;
 
-      await deleteDoc(doc(db, "users", studentId));
-      if (editingId === studentId) setCreateMode();
-    };
+      // 表單與狀態
+      let editingId = null;
+      let editingStudentId = null;
+      let studentSaving = false;
 
-    // 啟用編輯模式
-    window.editStudent = (studentId) => {
-      const students = window.__studentsCache || [];
-      const target = students.find((s) => s.studentId === studentId);
-      if (target) setEditMode(target);
-    };
+      const form = document.getElementById("studentForm");
+      const formMsg = document.getElementById("formMsg");
+      const submitBtn = document.getElementById("submitBtn");
+      const formTitle = document.getElementById("formTitle");
+      const cancelEditBtn = document.getElementById("cancelEditBtn");
 
-    // Excel 批次匯入
-    let parsedRows = [];
+      const sClass = document.getElementById("sClass");
+      const sId = document.getElementById("sId");
+      const sName = document.getElementById("sName");
+      const sPhone = document.getElementById("sPhone");
+      const sRoom = document.getElementById("sRoom");
+      const sBed = document.getElementById("sBed");
 
-    const excelInput = document.getElementById("excelInput");
-    const previewArea = document.getElementById("previewArea");
-    const previewBody = document.getElementById("previewBody");
-    const previewCount = document.getElementById("previewCount");
-    const confirmImportBtn = document.getElementById("confirmImportBtn");
-    const importMsg = document.getElementById("importMsg");
-    const importFileName = document.getElementById("importFileName");
+      function setCreateMode() {
+        editingId = null;
+        editingStudentId = null;
 
-    excelInput.addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
+        formTitle.textContent = "輸入新學生";
+        submitBtn.textContent = "新增學生";
+        submitBtn.className = "primary-action w-full xl:w-auto";
 
-      importFileName.textContent = file.name;
+        sId.disabled = false;
+        cancelEditBtn.classList.add("hidden");
+        form.reset();
+      }
 
-      const reader = new FileReader();
-      reader.onload = (evt) => {
-        const workbook = XLSX.read(evt.target.result, { type: "binary" });
-        const sheet = workbook.Sheets[workbook.SheetNames[0]];
-        const allRows = XLSX.utils.sheet_to_json(sheet, {
-          header: 1,
-          defval: "",
+      function setEditMode(student) {
+        if (studentSaving) return;
+
+        editingId = student.id;
+        editingStudentId = String(
+          student.studentId || student.id
+        ).trim();
+
+        formTitle.textContent =
+          `編輯學生：${editingStudentId}`;
+
+        submitBtn.textContent = "更新學生資料";
+        submitBtn.className = "success-action w-full xl:w-auto";
+
+        cancelEditBtn.classList.remove("hidden");
+
+        sClass.value = student.class ?? "";
+        sId.value = editingStudentId;
+        sName.value = student.name ?? "";
+        sPhone.value = student.phone ?? "";
+        sRoom.value = student.room ?? "";
+        sBed.value = student.bed ?? "";
+
+        sId.disabled = false;
+        formMsg.classList.add("hidden");
+
+        form.closest("section").scrollIntoView({
+          behavior: window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+          ).matches ? "auto" : "smooth",
+          block: "start"
         });
+      }
 
-        const firstRow = allRows[0] || [];
-        const isHeader = firstRow.some((cell) =>
-          /[A-Za-z\u4e00-\u9fa5]/.test(String(cell))
+      cancelEditBtn.addEventListener("click", () => {
+        if (studentSaving) return;
+
+        setCreateMode();
+        formMsg.classList.add("hidden");
+      });
+
+      // 學生列表與搜尋
+      const studentSearchInput =
+        document.getElementById("studentSearch");
+      const studentList = document.getElementById("studentList");
+      const studentCount = document.getElementById("studentCount");
+
+      let studentsCache = [];
+      let studentsLoadFailed = false;
+
+      // 醫療案件帶入的學生定位
+      const linkedParams =
+        new URLSearchParams(window.location.search);
+
+      let linkedStudentId =
+        (linkedParams.get("studentId") || "").trim();
+
+      let linkedStudentPositioned = false;
+
+      const linkedStudentSection =
+        document.getElementById("linkedStudentDetails");
+      const linkedStudentBody =
+        document.getElementById("linkedStudentBody");
+      const linkedStudentTitle =
+        document.getElementById("linkedStudentTitle");
+
+      if (linkedStudentId) {
+        studentSearchInput.value = linkedStudentId;
+        linkedStudentSection.hidden = false;
+        linkedStudentBody.textContent = "正在讀取學生資料…";
+      }
+
+      function renderLinkedStudentDetails() {
+        if (!linkedStudentId) {
+          linkedStudentSection.hidden = true;
+          return;
+        }
+
+        linkedStudentSection.hidden = false;
+        linkedStudentBody.replaceChildren();
+
+        const student = studentsCache.find(item =>
+          String(item.studentId ?? "").trim() === linkedStudentId ||
+          String(item.id ?? "").trim() === linkedStudentId
         );
-        const dataRows = isHeader ? allRows.slice(1) : allRows;
 
-        parsedRows = dataRows
-          .filter((row) => row[1])
-          .map((row) => ({
-            class: String(row[0] || "").trim(),
-            studentId: String(row[1] || "").trim(),
-            name: String(row[2] || "").trim(),
-            phone: String(row[3] || "").trim(),
-            room: String(row[4] || "").trim(),
-            bed: String(row[5] || "").trim(),
-          }));
+        if (!student) {
+          linkedStudentTitle.textContent = "學生基本資料";
 
-        previewCount.textContent = `共解析到 ${parsedRows.length} 筆資料，確認後將批次寫入 Firestore`;
-        previewBody.innerHTML = parsedRows
-          .map(
-            (r) => `
-          <tr class="hover:bg-slate-50">
-            <td class="p-3 text-slate-600">${r.class || "—"}</td>
-            <td class="p-3 font-mono font-bold text-blue-600">${r.studentId}</td>
-            <td class="p-3">${r.name}</td>
-            <td class="p-3 text-slate-500">${r.phone || "—"}</td>
-            <td class="p-3">${r.room || "—"}</td>
-            <td class="p-3">${r.bed || "—"}</td>
-            <td class="p-3">
-              <span class="rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-medium text-yellow-700">
-                待匯入
-              </span>
-            </td>
-          </tr>
-        `
-          )
-          .join("");
+          const message = document.createElement("p");
+          message.textContent =
+            `找不到學號 ${linkedStudentId} 對應的學生資料，` +
+            "請確認學生是否已更改學號或移除。";
 
-        previewArea.classList.remove("hidden");
-        lucide.createIcons();
-      };
+          linkedStudentBody.append(message);
+        } else {
+          linkedStudentTitle.textContent =
+            `${student.name || "學生"}｜基本資料`;
 
-      reader.readAsBinaryString(file);
-    });
+          const grid = document.createElement("dl");
+          grid.className = "linked-student-grid";
 
-    confirmImportBtn.addEventListener("click", async () => {
-      if (!parsedRows.length) return;
+          const fields = [
+            ["姓名", student.name],
+            ["學號", student.studentId || student.id],
+            ["聯絡電話", student.phone],
+            ["系級", student.class],
+            ["房號", student.room],
+            ["床號", student.bed]
+          ];
 
-      confirmImportBtn.disabled = true;
-      confirmImportBtn.textContent = "匯入中…";
+          fields.forEach(([label, rawValue]) => {
+            const field = document.createElement("div");
+            field.className = "linked-student-field";
 
-      try {
-        const chunkSize = 400;
+            const term = document.createElement("dt");
+            term.textContent = label;
 
-        for (let i = 0; i < parsedRows.length; i += chunkSize) {
-          const chunk = parsedRows.slice(i, i + chunkSize);
-          const batch = writeBatch(db);
+            const valueElement = document.createElement("dd");
+            const value = String(rawValue ?? "").trim();
 
-          chunk.forEach((row) => {
-            batch.set(
-              doc(db, "users", row.studentId),
-              {
-                ...row,
-                role: "student",
-                password: row.studentId,
-              },
-              { merge: true }
-            );
+            const telephone = label === "聯絡電話"
+              ? value.replace(/[^\d+*#,;]/g, "")
+              : "";
+
+            if (telephone) {
+              const link = document.createElement("a");
+              link.className = "linked-student-phone";
+              link.href = `tel:${telephone}`;
+              link.textContent = value;
+              valueElement.append(link);
+            } else {
+              valueElement.textContent = value || "未填寫";
+            }
+
+            field.append(term, valueElement);
+            grid.append(field);
           });
 
-          await batch.commit();
+          linkedStudentBody.append(grid);
         }
 
-        importMsg.textContent = `✅ 成功匯入 ${parsedRows.length} 位學生（預設密碼皆為學號）`;
-        importMsg.className =
-          "mt-4 block rounded-xl bg-green-50 p-3 text-sm font-bold text-green-700";
+        // 即時更新時不重複捲動，避免打斷管理員操作。
+        if (!linkedStudentPositioned) {
+          linkedStudentPositioned = true;
 
-        previewArea.classList.add("hidden");
-        parsedRows = [];
-        excelInput.value = "";
-        importFileName.textContent = "尚未選擇檔案";
-      } catch (err) {
-        importMsg.textContent = "❌ 匯入失敗：" + err.message;
-        importMsg.className =
-          "mt-4 block rounded-xl bg-red-50 p-3 text-sm text-red-700";
+          requestAnimationFrame(() => {
+            if (disposed || linkedStudentSection.hidden) return;
+
+            linkedStudentSection.scrollIntoView({
+              behavior: "auto",
+              block: "start"
+            });
+
+            linkedStudentSection.focus({
+              preventScroll: true
+            });
+          });
+        }
       }
 
-      confirmImportBtn.disabled = false;
-      confirmImportBtn.textContent = "確認全部匯入";
-      setTimeout(() => importMsg.classList.add("hidden"), 6000);
-    });
+      document.getElementById("clearLinkedStudent")
+        .addEventListener("click", () => {
+          linkedStudentId = "";
+          linkedStudentSection.hidden = true;
+          studentSearchInput.value = "";
 
-    document
-      .getElementById("downloadTemplate")
-      .addEventListener("click", () => {
-        const ws = XLSX.utils.aoa_to_sheet([
-          ["系級", "學號", "姓名", "電話", "房號", "床號"],
-          ["資管三B", "411220413", "王小明", "0912345678", "A201", "A"],
-          ["資管三B", "411220414", "李小華", "0987654321", "A201", "B"],
-        ]);
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "學生名單");
-        XLSX.writeFile(wb, "學生名單範本.xlsx");
+          const url = new URL(window.location.href);
+
+          ["studentId", "room", "bed", "medicalId"]
+            .forEach(key => {
+              url.searchParams.delete(key);
+            });
+
+          window.history.replaceState(null, "", url);
+
+          applyStudentFilter();
+          studentSearchInput.focus();
+        });
+
+      function renderStudentTable(list) {
+        if (!list.length) {
+          studentList.innerHTML = `
+            <tr>
+              <td colspan="6" class="empty-cell">
+                ${
+                  studentSearchInput.value.trim()
+                    ? "查無符合條件的學生資料"
+                    : "目前無學生資料"
+                }
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        studentList.innerHTML = list.map(student => `
+          <tr>
+            <td data-label="系級">
+              ${escapeHtml(student.class || "未設定")}
+            </td>
+
+            <td data-label="學號" class="student-id">
+              ${escapeHtml(student.studentId || student.id)}
+            </td>
+
+            <td data-label="姓名" class="student-name">
+              ${escapeHtml(student.name || "—")}
+            </td>
+
+            <td data-label="電話">
+              ${escapeHtml(student.phone || "—")}
+            </td>
+
+            <td data-label="房號 - 床號">
+              <span class="room-chip">
+                ${escapeHtml(student.room || "—")}-${escapeHtml(
+                  student.bed || "—"
+                )}
+              </span>
+            </td>
+
+            <td class="action-cell">
+              <div class="row-actions">
+                <button
+                  type="button"
+                  class="icon-action icon-edit"
+                  title="編輯"
+                  aria-label="${escapeHtml(
+                    `編輯 ${student.name || ""}`
+                  )}"
+                  data-action="edit"
+                  data-document-id="${escapeHtml(student.id)}"
+                >
+                  <i data-lucide="edit-3" class="h-5 w-5"></i>
+                </button>
+
+                <button
+                  type="button"
+                  class="icon-action icon-delete"
+                  title="刪除"
+                  aria-label="${escapeHtml(
+                    `刪除 ${student.name || ""}`
+                  )}"
+                  data-action="delete"
+                  data-document-id="${escapeHtml(student.id)}"
+                >
+                  <i data-lucide="trash-2" class="h-5 w-5"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `).join("");
+
+        refreshIcons();
+      }
+
+      function applyStudentFilter() {
+        if (studentsLoadFailed) {
+          studentList.innerHTML = `
+            <tr>
+              <td colspan="6" class="empty-cell">
+                無法讀取學生資料，請確認登入狀態與存取權限。
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        const keyword =
+          normalizeText(studentSearchInput.value);
+
+        const keywords = keyword
+          ? keyword.split(/\s+/).filter(Boolean)
+          : [];
+
+        const filtered = studentsCache.filter(student => {
+          if (!keywords.length) return true;
+
+          const searchableText = normalizeText([
+            student.class,
+            student.studentId || student.id,
+            student.name,
+            student.phone,
+            student.room,
+            student.bed,
+            `${student.room || ""}-${student.bed || ""}`
+          ].join(" "));
+
+          return keywords.every(word =>
+            searchableText.includes(word)
+          );
+        });
+
+        renderStudentTable(filtered);
+      }
+
+      studentSearchInput.addEventListener(
+        "input",
+        applyStudentFilter
+      );
+
+      unsubscribeListeners.push(
+        onSnapshot(
+          collection(db, "users"),
+          snap => {
+            if (disposed) return;
+
+            studentsCache = snap.docs
+              .map(item => ({
+                ...item.data(),
+                id: item.id
+              }))
+              .filter(student =>
+                student.role === "student"
+              )
+              .sort((a, b) =>
+                String(a.room ?? "").localeCompare(
+                  String(b.room ?? ""),
+                  "zh-Hant",
+                  { numeric: true }
+                ) ||
+                String(a.bed ?? "").localeCompare(
+                  String(b.bed ?? ""),
+                  "zh-Hant",
+                  { numeric: true }
+                )
+              );
+
+            studentsLoadFailed = false;
+
+            studentCount.textContent =
+              `目前共計 ${studentsCache.length} 位學生`;
+
+            applyStudentFilter();
+            renderLinkedStudentDetails();
+          },
+          error => {
+            if (disposed) return;
+
+            console.error("學生名單讀取失敗：", error);
+
+            studentsLoadFailed = true;
+            studentCount.textContent = "讀取失敗";
+
+            applyStudentFilter();
+
+            if (linkedStudentId) {
+              linkedStudentSection.hidden = false;
+              linkedStudentBody.textContent =
+                "無法讀取學生基本資料，請確認登入狀態與存取權限。";
+            }
+          }
+        )
+      );
+
+      // 新增 / 更新單筆
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        if (studentSaving || !form.reportValidity()) {
+          return;
+        }
+
+        const newStudentId = sId.value.trim();
+        const originalDocId = editingId;
+        const originalStudentId = editingStudentId;
+
+        const isEditing = Boolean(originalDocId);
+        const isChangingId =
+          isEditing && newStudentId !== originalStudentId;
+
+        const payload = {
+          class: sClass.value.trim(),
+          studentId: newStudentId,
+          name: sName.value.trim(),
+          phone: sPhone.value.trim(),
+          room: sRoom.value.trim(),
+          bed: sBed.value.trim(),
+          role: "student"
+        };
+
+        if (!validStudentId(newStudentId)) {
+          showMessage(formMsg, "請輸入有效的學號。");
+          return;
+        }
+
+        if (
+          !payload.class ||
+          !payload.name ||
+          !payload.phone ||
+          !payload.room ||
+          !payload.bed
+        ) {
+          showMessage(
+            formMsg,
+            "請完整填寫學生資料，不能只有空白。"
+          );
+          return;
+        }
+
+        if (isChangingId) {
+          const confirmed = confirm(
+            `確定將學號 ${originalStudentId} 改為 ${newStudentId} 嗎？\n\n` +
+            "登入帳號與密碼都會改為新學號。\n" +
+            "此操作只搬移學生帳號，不會自動修改包裹、訪客、報修及醫療紀錄的舊學號。"
+          );
+
+          if (!confirmed) return;
+        }
+
+        studentSaving = true;
+
+        const previousButtonText = submitBtn.textContent;
+        const fields = Array.from(
+          form.querySelectorAll("input")
+        );
+
+        const previousDisabled = fields.map(
+          field => field.disabled
+        );
+
+        fields.forEach(field => {
+          field.disabled = true;
+        });
+
+        submitBtn.disabled = true;
+        cancelEditBtn.disabled = true;
+        submitBtn.textContent = "儲存中…";
+        formMsg.classList.add("hidden");
+
+        let savedSuccessfully = false;
+
+        try {
+          await runTransaction(db, async transaction => {
+            const newRef = doc(
+              db,
+              "users",
+              newStudentId
+            );
+
+            if (!isEditing) {
+              const existing = await transaction.get(newRef);
+
+              if (existing.exists()) {
+                throw new Error(
+                  "此學號已存在，請改用編輯功能。"
+                );
+              }
+
+              transaction.set(newRef, {
+                ...payload,
+                password: newStudentId
+              });
+
+              return;
+            }
+
+            const oldRef = doc(
+              db,
+              "users",
+              originalDocId
+            );
+
+            const oldSnapshot =
+              await transaction.get(oldRef);
+
+            if (!oldSnapshot.exists()) {
+              throw new Error(
+                "原學生資料已不存在，請重新選擇編輯對象。"
+              );
+            }
+
+            const oldData = oldSnapshot.data();
+
+            if (oldData.role !== "student") {
+              throw new Error(
+                "此文件不是學生帳號，無法由此表單修改。"
+              );
+            }
+
+            if (!isChangingId) {
+              transaction.update(oldRef, payload);
+              return;
+            }
+
+            // 新學號剛好等於原文件 ID 時，不需要搬移文件。
+            if (newStudentId === originalDocId) {
+              transaction.update(oldRef, {
+                ...payload,
+                password: newStudentId
+              });
+              return;
+            }
+
+            const newSnapshot =
+              await transaction.get(newRef);
+
+            if (newSnapshot.exists()) {
+              throw new Error(
+                "新學號已被其他帳號使用，請確認後再試。"
+              );
+            }
+
+            transaction.set(newRef, {
+              ...oldData,
+              ...payload,
+              password: newStudentId
+            });
+
+            transaction.delete(oldRef);
+          });
+
+          savedSuccessfully = true;
+        } catch (error) {
+          console.error("學生資料儲存失敗：", error);
+
+          showMessage(
+            formMsg,
+            "❌ 儲存失敗：" + error.message
+          );
+        } finally {
+          fields.forEach((field, index) => {
+            field.disabled = previousDisabled[index];
+          });
+
+          studentSaving = false;
+          submitBtn.disabled = false;
+          cancelEditBtn.disabled = false;
+          submitBtn.textContent = previousButtonText;
+        }
+
+        if (savedSuccessfully) {
+          if (
+            isEditing &&
+            linkedStudentId &&
+            (
+              linkedStudentId === originalStudentId ||
+              linkedStudentId === originalDocId
+            )
+          ) {
+            linkedStudentId = newStudentId;
+            studentSearchInput.value = newStudentId;
+
+            const url = new URL(window.location.href);
+            url.searchParams.set("studentId", newStudentId);
+            window.history.replaceState(null, "", url);
+
+            applyStudentFilter();
+            renderLinkedStudentDetails();
+          }
+
+          setCreateMode();
+
+          const message = isChangingId
+            ? "✅ 學號與學生資料已更新，密碼已重設為新學號"
+            : isEditing
+              ? "✅ 學生資料已更新"
+              : "✅ 學生帳號已建立（預設密碼同學號）";
+
+          showMessage(formMsg, message, true);
+        }
       });
 
-    // 登出（同時登出 Firebase 管理員驗證）
-    document.getElementById("logoutBtn").onclick = async () => {
-      try {
-        await signOut(auth);
-      } finally {
-        localStorage.clear();
-        window.location.href = "./login.html";
-      }
-    };
+      // 刪除學生
+      const deletingIds = new Set();
 
-    setCreateMode();
-    lucide.createIcons();
+      async function deleteStudent(documentId) {
+        if (
+          studentSaving ||
+          deletingIds.has(documentId)
+        ) {
+          return;
+        }
+
+        const student = studentsCache.find(
+          item => item.id === documentId
+        );
+
+        if (!student) return;
+
+        const studentId =
+          student.studentId || student.id;
+
+        const confirmed = confirm(
+          `確定要將學號 ${studentId} 從系統中移除嗎？\n` +
+          "此動作將使其無法登入。"
+        );
+
+        if (!confirmed) return;
+
+        deletingIds.add(documentId);
+
+        try {
+          await deleteDoc(doc(db, "users", documentId));
+
+          if (editingId === documentId) {
+            setCreateMode();
+          }
+        } catch (error) {
+          console.error("刪除學生失敗：", error);
+          alert("刪除失敗：" + error.message);
+        } finally {
+          deletingIds.delete(documentId);
+        }
+      }
+
+      studentList.addEventListener("click", event => {
+        const button = event.target.closest(
+          "button[data-action][data-document-id]"
+        );
+
+        if (!button || button.disabled || studentSaving) {
+          return;
+        }
+
+        const documentId = button.dataset.documentId;
+
+        if (button.dataset.action === "edit") {
+          const student = studentsCache.find(
+            item => item.id === documentId
+          );
+
+          if (student) {
+            setEditMode(student);
+          }
+        } else if (button.dataset.action === "delete") {
+          deleteStudent(documentId);
+        }
+      });
+
+      // Excel 批次匯入
+      let parsedRows = [];
+      let importing = false;
+
+      const excelInput = document.getElementById("excelInput");
+      const previewArea = document.getElementById("previewArea");
+      const previewBody = document.getElementById("previewBody");
+      const previewCount = document.getElementById("previewCount");
+      const confirmImportBtn =
+        document.getElementById("confirmImportBtn");
+      const importMsg = document.getElementById("importMsg");
+      const importFileName =
+        document.getElementById("importFileName");
+
+      excelInput.addEventListener("change", async event => {
+        if (importing) return;
+
+        const file = event.target.files[0];
+
+        if (!file) return;
+
+        parsedRows = [];
+        previewArea.classList.add("hidden");
+        importMsg.classList.add("hidden");
+        importFileName.textContent = file.name;
+
+        try {
+          if (!window.XLSX) {
+            throw new Error(
+              "Excel 元件尚未載入，請重新整理後再試。"
+            );
+          }
+
+          const buffer = await file.arrayBuffer();
+
+          const workbook = XLSX.read(buffer, {
+            type: "array"
+          });
+
+          const sheet =
+            workbook.Sheets[workbook.SheetNames[0]];
+
+          if (!sheet) {
+            throw new Error("檔案沒有可讀取的工作表。");
+          }
+
+          const allRows = XLSX.utils.sheet_to_json(sheet, {
+            header: 1,
+            defval: "",
+            raw: false
+          });
+
+          const nonEmptyRows = allRows.filter(row =>
+            row.some(cell => String(cell ?? "").trim())
+          );
+
+          const firstRow = nonEmptyRows[0] || [];
+          const firstId = normalizeText(firstRow[1]);
+
+          const isHeader = [
+            "學號",
+            "學生學號",
+            "studentid",
+            "student id"
+          ].includes(firstId);
+
+          const dataRows = isHeader
+            ? nonEmptyRows.slice(1)
+            : nonEmptyRows;
+
+          parsedRows = dataRows
+            .filter(row => String(row[1] ?? "").trim())
+            .map(row => ({
+              class: String(row[0] ?? "").trim(),
+              studentId: String(row[1] ?? "").trim(),
+              name: String(row[2] ?? "").trim(),
+              phone: String(row[3] ?? "").trim(),
+              room: String(row[4] ?? "").trim(),
+              bed: String(row[5] ?? "").trim()
+            }));
+
+          if (!parsedRows.length) {
+            throw new Error("沒有解析到可匯入的學生資料。");
+          }
+
+          const invalidRow = parsedRows.find(row =>
+            !validStudentId(row.studentId) ||
+            !row.class ||
+            !row.name ||
+            !row.phone ||
+            !row.room ||
+            !row.bed
+          );
+
+          if (invalidRow) {
+            parsedRows = [];
+
+            throw new Error(
+              "資料包含無效學號或缺少必要欄位，請檢查檔案內容。"
+            );
+          }
+
+          const ids = parsedRows.map(row => row.studentId);
+
+          if (new Set(ids).size !== ids.length) {
+            parsedRows = [];
+            throw new Error("檔案中有重複學號，請修正後重新匯入。");
+          }
+
+          previewCount.textContent =
+            `共解析到 ${parsedRows.length} 筆資料，` +
+            "確認後將批次寫入 Firestore";
+
+          previewBody.innerHTML = parsedRows.map(row => `
+            <tr>
+              <td data-label="系級">
+                ${escapeHtml(row.class)}
+              </td>
+
+              <td data-label="學號" class="student-id">
+                ${escapeHtml(row.studentId)}
+              </td>
+
+              <td data-label="姓名" class="student-name">
+                ${escapeHtml(row.name)}
+              </td>
+
+              <td data-label="電話">
+                ${escapeHtml(row.phone)}
+              </td>
+
+              <td data-label="房號">
+                ${escapeHtml(row.room)}
+              </td>
+
+              <td data-label="床號">
+                ${escapeHtml(row.bed)}
+              </td>
+
+              <td data-label="狀態">
+                <span class="status-chip">待匯入</span>
+              </td>
+            </tr>
+          `).join("");
+
+          previewArea.classList.remove("hidden");
+        } catch (error) {
+          console.error("解析 Excel 失敗：", error);
+
+          showMessage(
+            importMsg,
+            "❌ 解析失敗：" + error.message
+          );
+        }
+      });
+
+      confirmImportBtn.addEventListener("click", async () => {
+        if (!parsedRows.length || importing) return;
+
+        const confirmed = confirm(
+          `確認匯入 ${parsedRows.length} 位學生？\n\n` +
+          "相同文件學號的資料會更新，密碼也會重設為學號。"
+        );
+
+        if (!confirmed) return;
+
+        importing = true;
+        confirmImportBtn.disabled = true;
+        excelInput.disabled = true;
+        confirmImportBtn.textContent = "匯入中…";
+        importMsg.classList.add("hidden");
+
+        let importedCount = 0;
+
+        try {
+          const chunkSize = 400;
+
+          for (
+            let index = 0;
+            index < parsedRows.length;
+            index += chunkSize
+          ) {
+            const chunk = parsedRows.slice(
+              index,
+              index + chunkSize
+            );
+
+            const batch = writeBatch(db);
+
+            chunk.forEach(row => {
+              batch.set(
+                doc(db, "users", row.studentId),
+                {
+                  ...row,
+                  role: "student",
+                  password: row.studentId
+                },
+                { merge: true }
+              );
+            });
+
+            await batch.commit();
+            importedCount += chunk.length;
+          }
+
+          showMessage(
+            importMsg,
+            `✅ 成功匯入 ${importedCount} 位學生（預設密碼皆為學號）`,
+            true
+          );
+
+          previewArea.classList.add("hidden");
+          parsedRows = [];
+          excelInput.value = "";
+          importFileName.textContent = "尚未選擇檔案";
+        } catch (error) {
+          console.error("學生批次匯入失敗：", error);
+
+          showMessage(
+            importMsg,
+            `❌ 匯入失敗：${error.message}` +
+            (
+              importedCount
+                ? `，其中 ${importedCount} 筆已成功寫入。`
+                : ""
+            )
+          );
+        } finally {
+          importing = false;
+          confirmImportBtn.disabled = false;
+          excelInput.disabled = false;
+
+          confirmImportBtn.innerHTML = `
+            <i data-lucide="check-circle" class="h-4 w-4"></i>
+            <span>確認全部匯入</span>
+          `;
+
+          refreshIcons();
+        }
+      });
+
+      document.getElementById("downloadTemplate")
+        .addEventListener("click", () => {
+          if (!window.XLSX) {
+            alert("Excel 元件尚未載入，請重新整理後再試。");
+            return;
+          }
+
+          const worksheet = XLSX.utils.aoa_to_sheet([
+            ["系級", "學號", "姓名", "電話", "房號", "床號"],
+            ["資管三B", "411220413", "王小明", "0912345678", "A201", "1"],
+            ["資管三B", "411220414", "李小華", "0987654321", "A201", "2"]
+          ]);
+
+          const workbook = XLSX.utils.book_new();
+
+          XLSX.utils.book_append_sheet(
+            workbook,
+            worksheet,
+            "學生名單"
+          );
+
+          XLSX.writeFile(
+            workbook,
+            "學生名單範本.xlsx"
+          );
+        });
+
+      // 登出
+      document.getElementById("logoutBtn")
+        .addEventListener("click", async () => {
+          disposed = true;
+
+          unsubscribeListeners.forEach(unsubscribe => {
+            unsubscribe();
+          });
+
+          if (medicalAlertTimer !== null) {
+            clearTimeout(medicalAlertTimer);
+            medicalAlertTimer = null;
+          }
+
+          alarm.pause();
+          alarm.currentTime = 0;
+
+          try {
+            await signOut(auth);
+          } catch (error) {
+            console.error("Firebase 登出失敗：", error);
+          } finally {
+            localStorage.clear();
+            window.location.href = "./login.html";
+          }
+        });
+
+      setCreateMode();
+      refreshIcons();
+    }
   </script>
 </body>
 </html>

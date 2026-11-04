@@ -3,285 +3,1535 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#E0F7FA">
+
   <title>醫療緊急通知 - 智慧宿舍系統</title>
+
+  <link rel="icon" type="image/png" href="./favicon.png?v=2">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Quicksand:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  >
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <style>body { font-family: 'Noto Sans TC', sans-serif; }</style>
-</head>
-<body class="bg-gray-50 text-gray-900">
 
-<div id="page">
-  <div class="flex items-center justify-center min-h-screen flex-col gap-4 text-gray-400">
-    <div class="w-8 h-8 border-4 border-red-500 border-t-transparent rounded-full animate-spin"></div>
-    <p>載入中...</p>
-  </div>
-</div>
-
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
-  import {
-    getFirestore, collection, getDocs, addDoc, serverTimestamp
-  } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyAs6t5RsKjIr0mJEI6gnk579AIcG-_FJ_I",
-    authDomain: "smartdorm-3ab79.firebaseapp.com",
-    projectId: "smartdorm-3ab79",
-    storageBucket: "smartdorm-3ab79.firebasestorage.app",
-    messagingSenderId: "240227925869",
-    appId: "1:240227925869:web:5a71f95a2f18bef1972464"
-  };
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-
-  const studentId = localStorage.getItem('studentId');
-  if (!studentId) {
-    window.location.href = './login.html';
-  }
-
-  const cached    = JSON.parse(localStorage.getItem('currentUser') || 'null');
-  const name      = cached?.name      || '使用者';
-  const room      = cached?.room      || '—';
-  const sid       = studentId;
-  const bloodType = cached?.bloodType || '—';
-
-  function getStatusBadge(status) {
-    const map = {
-      processing: '<span class="inline-flex items-center px-2.5 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-medium">處理中</span>',
-      completed:  '<span class="inline-flex items-center px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">已完成</span>',
-      pending:    '<span class="inline-flex items-center px-2.5 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">待處理</span>',
-      cancelled:  '<span class="inline-flex items-center px-2.5 py-1 bg-red-100 text-red-700 rounded-full text-xs font-medium">已取消</span>'
-    };
-    return map[status] || `<span class="inline-flex items-center px-2.5 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">${status || '未知'}</span>`;
-  }
-
-  // ── 讀取資料 ──
-  const snap = await getDocs(collection(db, 'medical'));
-  let records = [];
-  snap.forEach(d => {
-    const data = d.data();
-    if (data.studentId === sid) records.push({ id: d.id, ...data });
-  });
-  records.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-
-  // ── 渲染頁面 ──
-  document.getElementById('page').innerHTML = `
-    <div class="flex min-h-screen">
-      <aside class="w-64 bg-white border-r border-gray-200 flex flex-col fixed inset-y-0 left-0 z-10">
-        <div class="p-6 border-b border-gray-100">
-          <a href="./dashboard.html" class="flex items-center gap-3 rounded-lg px-2 py-1 -mx-2 hover:bg-blue-50 cursor-pointer transition-colors">
-            <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-              <i data-lucide="house" class="w-5 h-5 text-white"></i>
-            </div>
-            <div>
-              <p class="font-semibold text-gray-900 text-sm">智慧宿舍系統</p>
-              <p class="text-xs text-gray-400">Smart Dorm</p>
-            </div>
-          </a>
-        </div>
-        <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
-          <a href="./dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 text-sm transition-colors">
-            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> 首頁 Dashboard
-          </a>
-          <a href="./room-control.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 text-sm transition-colors">
-            <i data-lucide="home" class="w-4 h-4"></i> 房間控制
-          </a>
-          <a href="./energy.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 text-sm transition-colors">
-            <i data-lucide="zap" class="w-4 h-4"></i> 能源監控
-          </a>
-          <a href="./package.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 text-sm transition-colors">
-            <i data-lucide="package" class="w-4 h-4"></i> 包裹管理
-          </a>
-          <a href="./maintenance.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 text-sm transition-colors">
-            <i data-lucide="wrench" class="w-4 h-4"></i> 維修報修
-          </a>
-          <a href="./visitor.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 text-sm transition-colors">
-            <i data-lucide="users" class="w-4 h-4"></i> 訪客管理
-          </a>
-          <a href="./medical.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-red-50 text-red-600 text-sm font-medium">
-            <i data-lucide="heart-pulse" class="w-4 h-4"></i> 緊急通知
-          </a>
-        </nav>
-        <div class="p-4 border-t border-gray-100">
-          <div class="flex items-center gap-3 mb-3">
-            <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
-              <i data-lucide="user" class="w-4 h-4 text-blue-600"></i>
-            </div>
-            <div class="flex-1 min-w-0">
-              <p class="text-sm font-medium text-gray-900 truncate">${name}</p>
-              <p class="text-xs text-gray-400 truncate">${room}</p>
-            </div>
-          </div>
-          <button id="logoutBtn" class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-600 text-sm transition-colors">
-            <i data-lucide="log-out" class="w-4 h-4"></i> 登出
-          </button>
-        </div>
-      </aside>
-
-      <div class="flex-1 flex flex-col ml-64 min-h-screen">
-        <header class="bg-gray-50 border-b border-gray-200 px-6 py-5 sticky top-0 z-10">
-          <h1 class="text-xl font-bold text-gray-900">醫療緊急通知</h1>
-          <p class="text-lg text-gray-500 mt-1">${room}｜${sid}</p>
-        </header>
-
-        <main class="p-6">
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            <div class="bg-gradient-to-br from-red-50 to-red-100 rounded-xl shadow-lg p-8 border border-red-200">
-              <div class="text-center">
-                <div class="inline-flex items-center justify-center w-16 h-16 bg-red-500 rounded-full mb-4">
-                  <i data-lucide="heart" class="w-8 h-8 text-white"></i>
-                </div>
-                <h2 class="text-red-900 text-2xl font-semibold mb-3">緊急求助</h2>
-                <p class="text-red-700 mb-6 text-sm">一鍵發送宿舍管理員與醫療單位通知</p>
-                <div id="emergencyMsg" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
-                <button id="emergencyBtn" class="w-full px-8 py-6 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors shadow-lg font-semibold text-lg">
-                  🚨 啟動緊急通報
-                </button>
-                <p class="text-red-500 text-xs mt-3">按下後將啟動 3 秒倒數，再次點擊可取消</p>
-              </div>
-            </div>
-
-            <div class="space-y-6">
-              <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-                <h3 class="text-gray-900 text-base font-semibold mb-4">緊急聯絡</h3>
-                <div class="space-y-3 text-sm">
-                  <div class="p-4 bg-red-50 rounded-lg font-medium text-red-800">🚑 119 緊急救護</div>
-                  <div class="p-4 bg-blue-50 rounded-lg text-blue-800">📞 宿舍管理室：02-1234-5678</div>
-                  <div class="p-4 bg-green-50 rounded-lg text-green-800">🏥 校園健康中心：02-8765-4321</div>
-                </div>
-              </div>
-              <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-                <h3 class="text-gray-900 text-base font-semibold mb-4">個人資料</h3>
-                <div class="space-y-3 text-sm">
-                  <div class="flex justify-between p-3 bg-gray-50 rounded-lg">
-                    <span class="text-gray-600">姓名</span>
-                    <span class="text-gray-900 font-medium">${name}</span>
-                  </div>
-                  <div class="flex justify-between p-3 bg-gray-50 rounded-lg">
-                    <span class="text-gray-600">房號</span>
-                    <span class="text-gray-900 font-medium">${room}</span>
-                  </div>
-                  <div class="flex justify-between p-3 bg-gray-50 rounded-lg">
-                    <span class="text-gray-600">血型</span>
-                    <span class="text-gray-900 font-medium">${bloodType}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-            <div class="px-5 py-3.5 border-b border-gray-100 flex items-center gap-2">
-              <i data-lucide="history" class="w-4 h-4 text-gray-400"></i>
-              <h2 class="text-sm font-semibold text-gray-900">醫療紀錄</h2>
-              <span class="ml-1 text-xs text-gray-400">(${records.length})</span>
-            </div>
-            <div class="p-6 space-y-4">
-              ${records.length === 0
-                ? '<p class="text-center text-gray-400 text-sm py-8">尚無醫療紀錄</p>'
-                : records.map(r => `
-                  <div class="border border-gray-200 rounded-lg p-6 hover:shadow-sm transition-shadow">
-                    <div class="flex items-start justify-between mb-4">
-                      <div>
-                        <h3 class="text-gray-900 font-semibold">
-                          ${r.type === 'emergency' ? '🚨 緊急事件' : '🏥 一般就醫'}
-                        </h3>
-                        <p class="text-gray-600 text-sm mt-1">${r.date || ''} ${r.time || ''}</p>
-                      </div>
-                      ${getStatusBadge(r.status)}
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                      <div>
-                        <p class="text-gray-500 mb-1">症狀</p>
-                        <p class="text-gray-900">${r.symptom || '—'}</p>
-                      </div>
-                      <div>
-                        <p class="text-gray-500 mb-1">醫院</p>
-                        <p class="text-gray-900">${r.hospital || '—'}</p>
-                      </div>
-                      <div>
-                        <p class="text-gray-500 mb-1">反應時間</p>
-                        <p class="text-gray-900">${r.responseTime ? r.responseTime + ' 分鐘' : '—'}</p>
-                      </div>
-                      <div>
-                        <p class="text-gray-500 mb-1">備註</p>
-                        <p class="text-gray-900">${r.notes || '—'}</p>
-                      </div>
-                    </div>
-                  </div>`).join('')}
-            </div>
-          </div>
-        </main>
-      </div>
-    </div>
-  `;
-
-  // ── 事件綁定 ──
-  document.getElementById('logoutBtn').addEventListener('click', () => {
-    localStorage.clear();
-    window.location.href = './login.html';
-  });
-
-  lucide.createIcons();
-
-  let countdown = null;
-
-  function resetBtn() {
-    clearInterval(countdown);
-    countdown = null;
-    const btn = document.getElementById('emergencyBtn');
-    btn.textContent = '🚨 啟動緊急通報';
-    btn.className = 'w-full px-8 py-6 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors shadow-lg font-semibold text-lg';
-    btn.disabled = false;
-  }
-
-  document.getElementById('emergencyBtn').addEventListener('click', async () => {
-    const btn = document.getElementById('emergencyBtn');
-    const msg = document.getElementById('emergencyMsg');
-
-    if (countdown) {
-      resetBtn();
-      msg.textContent = '⚠️ 緊急通報已取消。';
-      msg.className = 'mb-4 p-3 rounded-lg text-sm bg-yellow-50 text-yellow-800 border border-yellow-200';
-      msg.classList.remove('hidden');
-      return;
+  <style>
+    :root {
+      --snow: #FFFFFF;
+      --aurora: #E0F7FA;
+      --ocean: #1A237E;
+      --penguin: #FFB300;
+      --text-secondary: #526480;
+      --ice-border: #CBE9EE;
+      --ice-shadow: 0 8px 24px rgba(26, 35, 126, 0.055);
+      --emergency: #C8374B;
     }
 
-    let sec = 3;
-    btn.textContent = `點擊取消（${sec}）`;
-    btn.className = 'w-full px-8 py-6 bg-gray-500 text-white rounded-xl transition-colors shadow-lg font-semibold text-lg';
-    msg.classList.add('hidden');
+    @font-face {
+      font-family: "OpenHuninn";
+      src: url("./fonts/jf-openhuninn-2.1.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
 
-    countdown = setInterval(async () => {
-      sec--;
-      if (sec > 0) {
-        btn.textContent = `點擊取消（${sec}）`;
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ocean);
+
+      background:
+        radial-gradient(
+          ellipse at 100% 0%,
+          rgba(224, 247, 250, 0.9),
+          transparent 55%
+        ),
+        linear-gradient(180deg, #F7FCFD 0%, #EDF8FA 100%);
+
+      font-family:
+        "OpenHuninn",
+        "Noto Sans TC",
+        "Microsoft JhengHei",
+        sans-serif;
+
+      font-weight: 400;
+      font-synthesis: none;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--ocean);
+      outline-offset: 4px;
+    }
+
+    .brand-title,
+    .page-title,
+    .section-title {
+      font-family:
+        "Quicksand",
+        "Zen Maru Gothic",
+        "Noto Sans TC",
+        sans-serif;
+
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--ocean);
+    }
+
+    .text-secondary {
+      color: var(--text-secondary);
+    }
+
+    .ice-panel {
+      min-width: 0;
+      border: 1px solid var(--ice-border);
+      border-radius: 24px;
+      background: var(--snow);
+      box-shadow: var(--ice-shadow);
+    }
+
+    .heading-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+
+      width: 32px;
+      height: 32px;
+
+      border-radius: 11px;
+      background: var(--aurora);
+      color: var(--ocean);
+    }
+
+    .section-heading {
+      border-bottom: 1px solid #E7F1F4;
+      background: linear-gradient(90deg, #FFFFFF, #F4FCFD);
+    }
+
+    /* 側邊欄 */
+    #sidebar {
+      background: white;
+      border-color: var(--ice-border);
+      box-shadow: 5px 0 24px rgba(26, 35, 126, 0.035);
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      min-height: 46px;
+      padding: 10px 12px;
+
+      border: 1px solid transparent;
+      border-radius: 15px;
+
+      color: var(--text-secondary);
+      font-size: 14px;
+
+      transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease;
+    }
+
+    .sidebar-link:hover {
+      background: #F0FBFD;
+      border-color: #D9EFF3;
+      color: var(--ocean);
+    }
+
+    .sidebar-link[aria-current="page"] {
+      background: var(--aurora);
+      border-color: #BEE8EF;
+      color: var(--ocean);
+      box-shadow: 0 3px 9px rgba(26, 35, 126, 0.035);
+    }
+
+    .unread-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+
+      margin-left: auto;
+      min-width: 23px;
+      height: 23px;
+      padding: 0 6px;
+
+      border-radius: 999px;
+      background: var(--penguin);
+      color: var(--ocean);
+
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .page-header {
+      background: rgba(255, 255, 255, 0.91);
+      border-color: var(--ice-border);
+
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+
+      box-shadow: 0 3px 15px rgba(26, 35, 126, 0.025);
+    }
+
+    .menu-button {
+      border-radius: 13px;
+      color: var(--ocean);
+    }
+
+    .menu-button:hover {
+      background: var(--aurora);
+    }
+
+    /* 緊急求助 */
+    .emergency-panel {
+      border-color: #F0D5DB;
+      background: linear-gradient(145deg, #FFFFFF, #FFF3F5);
+    }
+
+    .emergency-symbol {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      width: 64px;
+      height: 64px;
+
+      margin: 0 auto;
+      border-radius: 22px;
+
+      background: #FCE4EA;
+      color: var(--emergency);
+    }
+
+    .emergency-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+
+      width: 100%;
+      min-height: 72px;
+      padding: 18px;
+
+      border: 1px solid #AF2D40;
+      border-radius: 18px;
+
+      background: var(--emergency);
+      color: white;
+
+      font-family:
+        "Quicksand",
+        "Zen Maru Gothic",
+        "Noto Sans TC",
+        sans-serif;
+
+      font-weight: 700;
+      font-size: 18px;
+
+      box-shadow: 0 8px 20px rgba(200, 55, 75, 0.18);
+
+      transition:
+        background-color 180ms ease,
+        transform 180ms ease;
+    }
+
+    .emergency-button:hover:not(:disabled) {
+      background: #AE293D;
+    }
+
+    .emergency-button:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .emergency-button[data-state="countdown"] {
+      border-color: #D59B10;
+      background: #FFB300;
+      color: var(--ocean);
+      box-shadow: 0 8px 20px rgba(255, 179, 0, 0.15);
+    }
+
+    .emergency-button[data-state="sending"],
+    .emergency-button[data-state="sent"] {
+      border-color: #D1DEE7;
+      background: #62758E;
+      box-shadow: none;
+    }
+
+    .contact-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      min-width: 0;
+      padding: 12px;
+
+      border: 1px solid #E1EEF2;
+      border-radius: 15px;
+      background: #F7FCFD;
+    }
+
+    .personal-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+
+      padding: 10px 0;
+      border-bottom: 1px solid #EDF3F6;
+    }
+
+    .personal-row:last-child {
+      border-bottom: 0;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+
+      padding: 3px 9px;
+      border-radius: 999px;
+
+      font-size: 12px;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+
+    .status-pending {
+      background: #FFF3CF;
+      color: #855400;
+    }
+
+    .status-processing {
+      background: #E0F7FA;
+      color: #1A237E;
+    }
+
+    .status-completed {
+      background: #E1F5EF;
+      color: #166851;
+    }
+
+    .status-cancelled {
+      background: #FCE8ED;
+      color: #A8374C;
+    }
+
+    .status-unknown {
+      background: #EDF2F7;
+      color: #526480;
+    }
+
+    @media (max-width: 639px) {
+      .ice-panel {
+        border-radius: 20px;
+      }
+
+      .emergency-button {
+        min-height: 68px;
+        font-size: 17px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="page">
+    <div class="flex min-h-screen flex-col items-center justify-center gap-4 text-slate-400">
+      <div class="h-8 w-8 animate-spin rounded-full border-4 border-[#1A237E] border-t-transparent"></div>
+      <p>載入中...</p>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      initializeApp
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
+
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      query,
+      where,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+    // =====================================================
+    // Firebase
+    // =====================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyAs6t5RsKjIr0mJEI6gnk579AIcG-_FJ_I",
+      authDomain: "smartdorm-3ab79.firebaseapp.com",
+      projectId: "smartdorm-3ab79",
+      storageBucket: "smartdorm-3ab79.firebasestorage.app",
+      messagingSenderId: "240227925869",
+      appId: "1:240227925869:web:5a71f95a2f18bef1972464"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // =====================================================
+    // 真實聯絡電話：請填學校正式提供的號碼。
+    // 空白時只顯示「尚未設定」，不使用範例電話。
+    // =====================================================
+        const CAMPUS_SECURITY_PHONE = "0921382470";
+        const DORM_PHONE = "0426328001#11245";
+        const HEALTH_CENTER_PHONE = "0426328001#11231";
+
+    // =====================================================
+    // 登入資料
+    // =====================================================
+    const studentId = localStorage.getItem("studentId");
+
+    if (!studentId) {
+      window.location.replace("./login.html");
+      throw new Error("未登入");
+    }
+
+    let cached = null;
+
+    try {
+      cached = JSON.parse(
+        localStorage.getItem("currentUser") || "null"
+      );
+    } catch (error) {
+      console.warn("登入快取格式錯誤：", error);
+    }
+
+    const userName = cached?.name || "使用者";
+    const userRoom = cached?.room || "—";
+
+    let records = [];
+    let loading = true;
+    let loadError = false;
+
+    let emergencyState = "idle";
+    let countdownTimer = null;
+    let countdownDeadline = 0;
+    let slowWriteTimer = null;
+
+    // 同一次操作重試使用同一文件 ID，避免重試建立多份文件。
+    let requestRef = null;
+    let requestPayload = null;
+
+    let stopMedicalListener = null;
+    let stopVisitorListener = null;
+    let stopMaintenanceListener = null;
+
+    // =====================================================
+    // 共用函式
+    // =====================================================
+    function escapeHtml(value) {
+      return String(value ?? "").replace(
+        /[&<>"']/g,
+        character => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[character])
+      );
+    }
+
+    function initIcons() {
+      window.lucide?.createIcons();
+    }
+
+    function parseDate(value) {
+      if (value == null) return null;
+
+      let date;
+
+      if (typeof value.toDate === "function") {
+        date = value.toDate();
+      } else if (typeof value.seconds === "number") {
+        date = new Date(value.seconds * 1000);
       } else {
-        clearInterval(countdown);
-        countdown = null;
-        btn.disabled = true;
-        btn.textContent = '通報送出中...';
+        date = new Date(value);
+      }
 
-        await addDoc(collection(db, 'medical'), {
-          studentId: sid,
-          name,
-          room,
-          type: 'emergency',
-          symptom: '緊急求助（使用者手動觸發）',
-          status: 'processing',
+      return Number.isNaN(date.getTime()) ? null : date;
+    }
+
+    function recordTime(record) {
+      const date = parseDate(record.createdAt);
+
+      if (date) {
+        return date.toLocaleString("zh-TW", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false
+        });
+      }
+
+      return [record.date, record.time]
+        .filter(value => typeof value === "string" && value)
+        .join(" ") || "時間未提供";
+    }
+
+    function normalizeStatus(value) {
+      const map = {
+        pending: "pending",
+        "待處理": "pending",
+        processing: "processing",
+        "處理中": "processing",
+        completed: "completed",
+        "已完成": "completed",
+        cancelled: "cancelled",
+        canceled: "cancelled",
+        "已取消": "cancelled"
+      };
+
+      return map[value] || String(value || "unknown");
+    }
+
+    function getStatusBadge(value) {
+      const status = normalizeStatus(value);
+
+      const labels = {
+        pending: "待處理",
+        processing: "處理中",
+        completed: "已完成",
+        cancelled: "已取消"
+      };
+
+      return `
+        <span class="status-badge status-${labels[status] ? status : "unknown"}">
+          ${escapeHtml(labels[status] || value || "未知")}
+        </span>
+      `;
+    }
+
+    function heading(icon, title) {
+      return `
+        <div class="flex min-w-0 items-center gap-2">
+          <div class="heading-icon">
+            <i data-lucide="${icon}" class="h-4 w-4" aria-hidden="true"></i>
+          </div>
+          <h2 class="section-title text-base">${title}</h2>
+        </div>
+      `;
+    }
+
+    // =====================================================
+    // 導覽
+    // =====================================================
+    const navItems = [
+      { href: "./dashboard.html", icon: "layout-dashboard", label: "首頁 Dashboard" },
+      { href: "./room-control.html", icon: "home", label: "房間控制" },
+      { href: "./energy.html", icon: "zap", label: "能源監控" },
+      { href: "./package.html", icon: "package", label: "包裹管理" },
+      { href: "./maintenance.html", icon: "wrench", label: "維修報修" },
+      { href: "./visitor.html", icon: "users", label: "訪客管理" },
+      { href: "./medical.html", icon: "heart-pulse", label: "緊急通知", active: true }
+    ];
+
+    // =====================================================
+    // 通知：共用既有快取格式
+    // =====================================================
+    const notificationMemory = {};
+
+    function notificationKey(feature) {
+      return `smartdorm:${feature}-notifications:v1:${studentId}`;
+    }
+
+    function readNotification(feature) {
+      try {
+        const value = JSON.parse(
+          localStorage.getItem(notificationKey(feature)) || "null"
+        );
+
+        if (
+          value &&
+          value.statuses &&
+          typeof value.statuses === "object"
+        ) {
+          return {
+            initialized: value.initialized === true,
+            statuses: value.statuses,
+            unread: Math.max(
+              0,
+              Math.floor(Number(value.unread) || 0)
+            )
+          };
+        }
+      } catch (error) {
+        console.warn("通知快取讀取失敗：", error);
+      }
+
+      return notificationMemory[feature] || {
+        initialized: false,
+        statuses: {},
+        unread: 0
+      };
+    }
+
+    function paintNotification(feature) {
+      const link = document.querySelector(
+        `#sidebar a[href="./${feature}.html"]`
+      );
+
+      if (!link) return;
+
+      const count = readNotification(feature).unread;
+      let badge = link.querySelector(".unread-badge");
+
+      if (!count) {
+        badge?.remove();
+        return;
+      }
+
+      if (!badge) {
+        badge = document.createElement("span");
+        badge.className = "unread-badge";
+        link.appendChild(badge);
+      }
+
+      badge.textContent = count > 99 ? "99+" : String(count);
+      badge.setAttribute("aria-label", `${count} 筆未讀通知`);
+    }
+
+    function saveNotification(feature, state) {
+      notificationMemory[feature] = state;
+
+      try {
+        localStorage.setItem(
+          notificationKey(feature),
+          JSON.stringify(state)
+        );
+      } catch (error) {
+        console.warn("通知快取儲存失敗：", error);
+      }
+
+      paintNotification(feature);
+    }
+
+    function clearMedicalNotifications() {
+      if (document.visibilityState !== "visible") return;
+
+      const state = readNotification("medical");
+
+      if (state.unread) {
+        state.unread = 0;
+        saveNotification("medical", state);
+      } else {
+        paintNotification("medical");
+      }
+    }
+
+    function processNotifications(feature, items) {
+      const previous = readNotification(feature);
+      const statuses = {};
+      let additions = 0;
+
+      items.forEach(item => {
+        const status = feature === "visitor"
+          ? String(item.status || "")
+          : normalizeStatus(item.status);
+
+        statuses[item.id] = status;
+
+        const existed = Object.prototype.hasOwnProperty.call(
+          previous.statuses,
+          item.id
+        );
+
+        const changed =
+          !existed ||
+          previous.statuses[item.id] !== status;
+
+        const notifiable = feature === "visitor"
+          ? ["approved", "rejected"].includes(status)
+          : ["processing", "completed", "cancelled"].includes(status);
+
+        // 醫療只計既有案件的狀態變更，
+        // 不把自己建立的新通報當成新通知。
+        const allowed = feature !== "medical" || existed;
+
+        if (
+          previous.initialized &&
+          changed &&
+          notifiable &&
+          allowed
+        ) {
+          additions += 1;
+        }
+      });
+
+      const reading =
+        feature === "medical" &&
+        document.visibilityState === "visible";
+
+      saveNotification(feature, {
+        initialized: true,
+        statuses,
+        unread: reading ? 0 : previous.unread + additions
+      });
+    }
+
+    // =====================================================
+    // 聯絡資訊
+    // =====================================================
+    function renderContact(title, phone, icon) {
+      if (!phone) {
+        return `
+          <div class="contact-row">
+            <div class="heading-icon">
+              <i data-lucide="${icon}" class="h-4 w-4"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm">${title}</p>
+              <p class="text-xs text-secondary">正式電話尚未設定</p>
+            </div>
+          </div>
+        `;
+      }
+
+      const dial = phone.replace(/[^0-9+]/g, "");
+
+      return `
+        <a href="tel:${escapeHtml(dial)}" class="contact-row">
+          <div class="heading-icon">
+            <i data-lucide="${icon}" class="h-4 w-4"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm">${title}</p>
+            <p class="break-words text-xs text-secondary">${escapeHtml(phone)}</p>
+          </div>
+          <i data-lucide="phone" class="h-4 w-4 shrink-0"></i>
+        </a>
+      `;
+    }
+
+    // =====================================================
+    // 醫療紀錄
+    // =====================================================
+    function renderRecords() {
+      if (loading) {
+        return `
+          <div class="flex items-center justify-center gap-2 py-10 text-sm text-secondary">
+            <span class="h-4 w-4 animate-spin rounded-full border-2 border-[#1A237E] border-t-transparent"></span>
+            讀取紀錄中...
+          </div>
+        `;
+      }
+
+      if (loadError) {
+        return `
+          <div class="py-8 text-center text-sm text-[#A8374C]">
+            <p>紀錄暫時無法讀取，求助區仍可操作。</p>
+            <button id="retryBtn" type="button"
+              class="mt-3 rounded-xl border border-red-200 px-4 py-2">
+              重新讀取
+            </button>
+          </div>
+        `;
+      }
+
+      if (!records.length) {
+        return `
+          <div class="flex flex-col items-center gap-3 py-10 text-secondary">
+            <div class="heading-icon">
+              <i data-lucide="clipboard-list" class="h-5 w-5"></i>
+            </div>
+            <p class="text-sm">尚無醫療紀錄</p>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="grid w-full grid-cols-1 gap-3">
+          ${records.map(record => {
+            const responseTime =
+              record.responseTime === null ||
+              record.responseTime === undefined ||
+              record.responseTime === ""
+                ? "—"
+                : `${record.responseTime} 分鐘`;
+
+            return `
+              <article class="min-w-0 rounded-2xl border border-[#DCEBF0] p-4">
+                <div class="mb-3 flex items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <i
+                        data-lucide="${record.type === "emergency" ? "heart-pulse" : "hospital"}"
+                        class="h-4 w-4 shrink-0 text-[#C8374B]"
+                      ></i>
+                      <h3 class="text-sm">
+                        ${record.type === "emergency" ? "緊急通報" : "一般就醫"}
+                      </h3>
+                    </div>
+
+                    <p class="mt-1 text-xs text-secondary">
+                      ${escapeHtml(recordTime(record))}
+                    </p>
+                  </div>
+
+                  ${getStatusBadge(record.status)}
+                </div>
+
+                <dl class="grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2 xl:grid-cols-4">
+                  <div class="min-w-0">
+                    <dt class="mb-1 text-xs text-secondary">症狀</dt>
+                    <dd class="whitespace-pre-wrap break-words">${escapeHtml(record.symptom || "—")}</dd>
+                  </div>
+
+                  <div class="min-w-0">
+                    <dt class="mb-1 text-xs text-secondary">醫院</dt>
+                    <dd class="break-words">${escapeHtml(record.hospital || "—")}</dd>
+                  </div>
+
+                  <div class="min-w-0">
+                    <dt class="mb-1 text-xs text-secondary">反應時間</dt>
+                    <dd class="break-words">${escapeHtml(responseTime)}</dd>
+                  </div>
+
+                  <div class="min-w-0">
+                    <dt class="mb-1 text-xs text-secondary">備註</dt>
+                    <dd class="whitespace-pre-wrap break-words">${escapeHtml(record.notes || "—")}</dd>
+                  </div>
+                </dl>
+              </article>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    // =====================================================
+    // 頁面
+    // =====================================================
+    function renderPage() {
+      document.getElementById("page").innerHTML = `
+        <div class="flex min-h-screen">
+          <div id="sidebar-overlay"
+            class="hidden fixed inset-0 z-40 bg-black/40 lg:hidden"></div>
+
+          <aside id="sidebar" aria-label="主要選單"
+            class="fixed inset-y-0 left-0 z-50 flex w-64 max-w-[90vw] -translate-x-full flex-col border-r transition-transform duration-300 lg:translate-x-0">
+
+            <div class="flex shrink-0 items-center justify-between gap-2 border-b border-[#E7F1F4] px-4 py-5">
+              <a href="./dashboard.html"
+                class="flex min-w-0 items-center gap-2 rounded-xl p-1 transition hover:bg-[#F0FBFD]">
+
+                <img src="./favicon.png" alt="智慧宿舍 Logo"
+                  class="h-10 w-10 shrink-0 rounded-[14px] object-contain">
+
+                <div class="min-w-0">
+                  <p class="brand-title whitespace-nowrap text-base">智慧宿舍系統</p>
+                  <p class="text-xs text-slate-400">Smart Dorm</p>
+                </div>
+              </a>
+
+              <button id="sidebar-close" type="button" aria-label="關閉選單"
+                class="menu-button shrink-0 p-2 lg:hidden">
+                <i data-lucide="x" class="h-5 w-5"></i>
+              </button>
+            </div>
+
+            <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto p-4">
+              ${navItems.map(item => `
+                <a href="${item.href}" class="sidebar-link"
+                  ${item.active ? 'aria-current="page"' : ""}>
+                  <i data-lucide="${item.icon}" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
+                  <span>${item.label}</span>
+                </a>
+              `).join("")}
+            </nav>
+
+            <div class="shrink-0 border-t border-[#E7F1F4] p-4">
+              <div class="mb-3 flex items-center gap-3">
+                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E0F7FA]">
+                  <i data-lucide="user" class="h-4 w-4"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-sm">${escapeHtml(userName)}</p>
+                  <p class="truncate text-xs text-slate-400">${escapeHtml(userRoom)}</p>
+                </div>
+              </div>
+
+              <button id="logoutBtn" type="button"
+                class="flex min-h-[42px] w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-secondary transition hover:bg-red-50 hover:text-red-600">
+                <i data-lucide="log-out" class="h-4 w-4"></i>
+                登出
+              </button>
+            </div>
+          </aside>
+
+          <div id="content-wrapper"
+            class="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-64">
+
+            <header class="page-header sticky top-0 z-20 flex items-center gap-3 border-b px-4 py-4 sm:px-6 sm:py-5">
+              <button id="menu-btn" type="button"
+                aria-label="開啟選單" aria-controls="sidebar" aria-expanded="false"
+                class="menu-button -ml-2 shrink-0 p-2 lg:hidden">
+                <i data-lucide="menu" class="h-6 w-6"></i>
+              </button>
+
+              <div class="min-w-0">
+                <h1 class="page-title text-lg sm:text-xl">醫療緊急通知</h1>
+                <p class="mt-0.5 break-words text-sm text-secondary">
+                  ${escapeHtml(userRoom)}｜${escapeHtml(studentId)}
+                </p>
+              </div>
+            </header>
+
+            <main class="w-full min-w-0 space-y-4 p-4 sm:space-y-5 sm:p-6">
+
+                <div class="rounded-2xl border border-[#F0D5DB] bg-[#FFF3F5] px-4 py-3 text-sm leading-6 text-[#9F293D]">
+                  緊急危難請直接撥打
+                  <a href="tel:119" class="underline underline-offset-4">119</a>。
+                  此網頁只建立系統紀錄，不等同救護派遣，也不保證管理員已讀。
+                </div>
+
+                <div class="grid grid-cols-1 items-start gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+                <!-- 求助主區 -->
+                  <section class="ice-panel emergency-panel p-5 sm:p-7">
+
+                  <div class="text-center">
+                    <div class="emergency-symbol">
+                      <i data-lucide="heart-pulse" class="h-8 w-8" aria-hidden="true"></i>
+                    </div>
+
+                    <h2 class="section-title mt-4 text-2xl">緊急求助</h2>
+
+                    <p class="mt-2 text-sm text-secondary">
+                      建立宿舍系統求助紀錄，供管理端查看
+                    </p>
+
+                    <div id="emergencyMsg" role="status" aria-live="polite"
+                      class="hidden mt-4 rounded-xl border p-3 text-left text-sm"></div>
+
+                    <button id="emergencyBtn" type="button"
+                      data-state="idle"
+                      class="emergency-button mt-5"
+                      aria-describedby="emergencyHelp">
+                      啟動緊急通報
+                    </button>
+
+                    <p id="emergencyHelp" class="mt-3 text-xs leading-6 text-secondary">
+                      按下後倒數 3 秒，再次點擊可取消。
+                      倒數期間切到背景或離開此頁，會取消尚未送出的操作。
+                    </p>
+
+                    <a href="tel:0905486616"
+                      class="mt-4 flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-[#E6BCC6] bg-white px-4 py-3 text-sm text-[#A52B40]">
+                      <i data-lucide="phone" class="h-4 w-4"></i>
+                      撥打 119 緊急救護
+                    </a>
+
+                    <p class="mt-2 text-xs text-secondary">
+                      電話連結會交由裝置的撥號功能處理。
+                    </p>
+                  </div>
+                </section>
+
+                <aside class="min-w-0 space-y-4">
+
+                                    <!-- 聯絡資訊 -->
+                  <section class="ice-panel overflow-hidden">
+                    <div class="section-heading px-4 py-4 sm:px-5">
+                      ${heading("phone", "緊急聯絡")}
+                    </div>
+
+                    <div class="space-y-3 p-4 sm:p-5">
+
+                      <!-- 校安中心 -->
+                      ${renderContact(
+                        "校安中心",
+                        CAMPUS_SECURITY_PHONE,
+                        "shield"
+                      )}
+
+                      <!-- 宿舍服務台 -->
+                      <a href="tel:${DORM_PHONE}" class="contact-row">
+                        <div class="heading-icon">
+                          <i data-lucide="building" class="h-4 w-4"></i>
+                        </div>
+
+                        <div class="min-w-0 flex-1">
+                          <p class="text-sm">宿舍服務台</p>
+                          <p class="break-words text-xs text-secondary">
+                            0426328001 轉 11245
+                          </p>
+                        </div>
+
+                        <i data-lucide="phone"
+                          class="h-4 w-4 shrink-0"></i>
+                      </a>
+
+                      <!-- 健康中心 -->
+                      <a href="tel:${HEALTH_CENTER_PHONE}" class="contact-row">
+                        <div class="heading-icon">
+                          <i data-lucide="hospital" class="h-4 w-4"></i>
+                        </div>
+
+                        <div class="min-w-0 flex-1">
+                          <p class="text-sm">健康中心</p>
+                          <p class="break-words text-xs text-secondary">
+                            0426328001 轉 11231
+                          </p>
+                        </div>
+
+                        <i data-lucide="phone"
+                          class="h-4 w-4 shrink-0"></i>
+                      </a>
+
+                    </div>
+                  </section>
+                                  <!-- 個人資料 -->
+                  <section class="ice-panel overflow-hidden">
+                    <div class="section-heading px-4 py-4 sm:px-5">
+                      ${heading("user", "個人資料")}
+                    </div>
+
+                    <dl class="px-4 py-2 text-sm sm:px-5">
+                      <div class="personal-row">
+                        <dt class="shrink-0 text-secondary">姓名</dt>
+                        <dd class="break-words text-right">
+                          ${escapeHtml(userName)}
+                        </dd>
+                      </div>
+
+                      <div class="personal-row">
+                        <dt class="shrink-0 text-secondary">房號</dt>
+                        <dd class="break-words text-right">
+                          ${escapeHtml(userRoom)}
+                        </dd>
+                      </div>
+                    </dl>
+                  </section>
+
+                </aside>
+                <!-- 結束右側：緊急聯絡與個人資料 -->
+
+              </div>
+              <!-- 結束上方左右兩欄 -->
+
+              <!-- 醫療紀錄：獨立一列，橫跨整個內容區 -->
+              <section class="ice-panel w-full min-w-0 overflow-hidden">
+                <div class="section-heading flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
+                  ${heading("history", "醫療紀錄")}
+                  <span id="recordCount" class="text-xs text-secondary">
+                    — 筆
+                  </span>
+                </div>
+
+                <div id="records-container" class="p-4 sm:p-5">
+                  ${renderRecords()}
+                </div>
+              </section>
+
+            </main>
+          </div>
+        </div>
+      `;
+
+      initIcons();
+      bindSidebar();
+      bindEmergency();
+      bindRetry();
+
+      clearMedicalNotifications();
+      paintNotification("visitor");
+      paintNotification("maintenance");
+    }
+
+    function updateRecordsUI() {
+      document.getElementById("records-container").innerHTML =
+        renderRecords();
+
+      document.getElementById("recordCount").textContent =
+        `${loading || loadError ? "—" : records.length} 筆`;
+
+      bindRetry();
+      initIcons();
+    }
+
+    function bindRetry() {
+      document.getElementById("retryBtn")
+        ?.addEventListener("click", startMedicalListener);
+    }
+
+    // =====================================================
+    // 緊急通報操作
+    // =====================================================
+    function showEmergencyMessage(text, type = "warn") {
+      const styles = {
+        success: "border-green-200 bg-green-50 text-green-800",
+        warn: "border-yellow-200 bg-yellow-50 text-yellow-900",
+        error: "border-red-200 bg-red-50 text-red-800"
+      };
+
+      const message = document.getElementById("emergencyMsg");
+
+      message.textContent = text;
+      message.className =
+        `mt-4 rounded-xl border p-3 text-left text-sm leading-6 ${styles[type]}`;
+    }
+
+    function setEmergencyButton(state, text) {
+      emergencyState = state;
+
+      const button = document.getElementById("emergencyBtn");
+
+      button.dataset.state = state;
+      button.textContent = text;
+      button.disabled = state === "sending" || state === "sent";
+    }
+
+    function cancelCountdown(showMessage = true) {
+      if (emergencyState !== "countdown") return;
+
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+      countdownDeadline = 0;
+
+      setEmergencyButton("idle", "啟動緊急通報");
+
+      if (showMessage) {
+        showEmergencyMessage(
+          "已取消倒數，尚未建立通報紀錄。",
+          "warn"
+        );
+      }
+    }
+
+    function startCountdown() {
+      document.getElementById("emergencyMsg").classList.add("hidden");
+
+      countdownDeadline = Date.now() + 3000;
+      setEmergencyButton("countdown", "點擊取消（3）");
+
+      countdownTimer = setInterval(() => {
+        if (document.visibilityState !== "visible") {
+          cancelCountdown();
+          return;
+        }
+
+        const remaining = Math.ceil(
+          (countdownDeadline - Date.now()) / 1000
+        );
+
+        if (remaining > 0) {
+          setEmergencyButton(
+            "countdown",
+            `點擊取消（${remaining}）`
+          );
+          return;
+        }
+
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+
+        submitEmergency();
+      }, 100);
+    }
+
+    async function submitEmergency() {
+      if (emergencyState !== "countdown") return;
+
+      setEmergencyButton("sending", "正在寫入系統...");
+
+      showEmergencyMessage(
+        "正在送出。此操作不會自動撥打119，緊急情況請直接使用下方電話按鈕。",
+        "warn"
+      );
+
+      if (!requestRef) {
+        requestRef = doc(collection(db, "medical"));
+
+        requestPayload = {
+          studentId,
+          name: userName,
+          room: userRoom,
+          type: "emergency",
+          symptom: "緊急求助（使用者手動觸發）",
+          status: "pending",
           responseTime: null,
-          hospital: '待確認',
-          notes: '由系統自動記錄',
+          hospital: "待確認",
+          notes: "由使用者手動觸發，系統建立紀錄",
           createdAt: serverTimestamp()
+        };
+      }
+
+      slowWriteTimer = setTimeout(() => {
+        if (emergencyState === "sending") {
+          showEmergencyMessage(
+            "尚未取得伺服器寫入確認，請勿依賴本頁等待救援。請直接撥打119或聯絡管理室。網路恢復後，待送出的紀錄仍可能完成寫入。",
+            "error"
+          );
+        }
+      }, 12000);
+
+      try {
+        await setDoc(requestRef, requestPayload);
+
+        setEmergencyButton("sent", "本次通報已寫入系統");
+
+        showEmergencyMessage(
+          "通報紀錄已寫入系統，尚不代表管理員已讀或救護人員已出動。緊急情況請直接撥打119。",
+          "success"
+        );
+      } catch (error) {
+        console.error("通報寫入失敗：", error);
+
+        setEmergencyButton("idle", "重新送出緊急通報");
+
+        showEmergencyMessage(
+          "寫入失敗，請直接撥打119或聯絡管理室。若要重試，可再次按下通報按鈕。",
+          "error"
+        );
+      } finally {
+        clearTimeout(slowWriteTimer);
+        slowWriteTimer = null;
+      }
+    }
+
+    function bindEmergency() {
+      document.getElementById("emergencyBtn")
+        .addEventListener("click", () => {
+          if (emergencyState === "countdown") {
+            cancelCountdown();
+          } else if (emergencyState === "idle") {
+            startCountdown();
+          }
+        });
+    }
+
+    // =====================================================
+    // 即時紀錄與其他功能通知
+    // =====================================================
+    function startMedicalListener() {
+      stopMedicalListener?.();
+
+      loading = true;
+      loadError = false;
+      updateRecordsUI();
+
+      stopMedicalListener = onSnapshot(
+        query(
+          collection(db, "medical"),
+          where("studentId", "==", studentId)
+        ),
+        { includeMetadataChanges: true },
+
+        snapshot => {
+          records = snapshot.docs
+            .map(item => ({
+              ...item.data(),
+              id: item.id
+            }))
+            .sort((a, b) =>
+              (parseDate(b.createdAt)?.getTime() || 0) -
+              (parseDate(a.createdAt)?.getTime() || 0)
+            );
+
+          loading = false;
+          loadError = false;
+          updateRecordsUI();
+
+          if (
+            !snapshot.metadata.fromCache &&
+            !snapshot.metadata.hasPendingWrites
+          ) {
+            processNotifications("medical", records);
+          }
+        },
+
+        error => {
+          console.error("醫療紀錄讀取失敗：", error);
+
+          loading = false;
+          loadError = true;
+          updateRecordsUI();
+        }
+      );
+    }
+
+    function startOtherNotifications() {
+      stopVisitorListener?.();
+      stopMaintenanceListener?.();
+
+      stopVisitorListener = onSnapshot(
+        query(
+          collection(db, "visitor"),
+          where("studentId", "==", studentId)
+        ),
+        { includeMetadataChanges: true },
+
+        snapshot => {
+          if (
+            snapshot.metadata.fromCache ||
+            snapshot.metadata.hasPendingWrites
+          ) return;
+
+          processNotifications(
+            "visitor",
+            snapshot.docs.map(item => ({
+              ...item.data(),
+              id: item.id
+            }))
+          );
+        },
+
+        error => console.warn("訪客通知監聽失敗：", error)
+      );
+
+      // 保留 maintenance 新舊帳號欄位相容。
+      stopMaintenanceListener = onSnapshot(
+        collection(db, "maintenance"),
+        { includeMetadataChanges: true },
+
+        snapshot => {
+          if (
+            snapshot.metadata.fromCache ||
+            snapshot.metadata.hasPendingWrites
+          ) return;
+
+          const ownRecords = snapshot.docs
+            .map(item => ({
+              ...item.data(),
+              id: item.id
+            }))
+            .filter(item =>
+              item.studentId === studentId ||
+              item.ID === studentId
+            );
+
+          processNotifications("maintenance", ownRecords);
+        },
+
+        error => console.warn("維修通知監聽失敗：", error)
+      );
+    }
+
+    // =====================================================
+    // 手機選單
+    // =====================================================
+    function bindSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      const overlay = document.getElementById("sidebar-overlay");
+      const menuButton = document.getElementById("menu-btn");
+      const closeButton = document.getElementById("sidebar-close");
+      const content = document.getElementById("content-wrapper");
+
+      const desktop = window.matchMedia("(min-width: 1024px)");
+      let open = false;
+
+      function sync() {
+        const mobile = !desktop.matches;
+
+        sidebar.classList.toggle("-translate-x-full", !open);
+        overlay.classList.toggle("hidden", !mobile || !open);
+
+        document.body.classList.toggle(
+          "overflow-hidden",
+          mobile && open
+        );
+
+        sidebar.inert = mobile && !open;
+        content.inert = mobile && open;
+
+        menuButton.setAttribute(
+          "aria-expanded",
+          String(mobile && open)
+        );
+      }
+
+      function close(restore = true) {
+        const wasOpen = open;
+        open = false;
+        sync();
+
+        if (restore && wasOpen && !desktop.matches) {
+          menuButton.focus();
+        }
+      }
+
+      menuButton.addEventListener("click", () => {
+        open = true;
+        sync();
+        closeButton.focus();
+      });
+
+      closeButton.addEventListener("click", () => close());
+      overlay.addEventListener("click", () => close());
+
+      document.querySelectorAll(".sidebar-link").forEach(link => {
+        link.addEventListener("click", () => close(false));
+      });
+
+      desktop.addEventListener("change", () => close(false));
+
+      document.addEventListener("keydown", event => {
+        if (!open || desktop.matches) return;
+
+        if (event.key === "Escape") {
+          close();
+          return;
+        }
+
+        if (event.key === "Tab") {
+          const elements = Array.from(
+            sidebar.querySelectorAll('a[href], button:not([disabled])')
+          ).filter(element => element.getClientRects().length);
+
+          const first = elements[0];
+          const last = elements[elements.length - 1];
+
+          if (!first || !last) return;
+
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      });
+
+      document.getElementById("logoutBtn")
+        .addEventListener("click", () => {
+          if (emergencyState === "sending") {
+            showEmergencyMessage(
+              "本次寫入仍待確認。請先直接聯絡119或管理室；切換頁面不能撤回已送出的寫入。",
+              "warn"
+            );
+
+            close();
+            return;
+          }
+
+          cancelCountdown(false);
+          stopListeners();
+
+          [
+            "studentId", "currentUser", "isLoggedIn",
+            "userId", "userName", "userRole", "userRoom"
+          ].forEach(key => localStorage.removeItem(key));
+
+          window.location.replace("./login.html");
         });
 
-        msg.textContent = '✅ 緊急通報已送出！管理員即將收到通知。';
-        msg.className = 'mb-4 p-3 rounded-lg text-sm bg-green-50 text-green-800 border border-green-200';
-        msg.classList.remove('hidden');
-        setTimeout(() => location.reload(), 2000);
+      sync();
+    }
+
+    // =====================================================
+    // 生命週期
+    // =====================================================
+    function stopListeners() {
+      stopMedicalListener?.();
+      stopVisitorListener?.();
+      stopMaintenanceListener?.();
+
+      stopMedicalListener = null;
+      stopVisitorListener = null;
+      stopMaintenanceListener = null;
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") {
+        cancelCountdown();
+      } else {
+        clearMedicalNotifications();
       }
-    }, 1000);
-  });
-</script>
+    });
+
+    window.addEventListener("focus", () => {
+      clearMedicalNotifications();
+      paintNotification("visitor");
+      paintNotification("maintenance");
+    });
+
+    window.addEventListener("storage", event => {
+      for (const feature of ["medical", "visitor", "maintenance"]) {
+        if (
+          event.key === notificationKey(feature) ||
+          event.key === null
+        ) {
+          if (
+            feature === "medical" &&
+            document.visibilityState === "visible"
+          ) {
+            clearMedicalNotifications();
+          } else {
+            paintNotification(feature);
+          }
+        }
+      }
+    });
+
+    window.addEventListener("pagehide", () => {
+      cancelCountdown(false);
+      stopListeners();
+    });
+
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) {
+        clearMedicalNotifications();
+        startMedicalListener();
+        startOtherNotifications();
+      }
+    });
+
+    // =====================================================
+    // 啟動
+    // =====================================================
+    renderPage();
+    startMedicalListener();
+    startOtherNotifications();
+  </script>
 </body>
 </html>

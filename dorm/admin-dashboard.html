@@ -1,283 +1,1647 @@
-<!doctype html>
-<html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+
   <title>管理系統儀表板 - 智慧宿舍</title>
 
+  <link rel="icon" type="image/png" href="./favicon.png?v=2">
+
   <script src="https://cdn.tailwindcss.com"></script>
+
   <link
     rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap"
-  />
+  >
+
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
+    :root {
+      --admin-sidebar: #111827;
+      --admin-header: #172554;
+      --admin-primary: #1A237E;
+      --admin-text: #172033;
+      --admin-muted: #475569;
+      --admin-border: #DCE3ED;
+      --admin-surface: #F8FAFC;
+      --admin-accent: #FFB300;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: "Noto Sans TC", system-ui, -apple-system, BlinkMacSystemFont,
-        "Segoe UI", sans-serif;
+      margin: 0;
+      background: #FFFFFF;
+      color: var(--admin-text);
+      font-family:
+        "Noto Sans TC", system-ui, -apple-system,
+        BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
     }
-    .emergency-glow {
-      animation: glow 1.5s infinite;
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
     }
-    @keyframes glow {
-      0% {
-        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6);
+
+    button,
+    a,
+    input,
+    label {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      touch-action: manipulation;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+
+    :focus-visible {
+      outline: 3px solid #6478CE;
+      outline-offset: 3px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* 側邊欄 */
+    #adminSidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      width: 256px;
+      max-width: 90vw;
+      border-right: 1px solid #253047;
+      background: var(--admin-sidebar);
+      color: #FFFFFF;
+      box-shadow: 5px 0 18px rgba(15, 23, 42, 0.08);
+      transition: transform 220ms ease;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 94px;
+      padding: 20px 18px;
+      border-bottom: 1px solid #283347;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 42px;
+      height: 42px;
+      border: 1px solid #35415A;
+      border-radius: 12px;
+      background: #FFFFFF;
+    }
+
+    .brand-logo img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+
+    .admin-nav {
+      flex: 1;
+      min-height: 0;
+      padding: 18px 12px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #475569 #111827;
+    }
+
+    .admin-nav a {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 47px;
+      margin-bottom: 5px;
+      padding: 12px 14px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: #CBD5E1;
+      font-size: 14px;
+      font-weight: 500;
+      transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease;
+    }
+
+    .admin-nav a svg {
+      flex-shrink: 0;
+    }
+
+    .admin-nav a:hover {
+      border-color: #36435C;
+      background: #1E293B;
+      color: #FFFFFF;
+    }
+
+    .admin-nav a[aria-current="page"] {
+      border-color: #46557A;
+      background: #283759;
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    .admin-nav a[aria-current="page"]::before {
+      content: "";
+      position: absolute;
+      left: -1px;
+      top: 12px;
+      bottom: 12px;
+      width: 3px;
+      border-radius: 999px;
+      background: var(--admin-accent);
+    }
+
+    .admin-nav a.medical-link {
+      color: #FDA4AF;
+    }
+
+    .admin-nav a.medical-link:hover {
+      border-color: #6B3543;
+      background: #39202B;
+    }
+
+    .sidebar-footer {
+      flex-shrink: 0;
+      padding: 16px 12px;
+      border-top: 1px solid #283347;
+    }
+
+    #logoutBtn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: #CBD5E1;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    #logoutBtn:hover {
+      background: #39202B;
+      color: #FDA4AF;
+    }
+
+    /* 頁首與主內容 */
+    .admin-content {
+      min-width: 0;
+      min-height: 100vh;
+      margin-left: 256px;
+      background: #FFFFFF;
+    }
+
+    .admin-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 126px;
+      padding: 22px 30px;
+      border-bottom: 1px solid #243667;
+      background: var(--admin-header);
+      color: #FFFFFF;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .header-main {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .header-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border: 1px solid #455786;
+      border-radius: 11px;
+      background: #273B6B;
+      color: #FFCB55;
+    }
+
+    .admin-header h1 {
+      margin: 0;
+      color: #FFFFFF;
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: 0.02em;
+    }
+
+    .header-status {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    .connection-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #E2E8F0;
+      font-size: 12px;
+    }
+
+    .connection-dot {
+      flex-shrink: 0;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #FBBF24;
+    }
+
+    .connection-status[data-state="synced"] .connection-dot {
+      background: #6EE7B7;
+    }
+
+    .connection-status[data-state="error"] .connection-dot,
+    .connection-status[data-state="offline"] .connection-dot {
+      background: #FDA4AF;
+    }
+
+    .audio-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 7px 11px;
+      border: 1px solid #6678AB;
+      border-radius: 8px;
+      background: #273B6B;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .audio-button:hover {
+      background: #354C82;
+    }
+
+    .workspace {
+      width: 100%;
+      max-width: 1700px;
+      margin: 0 auto;
+      padding: 26px 30px 36px;
+    }
+
+    /* 四大總覽 */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .overview-card {
+      position: relative;
+      display: block;
+      min-width: 0;
+      overflow: hidden;
+      padding: 22px;
+      border: 1px solid var(--admin-border);
+      border-radius: 15px;
+      background: #FFFFFF;
+      color: var(--admin-text);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.035);
+      text-decoration: none;
+      transition:
+        border-color 160ms ease,
+        box-shadow 160ms ease,
+        background-color 160ms ease;
+    }
+
+    .overview-card::before {
+      content: "";
+      position: absolute;
+      inset: 20px auto 20px 0;
+      width: 3px;
+      border-radius: 0 4px 4px 0;
+      background: var(--card-color);
+    }
+
+    .overview-card:hover {
+      border-color: var(--card-border);
+      box-shadow: 0 7px 22px rgba(15, 23, 42, 0.07);
+    }
+
+    .card-medical {
+      --card-color: #A12D44;
+      --card-background: #FFF1F4;
+      --card-border: #ECC8D1;
+    }
+
+    .card-package {
+      --card-color: #1A237E;
+      --card-background: #EEF1FF;
+      --card-border: #D8DFF5;
+    }
+
+    .card-visitor {
+      --card-color: #6843A2;
+      --card-background: #F5F0FD;
+      --card-border: #E0D4F0;
+    }
+
+    .card-maintenance {
+      --card-color: #94500D;
+      --card-background: #FFF5E7;
+      --card-border: #F1DEC2;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 17px;
+    }
+
+    .card-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      background: var(--card-background);
+      color: var(--card-color);
+    }
+
+    .card-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 9px;
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      background: var(--card-background);
+      color: var(--card-color);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .card-label {
+      color: var(--admin-muted);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .card-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 7px;
+    }
+
+    .card-value {
+      color: var(--admin-text);
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-arrow {
+      margin-bottom: 5px;
+      color: #94A3B8;
+      transition: color 160ms ease;
+    }
+
+    .overview-card:hover .card-arrow {
+      color: var(--card-color);
+    }
+
+    /* 醫療警報 */
+    .card-medical.is-emergency {
+      border-color: #D76679;
+      background: #FFF5F6;
+      box-shadow: 0 4px 18px rgba(157, 30, 48, 0.1);
+    }
+
+    .card-medical.is-emergency .card-icon,
+    .card-medical.is-emergency .card-tag {
+      border-color: #B42335;
+      background: #B42335;
+      color: #FFFFFF;
+    }
+
+    .card-medical.is-emergency .card-value {
+      color: #B42335;
+    }
+
+    /* 管理功能入口 */
+    .entry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .entry-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 15px;
+      min-width: 0;
+      padding: 24px;
+      border: 1px solid var(--admin-border);
+      border-radius: 15px;
+      background: #FFFFFF;
+      text-decoration: none;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.035);
+      transition:
+        border-color 160ms ease,
+        background-color 160ms ease;
+    }
+
+    .entry-card:hover {
+      border-color: #BCC7E5;
+      background: #FAFBFF;
+    }
+
+    .entry-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 46px;
+      height: 46px;
+      border: 1px solid #D8DFF5;
+      border-radius: 12px;
+      background: #EEF1FF;
+      color: var(--admin-primary);
+    }
+
+    .entry-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .entry-title {
+      color: var(--admin-text);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .entry-description {
+      margin-top: 7px;
+      color: var(--admin-muted);
+      font-size: 13px;
+      line-height: 1.85;
+    }
+
+    .entry-arrow {
+      flex-shrink: 0;
+      margin-top: 3px;
+      color: #94A3B8;
+    }
+
+    /* 公佈欄設定 */
+    .bulletin-section {
+      margin-top: 26px;
+      scroll-margin-top: 150px;
+    }
+
+    .bulletin-heading {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 14px;
+      color: var(--admin-text);
+      font-size: 17px;
+      font-weight: 700;
+      scroll-margin-top: 150px;
+    }
+
+    .bulletin-heading svg {
+      color: var(--admin-primary);
+    }
+
+    /* 新增公告與公告清單：上下排列 */
+    .bulletin-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    .bulletin-panel {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--admin-border);
+      border-radius: 15px;
+      background: #FFFFFF;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.035);
+    }
+
+    .bulletin-panel-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-height: 60px;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--admin-border);
+      background: var(--admin-surface);
+      color: var(--admin-text);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .bulletin-body {
+      padding: 18px;
+    }
+
+    #bulletinForm {
+      scroll-margin-top: 150px;
+    }
+
+    /* 新增公告表單內部：左右兩欄 */
+    .bulletin-form-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 20px;
+    }
+
+    .bulletin-form-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .bulletin-label {
+      display: block;
+      margin-bottom: 6px;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .bulletin-input {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid #C7D2E1;
+      border-radius: 9px;
+      background: #FFFFFF;
+      color: var(--admin-text);
+      font: inherit;
+      outline: none;
+      transition:
+        border-color 160ms ease,
+        box-shadow 160ms ease;
+    }
+
+    .bulletin-input:focus {
+      border-color: var(--admin-primary);
+      box-shadow: 0 0 0 3px rgba(26, 35, 126, 0.1);
+    }
+
+    .bulletin-input:disabled {
+      background: #F1F5F9;
+      color: #64748B;
+      cursor: not-allowed;
+    }
+
+    textarea.bulletin-input {
+      min-height: 150px;
+      line-height: 1.8;
+      resize: vertical;
+    }
+
+    #bulletinContent {
+      min-height: 240px;
+    }
+
+    /* 多組超連結 */
+    .bulletin-links-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .bulletin-links-heading .bulletin-label {
+      margin: 0;
+    }
+
+    .bulletin-link-rows {
+      display: grid;
+      gap: 12px;
+    }
+
+    .bulletin-link-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      background: #F8FAFC;
+    }
+
+    .bulletin-link-fields {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .bulletin-link-remove {
+      min-height: 40px;
+      padding: 8px 10px;
+      border: 1px solid #E5BAC4;
+      border-radius: 8px;
+      background: #FFFFFF;
+      color: #A12D44;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .bulletin-link-remove:hover:not(:disabled) {
+      background: #FFF1F4;
+    }
+
+    .bulletin-form-footer {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--admin-border);
+    }
+
+    .bulletin-form-footer #bulletinSubmit {
+      min-width: 150px;
+      min-height: 44px;
+    }
+
+    /* 按鈕與提示 */
+    .bulletin-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 9px 14px;
+      border: 1px solid #D5DEEA;
+      border-radius: 9px;
+      background: #FFFFFF;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .bulletin-button:hover:not(:disabled) {
+      background: #F1F5F9;
+    }
+
+    .bulletin-button-primary {
+      border-color: var(--admin-primary);
+      background: var(--admin-primary);
+      color: #FFFFFF;
+    }
+
+    .bulletin-button-primary:hover:not(:disabled) {
+      background: #11185E;
+    }
+
+    .bulletin-button-delete {
+      border-color: #E5BAC4;
+      color: #A12D44;
+    }
+
+    .bulletin-button-delete:hover:not(:disabled) {
+      background: #FFF1F4;
+    }
+
+    .bulletin-message {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border: 1px solid #C7D2E1;
+      border-radius: 9px;
+      background: #F8FAFC;
+      color: #475569;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .bulletin-message[data-state="success"] {
+      border-color: #BFE3D1;
+      background: #EDF8F2;
+      color: #176344;
+    }
+
+    .bulletin-message[data-state="error"] {
+      border-color: #F0C4CD;
+      background: #FFF1F4;
+      color: #A12D44;
+    }
+
+    /* 公告清單 */
+    .bulletin-item {
+      padding: 18px;
+      border-bottom: 1px solid #E8EDF4;
+    }
+
+    .bulletin-item:last-child {
+      border-bottom: 0;
+    }
+
+    .bulletin-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .bulletin-item-title {
+      color: var(--admin-text);
+      font-size: 15px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .bulletin-item-content {
+      display: -webkit-box;
+      margin-top: 8px;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      color: #475569;
+      font-size: 13px;
+      line-height: 1.85;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .bulletin-resource-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .bulletin-resource-item {
+      display: block;
+      padding: 9px 12px;
+      border: 1px solid #D8DFF5;
+      border-radius: 8px;
+      background: #F5F7FF;
+      color: var(--admin-primary);
+      font-size: 13px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      overflow-wrap: anywhere;
+    }
+
+    .bulletin-resource-item:hover {
+      background: #EEF1FF;
+    }
+
+    .bulletin-item-time {
+      margin-top: 10px;
+      color: #64748B;
+      font-size: 12px;
+    }
+
+    .bulletin-item-actions {
+      display: flex;
+      flex-shrink: 0;
+      gap: 6px;
+    }
+
+    .bulletin-item-actions .bulletin-button {
+      min-height: 35px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .bulletin-empty {
+      padding: 42px 18px;
+      color: #64748B;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    /* 手機選單 */
+    .mobile-menu-button {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border: 1px solid #455786;
+      border-radius: 10px;
+      background: #273B6B;
+      color: #FFFFFF;
+    }
+
+    #sidebarOverlay {
+      display: none;
+    }
+
+    @media (max-width: 1279px) {
+      .overview-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      70% {
-        box-shadow: 0 0 0 18px rgba(239, 68, 68, 0);
+    }
+
+    @media (max-width: 1023px) {
+      #adminSidebar {
+        transform: translateX(-100%);
       }
-      100% {
-        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+
+      #adminSidebar.is-open {
+        transform: translateX(0);
+      }
+
+      #sidebarOverlay.is-open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        background: rgba(15, 23, 42, 0.5);
+      }
+
+      .admin-content {
+        margin-left: 0;
+      }
+
+      .mobile-menu-button {
+        display: inline-flex;
+      }
+
+      .admin-header {
+        min-height: 116px;
+        padding: 18px 20px;
+      }
+
+      .workspace {
+        padding: 20px;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .entry-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .admin-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .header-status {
+        align-items: flex-start;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 10px 16px;
+        padding-left: 54px;
+      }
+
+      .bulletin-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+
+      #bulletinContent {
+        min-height: 180px;
+      }
+
+      .bulletin-form-footer #bulletinSubmit {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 639px) {
+      .admin-header {
+        padding: 16px;
+      }
+
+      .header-main {
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .admin-header h1 {
+        font-size: 21px;
+      }
+
+      .header-icon {
+        width: 33px;
+        height: 33px;
+      }
+
+      .header-status {
+        padding-left: 50px;
+      }
+
+      .workspace {
+        padding: 16px;
+      }
+
+      .overview-grid {
+        gap: 12px;
+      }
+
+      .overview-card {
+        padding: 17px 15px;
+      }
+
+      .card-top {
+        align-items: flex-start;
+        gap: 6px;
+        margin-bottom: 14px;
+      }
+
+      .card-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+      }
+
+      .card-tag {
+        padding: 3px 6px;
+        font-size: 10px;
+      }
+
+      .card-label {
+        font-size: 12px;
+      }
+
+      .card-value {
+        font-size: 30px;
+      }
+
+      .entry-grid {
+        gap: 14px;
+        margin-top: 18px;
+      }
+
+      .entry-card {
+        gap: 12px;
+        padding: 20px 16px;
+      }
+
+      .entry-icon {
+        width: 40px;
+        height: 40px;
+      }
+
+      .bulletin-body,
+      .bulletin-item {
+        padding: 16px;
+      }
+
+      .bulletin-panel-heading {
+        padding: 14px 16px;
+      }
+
+      .bulletin-item-top {
+        flex-direction: column;
+      }
+
+      .bulletin-item-actions {
+        align-self: flex-end;
+      }
+
+      .bulletin-input {
+        font-size: 16px;
+      }
+    }
+
+    @media (max-width: 359px) {
+      .overview-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+        /* =====================================================
+       首頁卡片：標題放在 icon 右側
+       ===================================================== */
+    .card-top {
+      justify-content: flex-start;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card-label {
+      min-width: 0;
+      margin: 0;
+      color: var(--admin-text);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .card-bottom {
+      align-items: flex-end;
+      gap: 12px;
+      margin-top: 0;
+    }
+
+    .card-bottom-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-width: 0;
+      padding-bottom: 5px;
+    }
+
+    .card-bottom-right .card-arrow {
+      flex-shrink: 0;
+      margin-bottom: 0;
+    }
+
+    /* 管理功能入口標題 */
+    .entry-title {
+      font-size: 22px;
+      line-height: 1.5;
+    }
+
+    /* =====================================================
+       公告區：電腦左右、手機上下
+       ===================================================== */
+    .bulletin-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: 20px;
+    }
+
+    .bulletin-heading {
+      font-size: 22px;
+      gap: 12px;
+    }
+
+    .bulletin-panel-heading {
+      font-size: 20px;
+    }
+
+    .bulletin-panel-heading h3 {
+      margin: 0;
+      font-size: inherit;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    /* 公告卡片縮為半寬後，表單內部改為上下排列 */
+    .bulletin-form-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    /* 平板與手機：公告卡片上下排列 */
+    @media (max-width: 1023px) {
+      .bulletin-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* 手機：保留 icon 與標題並排 */
+    @media (max-width: 639px) {
+      .card-top {
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+
+      .card-label {
+        font-size: 17px;
+      }
+
+      .card-bottom {
+        gap: 8px;
+      }
+
+      .card-bottom-right {
+        gap: 6px;
+      }
+
+      .entry-title {
+        font-size: 19px;
+      }
+
+      .bulletin-heading {
+        font-size: 20px;
+      }
+
+      .bulletin-panel-heading {
+        font-size: 18px;
       }
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900">
-  <div class="flex min-h-screen">
+<body>
+  <div class="min-h-screen">
+    <div id="sidebarOverlay"></div>
+
     <!-- 側邊選單 -->
-    <aside
-      class="fixed inset-y-0 z-50 flex w-64 flex-col bg-slate-950/95 backdrop-blur-sm p-6 text-white shadow-xl"
-    >
-      <div
-        class="mb-8 flex items-center gap-3 border-b border-slate-800/70 pb-5"
-      >
-        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-500 to-cyan-400">
-          <i data-lucide="shield-check" class="h-5 w-5"></i>
+    <aside id="adminSidebar">
+      <div class="sidebar-brand">
+        <div class="flex min-w-0 items-center gap-3">
+          <div class="brand-logo">
+            <img src="./favicon.png" alt="">
+          </div>
+
+          <div class="min-w-0">
+            <p class="text-[10px] uppercase tracking-[0.15em] text-slate-300">
+              Smart Dormitory
+            </p>
+
+            <p class="whitespace-nowrap text-lg font-bold">
+              管理端後台
+            </p>
+          </div>
         </div>
-        <div class="leading-tight">
-          <p class="text-[11px] uppercase tracking-[0.22em] text-slate-400">
-            Smart Dormitory
-          </p>
-          <p class="text-lg font-bold tracking-wide">管理端後台</p>
-        </div>
+
+        <button
+          id="sidebarClose"
+          type="button"
+          aria-label="關閉選單"
+          class="mobile-menu-button"
+        >
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
       </div>
 
-      <nav class="flex-1 space-y-1 text-sm">
-        <a
-          href="#"
-          class="flex items-center gap-3 rounded-xl bg-slate-800 px-4 py-3 font-semibold text-slate-50 shadow-sm ring-1 ring-slate-700/60"
-        >
+      <nav class="admin-nav">
+        <a href="./admin-dashboard.html" aria-current="page">
           <i data-lucide="layout-dashboard" class="h-4 w-4"></i>
           <span>數據概覽</span>
         </a>
 
-        <a
-          href="./admin-students.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition-all hover:bg-slate-800/80 hover:text-slate-50"
-        >
+        <a href="./admin-students.html">
           <i data-lucide="users" class="h-4 w-4"></i>
           <span>學生名單管理</span>
         </a>
 
-        <a
-          href="./admin-face-records.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition-all hover:bg-slate-800/80 hover:text-slate-50"
-        >
+        <a href="./admin-face-records.html">
           <i data-lucide="scan-face" class="h-4 w-4"></i>
           <span>人臉識別紀錄</span>
         </a>
 
-        <a
-          href="./admin-package.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition-all hover:bg-slate-800/80 hover:text-slate-50"
-        >
+        <a href="./admin-package.html">
           <i data-lucide="package" class="h-4 w-4"></i>
           <span>包裹入庫登記</span>
         </a>
 
-        <a
-          href="./admin-visitor.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition-all hover:bg-slate-800/80 hover:text-slate-50"
-        >
+        <a href="./admin-visitor.html">
           <i data-lucide="user-plus" class="h-4 w-4"></i>
           <span>訪客申請審核</span>
         </a>
 
-        <a
-          href="./admin-maintenance.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition-all hover:bg-slate-800/80 hover:text-slate-50"
-        >
+        <a href="./admin-maintenance.html">
           <i data-lucide="wrench" class="h-4 w-4"></i>
           <span>設備報修處理</span>
         </a>
 
-        <a
-          href="./admin-medical.html"
-          class="mt-2 flex items-center gap-3 rounded-xl px-4 py-3 font-semibold text-red-400 transition-all hover:bg-red-900/40"
-        >
+        <a href="./admin-medical.html" class="medical-link">
           <i data-lucide="ambulance" class="h-4 w-4"></i>
           <span>緊急醫療監控</span>
         </a>
       </nav>
 
-      <button
-        id="logoutBtn"
-        type="button"
-        class="mt-6 flex items-center gap-3 border-t border-slate-800/60 px-4 pt-4 text-xs font-medium text-slate-500 transition-colors hover:text-red-400"
-      >
-        <i data-lucide="log-out" class="h-4 w-4"></i>
-        <span>安全登出</span>
-      </button>
+      <div class="sidebar-footer">
+        <button id="logoutBtn" type="button">
+          <i data-lucide="log-out" class="h-4 w-4"></i>
+          <span>安全登出</span>
+        </button>
+      </div>
     </aside>
 
     <!-- 主內容 -->
-    <main class="ml-64 flex-1 p-10">
-      <header class="mb-8 flex items-center justify-between">
-        <div>
-          <p class="text-xs font-medium uppercase tracking-[0.2em] text-slate-400">
-            Dashboard
-          </p>
-          <h1 class="mt-1 text-3xl font-bold text-slate-900">
-            智慧宿舍系統概覽
-          </h1>
-          <p id="dateDisplay" class="mt-1 text-sm text-slate-500"></p>
+    <div id="adminContent" class="admin-content">
+      <header class="admin-header">
+        <div class="header-main">
+          <button
+            id="sidebarOpen"
+            type="button"
+            aria-label="開啟選單"
+            aria-controls="adminSidebar"
+            aria-expanded="false"
+            class="mobile-menu-button"
+          >
+            <i data-lucide="menu" class="h-5 w-5"></i>
+          </button>
+
+          <div class="min-w-0">
+            <p class="text-[10px] uppercase tracking-[0.2em] text-slate-300 sm:text-xs">
+              Dashboard
+            </p>
+
+            <div class="mt-2 flex items-center gap-3">
+              <div class="header-icon">
+                <i data-lucide="layout-dashboard" class="h-5 w-5"></i>
+              </div>
+
+              <h1>智慧宿舍系統概覽</h1>
+            </div>
+
+            <p
+              id="dateDisplay"
+              class="mt-2 text-xs text-slate-200 sm:text-sm"
+            ></p>
+          </div>
         </div>
-        <div class="hidden md:flex items-center gap-2 text-xs text-slate-400">
-          <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
-          <span>系統連線正常</span>
+
+        <div class="header-status">
+          <div
+            id="connectionStatus"
+            class="connection-status"
+            data-state="loading"
+            role="status"
+            aria-live="polite"
+          >
+            <span class="connection-dot" aria-hidden="true"></span>
+            <span id="connectionText">資料同步中…</span>
+          </div>
+
+          <button
+            id="enableAlarmBtn"
+            type="button"
+            class="audio-button"
+            hidden
+          >
+            <i data-lucide="volume-2" class="h-4 w-4"></i>
+            <span>啟用警報音效</span>
+          </button>
         </div>
       </header>
 
-      <!-- 四大總覽卡片 -->
-      <section
-        class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4"
-      >
-        <!-- 緊急醫療 -->
-        <div
-          id="medCard"
-          class="cursor-pointer rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm shadow-slate-200/60 transition-all hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg"
-          onclick="window.location.href='./admin-medical.html'"
-        >
-          <div class="mb-4 flex items-start justify-between">
-            <div
-              id="medIconBox"
-              class="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-50 text-slate-400"
-            >
-              <i data-lucide="ambulance" class="h-5 w-5"></i>
+      <main class="workspace">
+      <!-- 四大總覽 -->
+        <section class="overview-grid" aria-label="待處理案件總覽">
+
+          <!-- 緊急求助案件 -->
+          <a
+            id="medCard"
+            href="./admin-medical.html"
+            class="overview-card card-medical"
+          >
+            <div class="card-top">
+              <div id="medIconBox" class="card-icon">
+                <i
+                  data-lucide="ambulance"
+                  class="h-5 w-5"
+                  aria-hidden="true"
+                ></i>
+              </div>
+
+              <h2 class="card-label">緊急求助案件</h2>
             </div>
-            <span
-              id="medStatusTag"
-              class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-slate-500"
-            >
-              正常
-            </span>
-          </div>
-          <p class="text-sm text-slate-500">緊急求助案件</p>
-          <div
-            id="medCount"
-            class="mt-2 text-3xl font-semibold tracking-tight text-slate-900"
-          >
-            0
-          </div>
-        </div>
 
-        <!-- 包裹 -->
-        <div
-          class="cursor-pointer rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm shadow-slate-200/60 transition-all hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg"
-          onclick="window.location.href='./admin-package.html'"
-        >
-          <div class="mb-4 flex items-start justify-between">
-            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-              <i data-lucide="package" class="h-5 w-5"></i>
+            <div class="card-bottom">
+              <p id="medCount" class="card-value">—</p>
+
+              <div class="card-bottom-right">
+                <span id="medStatusTag" class="card-tag">
+                  載入中
+                </span>
+
+                <i
+                  data-lucide="arrow-up-right"
+                  class="card-arrow h-5 w-5"
+                  aria-hidden="true"
+                ></i>
+              </div>
             </div>
-            <span
-              class="rounded-full bg-blue-100 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-blue-700"
-            >
-              待領
-            </span>
-          </div>
-          <p class="text-sm text-slate-500">包裹待領取</p>
-          <div
-            id="pkgCount"
-            class="mt-2 text-3xl font-semibold tracking-tight text-slate-900"
-          >
-            0
-          </div>
-        </div>
+          </a>
 
-        <!-- 訪客 -->
-        <div
-          class="cursor-pointer rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm shadow-slate-200/60 transition-all hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg"
-          onclick="window.location.href='./admin-visitor.html'"
-        >
-          <div class="mb-4 flex items-start justify-between">
-            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-purple-50 text-purple-600">
-              <i data-lucide="user-check" class="h-5 w-5"></i>
+          <!-- 包裹待領取 -->
+          <a
+            href="./admin-package.html"
+            class="overview-card card-package"
+          >
+            <div class="card-top">
+              <div class="card-icon">
+                <i
+                  data-lucide="package"
+                  class="h-5 w-5"
+                  aria-hidden="true"
+                ></i>
+              </div>
+
+              <h2 class="card-label">包裹待領取</h2>
             </div>
-            <span
-              class="rounded-full bg-purple-100 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-purple-700"
-            >
-              審核中
-            </span>
-          </div>
-          <p class="text-sm text-slate-500">訪客申請待辦</p>
-          <div
-            id="visCount"
-            class="mt-2 text-3xl font-semibold tracking-tight text-slate-900"
-          >
-            0
-          </div>
-        </div>
 
-        <!-- 維修 -->
-        <div
-          class="cursor-pointer rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm shadow-slate-200/60 transition-all hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg"
-          onclick="window.location.href='./admin-maintenance.html'"
-        >
-          <div class="mb-4 flex items-start justify-between">
-            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-50 text-orange-600">
-              <i data-lucide="wrench" class="h-5 w-5"></i>
+            <div class="card-bottom">
+              <p id="pkgCount" class="card-value">—</p>
+
+              <div class="card-bottom-right">
+                <span class="card-tag">待領</span>
+
+                <i
+                  data-lucide="arrow-up-right"
+                  class="card-arrow h-5 w-5"
+                  aria-hidden="true"
+                ></i>
+              </div>
             </div>
-            <span
-              class="rounded-full bg-orange-100 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-orange-700"
-            >
-              尚未處理
-            </span>
-          </div>
-          <p class="text-sm text-slate-500">設備報修案件</p>
-          <div
-            id="mntCount"
-            class="mt-2 text-3xl font-semibold tracking-tight text-slate-900"
-          >
-            0
-          </div>
-        </div>
-      </section>
+          </a>
 
-      <!-- 其他入口 -->
-      <section class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-        <a
-          href="./admin-students.html"
-          class="group rounded-3xl border border-slate-200 bg-white/90 p-8 shadow-sm shadow-slate-200/60 transition-all hover:-translate-y-0.5 hover:border-blue-500/70 hover:shadow-md"
-        >
-          <h3
-            class="flex items-center gap-2 text-sm font-semibold text-slate-800 transition-colors group-hover:text-blue-600"
+          <!-- 訪客申請待辦 -->
+          <a
+            href="./admin-visitor.html"
+            class="overview-card card-visitor"
           >
-            <i data-lucide="user-plus" class="h-4 w-4"></i>
-            <span>管理學生名單</span>
-          </h3>
-          <p class="mt-2 text-xs leading-relaxed text-slate-500">
-            點擊進入新增、刪除或修改學生基本資料，統一管理宿舍成員帳號與使用權限。
-          </p>
-        </a>
+            <div class="card-top">
+              <div class="card-icon">
+                <i
+                  data-lucide="user-check"
+                  class="h-5 w-5"
+                  aria-hidden="true"
+                ></i>
+              </div>
 
-        <a
-          href="./admin-face-records.html"
-          class="group rounded-3xl border border-slate-200 bg-white/90 p-8 shadow-sm shadow-slate-200/60 transition-all hover:-translate-y-0.5 hover:border-blue-500/70 hover:shadow-md"
-        >
-          <h3
-            class="flex items-center gap-2 text-sm font-semibold text-slate-800 transition-colors group-hover:text-blue-600"
+              <h2 class="card-label">訪客申請待辦</h2>
+            </div>
+
+            <div class="card-bottom">
+              <p id="visCount" class="card-value">—</p>
+
+              <div class="card-bottom-right">
+                <span class="card-tag">審核中</span>
+
+                <i
+                  data-lucide="arrow-up-right"
+                  class="card-arrow h-5 w-5"
+                  aria-hidden="true"
+                ></i>
+              </div>
+            </div>
+          </a>
+
+          <!-- 設備報修案件 -->
+          <a
+            href="./admin-maintenance.html"
+            class="overview-card card-maintenance"
           >
-            <i data-lucide="scan-face" class="h-4 w-4"></i>
-            <span>人臉識別紀錄</span>
-          </h3>
-          <p class="mt-2 text-xs leading-relaxed text-slate-500">
-            查看辨識時間、識別身分、通行判定與比對分數，掌握門禁辨識結果。
-          </p>
-        </a>
-      </section>
-    </main>
+            <div class="card-top">
+              <div class="card-icon">
+                <i
+                  data-lucide="wrench"
+                  class="h-5 w-5"
+                  aria-hidden="true"
+                ></i>
+              </div>
+
+              <h2 class="card-label">設備報修案件</h2>
+            </div>
+
+            <div class="card-bottom">
+              <p id="mntCount" class="card-value">—</p>
+
+              <div class="card-bottom-right">
+                <span class="card-tag">尚未處理</span>
+
+                <i
+                  data-lucide="arrow-up-right"
+                  class="card-arrow h-5 w-5"
+                  aria-hidden="true"
+                ></i>
+              </div>
+            </div>
+          </a>
+
+        </section>
+
+        <!-- 管理功能入口 -->
+        <section class="entry-grid" aria-label="管理功能入口">
+          <a href="./admin-students.html" class="entry-card">
+            <div class="entry-icon">
+              <i data-lucide="users" class="h-5 w-5"></i>
+            </div>
+
+            <div class="entry-content">
+              <h2 class="entry-title">管理學生名單</h2>
+
+              <p class="entry-description">
+                新增、刪除或修改學生基本資料，
+                統一管理宿舍成員帳號與使用權限。
+              </p>
+            </div>
+
+            <i
+              data-lucide="arrow-up-right"
+              class="entry-arrow h-4 w-4"
+            ></i>
+          </a>
+
+          <a href="./admin-face-records.html" class="entry-card">
+            <div class="entry-icon">
+              <i data-lucide="scan-face" class="h-5 w-5"></i>
+            </div>
+
+            <div class="entry-content">
+              <h2 class="entry-title">人臉識別紀錄</h2>
+
+              <p class="entry-description">
+                查看辨識時間、識別身分、通行判定與比對分數，
+                掌握門禁辨識結果。
+              </p>
+            </div>
+
+            <i
+              data-lucide="arrow-up-right"
+              class="entry-arrow h-4 w-4"
+            ></i>
+          </a>
+        </section>
+
+        <!-- 公佈欄設定 -->
+        <section
+          class="bulletin-section"
+          aria-labelledby="bulletinHeading"
+        >
+          <h2 id="bulletinHeading" class="bulletin-heading">
+            <i data-lucide="megaphone" class="h-5 w-5"></i>
+            公佈欄設定
+          </h2>
+
+          <div class="bulletin-grid">
+            <!-- 新增 / 編輯公告 -->
+            <section class="bulletin-panel">
+              <div class="bulletin-panel-heading">
+                <h3 id="bulletinFormTitle">新增公告</h3>
+
+                <button
+                  id="bulletinCancel"
+                  type="button"
+                  class="bulletin-button"
+                  hidden
+                >
+                  取消編輯
+                </button>
+              </div>
+
+              <div class="bulletin-body">
+                <form id="bulletinForm">
+                  <div class="bulletin-form-grid">
+                    <!-- 左欄：標題、內容 -->
+                    <div class="bulletin-form-column">
+                      <div>
+                        <label
+                          for="bulletinTitle"
+                          class="bulletin-label"
+                        >
+                          公告標題
+                        </label>
+
+                        <input
+                          id="bulletinTitle"
+                          type="text"
+                          class="bulletin-input"
+                          placeholder="輸入公告標題"
+                          maxlength="100"
+                          required
+                        >
+                      </div>
+
+                      <div>
+                        <label
+                          for="bulletinContent"
+                          class="bulletin-label"
+                        >
+                          公告內容
+                        </label>
+
+                        <textarea
+                          id="bulletinContent"
+                          class="bulletin-input"
+                          placeholder="輸入公告內容"
+                          maxlength="10000"
+                          required
+                        ></textarea>
+                      </div>
+                    </div>
+
+                    <!-- 右欄：多組超連結 -->
+                    <div>
+                      <div class="bulletin-links-heading">
+                        <span class="bulletin-label">
+                          超連結
+                        </span>
+
+                        <button
+                          id="bulletinAddLink"
+                          type="button"
+                          class="bulletin-button"
+                        >
+                          ＋ 新增超連結
+                        </button>
+                      </div>
+
+                      <div
+                        id="bulletinLinkRows"
+                        class="bulletin-link-rows"
+                      ></div>
+                    </div>
+                  </div>
+
+                  <div class="bulletin-form-footer">
+                    <button
+                      id="bulletinSubmit"
+                      type="submit"
+                      class="bulletin-button bulletin-button-primary"
+                    >
+                      新增公告
+                    </button>
+                  </div>
+                </form>
+
+                <div
+                  id="bulletinMessage"
+                  class="bulletin-message"
+                  role="status"
+                  aria-live="polite"
+                  hidden
+                ></div>
+              </div>
+            </section>
+
+            <!-- 公告清單 -->
+            <section class="bulletin-panel">
+              <div class="bulletin-panel-heading">
+                <h3>公告清單</h3>
+
+                <span
+                  id="bulletinCount"
+                  class="text-xs text-slate-500"
+                >
+                  載入中…
+                </span>
+              </div>
+
+              <div id="bulletinList">
+                <div class="bulletin-empty">
+                  正在讀取公告…
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
   </div>
 
   <audio
@@ -287,126 +1651,1188 @@
   ></audio>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
+    import {
+      initializeApp
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
+
+    import {
+      getAuth,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+
     import {
       getFirestore,
       collection,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      serverTimestamp,
       onSnapshot,
       query,
-      where,
+      where
     } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
 
-    const firebaseConfig = { 
-      apiKey: "AIzaSyAs6t5RsKjIr0mJEI6gnk579AIcG-_FJ_I", 
-      authDomain: "smartdorm-3ab79.firebaseapp.com", 
-      projectId: "smartdorm-3ab79", 
-      storageBucket: "smartdorm-3ab79.firebasestorage.app", 
-      messagingSenderId: "240227925869", 
-      appId: "1:240227925869:web:5a71f95a2f18bef1972464" 
+    const firebaseConfig = {
+      apiKey: "AIzaSyAs6t5RsKjIr0mJEI6gnk579AIcG-_FJ_I",
+      authDomain: "smartdorm-3ab79.firebaseapp.com",
+      projectId: "smartdorm-3ab79",
+      storageBucket: "smartdorm-3ab79.firebasestorage.app",
+      messagingSenderId: "240227925869",
+      appId: "1:240227925869:web:5a71f95a2f18bef1972464"
     };
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
 
-    // 1. 權限與日期
+    // 前端角色檢查；資料存取仍須符合 Firestore 規則。
     if (localStorage.getItem("userRole") !== "admin") {
-      window.location.href = "./login.html";
+      window.location.replace("./login.html");
+    } else {
+      initializeDashboard();
     }
 
-    document.getElementById("dateDisplay").innerText =
-      new Date().toLocaleDateString("zh-TW", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-        weekday: "long",
-      });
+    function initializeDashboard() {
+      let disposed = false;
+      const unsubscribeListeners = [];
 
-    const alarm = document.getElementById("alarmAudio");
-
-    // 2. 緊急醫療監聽
-    onSnapshot(
-      query(collection(db, "medical"), where("status", "==", "processing")),
-      (snap) => {
-        const card = document.getElementById("medCard");
-        const countEl = document.getElementById("medCount");
-        const statusTag = document.getElementById("medStatusTag");
-        const iconBox = document.getElementById("medIconBox");
-
-        const count = snap.size;
-        countEl.innerText = count;
-
-        if (count > 0) {
-          card.classList.add("emergency-glow", "border-red-500", "bg-red-50");
-          statusTag.innerText = "緊急";
-          statusTag.className =
-            "rounded-full bg-red-500 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white";
-          iconBox.className =
-            "flex h-11 w-11 items-center justify-center rounded-2xl bg-red-500 text-white";
-
-          alarm.play().catch(() => {
-            console.log("等待點擊啟用音效");
-          });
-
-          const data = snap.docs[0].data();
-          setTimeout(() => {
-            if (
-              confirm(
-                `🚨 【緊急醫療求助通報】\n\n房號：${data.room}\n學生：${data.name}\n學號：${data.studentId}\n\n是否立即前往處理？`
-              )
-            ) {
-              window.location.href = "./admin-medical.html";
-            }
-          }, 1000);
-        } else {
-          card.classList.remove("emergency-glow", "border-red-500", "bg-red-50");
-          statusTag.innerText = "正常";
-          statusTag.className =
-            "rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-slate-500";
-          iconBox.className =
-            "flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-50 text-slate-400";
-
-          alarm.pause();
-          alarm.currentTime = 0;
+      function refreshIcons() {
+        if (window.lucide) {
+          window.lucide.createIcons();
         }
       }
-    );
 
-    // 3. 包裹：status === 'waiting'
-    onSnapshot(
-      query(collection(db, "packages"), where("status", "==", "waiting")),
-      (s) => {
-        document.getElementById("pkgCount").innerText = s.size;
+      // 手機版選單
+      const sidebar = document.getElementById("adminSidebar");
+      const sidebarOverlay =
+        document.getElementById("sidebarOverlay");
+      const sidebarOpen = document.getElementById("sidebarOpen");
+      const sidebarClose = document.getElementById("sidebarClose");
+      const adminContent = document.getElementById("adminContent");
+      const desktop = window.matchMedia("(min-width: 1024px)");
+
+      let menuOpen = false;
+
+      function syncSidebar() {
+        const mobile = !desktop.matches;
+        const opened = mobile && menuOpen;
+
+        sidebar.classList.toggle("is-open", opened);
+        sidebarOverlay.classList.toggle("is-open", opened);
+
+        document.body.style.overflow = opened ? "hidden" : "";
+        sidebar.inert = mobile && !menuOpen;
+        adminContent.inert = opened;
+
+        sidebarOpen.setAttribute(
+          "aria-expanded",
+          String(opened)
+        );
       }
-    );
 
-    // 4. 訪客：status === 'pending'
-    onSnapshot(
-      query(collection(db, "visitor"), where("status", "==", "pending")),
-      (s) => {
-        document.getElementById("visCount").innerText = s.size;
+      function closeSidebar(restoreFocus = true) {
+        const wasOpen = menuOpen;
+
+        menuOpen = false;
+        syncSidebar();
+
+        if (restoreFocus && wasOpen && !desktop.matches) {
+          sidebarOpen.focus();
+        }
       }
-    );
 
-    // 5. 維修：所有「尚未完成」的都算
-    onSnapshot(collection(db, "maintenance"), (snap) => {
-      const notDone = snap.docs
-        .map((d) => d.data())
-        .filter((m) => {
-          const s = m.status || "";
-          const isDone = s === "completed" || s === "已完成";
-          return !isDone;
+      sidebarOpen.addEventListener("click", () => {
+        menuOpen = true;
+        syncSidebar();
+        sidebarClose.focus();
+      });
+
+      sidebarClose.addEventListener("click", () => {
+        closeSidebar();
+      });
+
+      sidebarOverlay.addEventListener("click", () => {
+        closeSidebar();
+      });
+
+      document.querySelectorAll(".admin-nav a").forEach(link => {
+        link.addEventListener("click", () => {
+          closeSidebar(false);
+        });
+      });
+
+      desktop.addEventListener("change", () => {
+        closeSidebar(false);
+      });
+
+      document.addEventListener("keydown", event => {
+        if (!menuOpen || desktop.matches) return;
+
+        if (event.key === "Escape") {
+          closeSidebar();
+          return;
+        }
+
+        if (event.key !== "Tab") return;
+
+        const elements = Array.from(
+          sidebar.querySelectorAll(
+            "a[href], button:not([disabled])"
+          )
+        ).filter(element => element.getClientRects().length);
+
+        const first = elements[0];
+        const last = elements[elements.length - 1];
+
+        if (!first || !last) return;
+
+        if (
+          event.shiftKey &&
+          document.activeElement === first
+        ) {
+          event.preventDefault();
+          last.focus();
+        } else if (
+          !event.shiftKey &&
+          document.activeElement === last
+        ) {
+          event.preventDefault();
+          first.focus();
+        }
+      });
+
+      syncSidebar();
+
+      // 日期自動更新
+      function updateDateDisplay() {
+        document.getElementById("dateDisplay").textContent =
+          new Date().toLocaleDateString("zh-TW", {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+            weekday: "long"
+          });
+      }
+
+      updateDateDisplay();
+
+      const dateTimer = setInterval(
+        updateDateDisplay,
+        60 * 1000
+      );
+
+      // 資料同步狀態
+      const connectionStatus =
+        document.getElementById("connectionStatus");
+      const connectionText =
+        document.getElementById("connectionText");
+
+      const sourceStates = {
+        medical: "loading",
+        packages: "loading",
+        visitor: "loading",
+        maintenance: "loading",
+        announcements: "loading"
+      };
+
+      function renderConnectionStatus() {
+        if (disposed) return;
+
+        const states = Object.values(sourceStates);
+
+        if (!navigator.onLine) {
+          connectionStatus.dataset.state = "offline";
+          connectionText.textContent = "網路已離線";
+        } else if (states.includes("error")) {
+          connectionStatus.dataset.state = "error";
+          connectionText.textContent = "部分資料讀取失敗";
+        } else if (
+          states.every(state => state === "synced")
+        ) {
+          connectionStatus.dataset.state = "synced";
+          connectionText.textContent = "即時資料已同步";
+        } else if (states.includes("loading")) {
+          connectionStatus.dataset.state = "loading";
+          connectionText.textContent = "資料同步中…";
+        } else {
+          connectionStatus.dataset.state = "cache";
+          connectionText.textContent = "顯示快取資料";
+        }
+      }
+
+      function updateSourceState(name, snapshot) {
+        sourceStates[name] = snapshot.metadata.fromCache
+          ? "cache"
+          : "synced";
+
+        renderConnectionStatus();
+      }
+
+      function handleSourceError(name, countId, error) {
+        if (disposed) return;
+
+        console.error(`${name} 資料監聽失敗：`, error);
+
+        sourceStates[name] = "error";
+
+        if (countId) {
+          document.getElementById(countId).textContent = "—";
+        }
+
+        if (name === "medical") {
+          document.getElementById("medStatusTag").textContent =
+            "讀取失敗";
+        }
+
+        renderConnectionStatus();
+      }
+
+      window.addEventListener("online", renderConnectionStatus);
+      window.addEventListener("offline", renderConnectionStatus);
+
+      // 醫療警報
+      const alarm = document.getElementById("alarmAudio");
+      const enableAlarmBtn =
+        document.getElementById("enableAlarmBtn");
+
+      let hasEmergency = false;
+      let medicalAlertTimer = null;
+      let currentMedicalRecords = [];
+
+      const notifiedMedicalIds = new Set();
+
+      function stopAlarm() {
+        alarm.pause();
+        alarm.currentTime = 0;
+      }
+
+      async function playAlarm() {
+        if (disposed || !hasEmergency) return;
+
+        try {
+          await alarm.play();
+
+          if (disposed || !hasEmergency) {
+            stopAlarm();
+            return;
+          }
+
+          enableAlarmBtn.hidden = true;
+        } catch (error) {
+          if (!disposed && hasEmergency) {
+            enableAlarmBtn.hidden = false;
+          }
+        }
+      }
+
+      enableAlarmBtn.addEventListener("click", async () => {
+        if (!hasEmergency) {
+          enableAlarmBtn.hidden = true;
+          return;
+        }
+
+        enableAlarmBtn.disabled = true;
+
+        try {
+          await playAlarm();
+        } finally {
+          enableAlarmBtn.disabled = false;
+        }
+      });
+
+      function scheduleMedicalPrompt() {
+        if (
+          disposed ||
+          medicalAlertTimer !== null ||
+          !hasEmergency
+        ) {
+          return;
+        }
+
+        const target = currentMedicalRecords.find(
+          record => !notifiedMedicalIds.has(record.id)
+        );
+
+        if (!target) return;
+
+        medicalAlertTimer = setTimeout(() => {
+          medicalAlertTimer = null;
+
+          if (disposed) return;
+
+          const latest = currentMedicalRecords.find(
+            record => record.id === target.id
+          );
+
+          if (!latest) {
+            scheduleMedicalPrompt();
+            return;
+          }
+
+          notifiedMedicalIds.add(latest.id);
+
+          const data = latest.data;
+
+          const confirmed = confirm(
+            "🚨 【緊急醫療求助通報】\n\n" +
+            `房號：${data.room ?? "—"}\n` +
+            `床號：${data.bed ?? "—"}\n` +
+            `學生：${data.name ?? "—"}\n` +
+            `學號：${data.studentId ?? "—"}\n\n` +
+            "是否立即前往處理？"
+          );
+
+          if (confirmed) {
+            window.location.href = "./admin-medical.html";
+          } else {
+            scheduleMedicalPrompt();
+          }
+        }, 1000);
+      }
+
+      unsubscribeListeners.push(
+        onSnapshot(
+          query(
+            collection(db, "medical"),
+            where("status", "==", "processing")
+          ),
+          { includeMetadataChanges: true },
+          snapshot => {
+            if (disposed) return;
+
+            updateSourceState("medical", snapshot);
+
+            currentMedicalRecords = snapshot.docs.map(item => ({
+              id: item.id,
+              data: item.data()
+            }));
+
+            const previouslyHadEmergency = hasEmergency;
+            hasEmergency = snapshot.size > 0;
+
+            document.getElementById("medCount").textContent =
+              snapshot.size;
+
+            document.getElementById("medCard")
+              .classList.toggle("is-emergency", hasEmergency);
+
+            document.getElementById("medStatusTag").textContent =
+              hasEmergency ? "緊急" : "正常";
+
+            if (hasEmergency) {
+              if (!previouslyHadEmergency || alarm.paused) {
+                playAlarm();
+              }
+
+              scheduleMedicalPrompt();
+            } else {
+              stopAlarm();
+              enableAlarmBtn.hidden = true;
+
+              if (medicalAlertTimer !== null) {
+                clearTimeout(medicalAlertTimer);
+                medicalAlertTimer = null;
+              }
+            }
+          },
+          error => {
+            handleSourceError("medical", "medCount", error);
+          }
+        )
+      );
+
+      // 待領包裹
+      unsubscribeListeners.push(
+        onSnapshot(
+          query(
+            collection(db, "packages"),
+            where("status", "==", "waiting")
+          ),
+          { includeMetadataChanges: true },
+          snapshot => {
+            if (disposed) return;
+
+            document.getElementById("pkgCount").textContent =
+              snapshot.size;
+
+            updateSourceState("packages", snapshot);
+          },
+          error => {
+            handleSourceError("packages", "pkgCount", error);
+          }
+        )
+      );
+
+      // 待審核訪客
+      unsubscribeListeners.push(
+        onSnapshot(
+          query(
+            collection(db, "visitor"),
+            where("status", "==", "pending")
+          ),
+          { includeMetadataChanges: true },
+          snapshot => {
+            if (disposed) return;
+
+            document.getElementById("visCount").textContent =
+              snapshot.size;
+
+            updateSourceState("visitor", snapshot);
+          },
+          error => {
+            handleSourceError("visitor", "visCount", error);
+          }
+        )
+      );
+
+      // 尚未完成的報修
+      unsubscribeListeners.push(
+        onSnapshot(
+          collection(db, "maintenance"),
+          { includeMetadataChanges: true },
+          snapshot => {
+            if (disposed) return;
+
+            const count = snapshot.docs.filter(item => {
+              const status = item.data().status || "";
+
+              return (
+                status !== "completed" &&
+                status !== "已完成"
+              );
+            }).length;
+
+            document.getElementById("mntCount").textContent =
+              count;
+
+            updateSourceState("maintenance", snapshot);
+          },
+          error => {
+            handleSourceError("maintenance", "mntCount", error);
+          }
+        )
+      );
+
+      // 公佈欄
+      const bulletinForm =
+        document.getElementById("bulletinForm");
+      const bulletinTitle =
+        document.getElementById("bulletinTitle");
+      const bulletinContent =
+        document.getElementById("bulletinContent");
+      const bulletinSubmit =
+        document.getElementById("bulletinSubmit");
+      const bulletinCancel =
+        document.getElementById("bulletinCancel");
+      const bulletinFormTitle =
+        document.getElementById("bulletinFormTitle");
+      const bulletinMessage =
+        document.getElementById("bulletinMessage");
+      const bulletinList =
+        document.getElementById("bulletinList");
+      const bulletinCount =
+        document.getElementById("bulletinCount");
+      const bulletinAddLink =
+        document.getElementById("bulletinAddLink");
+      const bulletinLinkRows =
+        document.getElementById("bulletinLinkRows");
+
+      let bulletinRecords = [];
+      let bulletinEditingId = null;
+      let bulletinSaving = false;
+      let bulletinLoadFailed = false;
+
+      const deletingBulletinIds = new Set();
+
+      function bulletinElement(tag, className, text) {
+        const element = document.createElement(tag);
+
+        if (className) {
+          element.className = className;
+        }
+
+        if (text !== undefined) {
+          element.textContent = text;
+        }
+
+        return element;
+      }
+
+      function safeBulletinUrl(value) {
+        const raw = String(value ?? "").trim();
+
+        if (!raw) return "";
+
+        try {
+          const url = new URL(raw);
+
+          if (
+            !["http:", "https:"].includes(url.protocol) ||
+            url.username ||
+            url.password
+          ) {
+            return "";
+          }
+
+          return url.href;
+        } catch {
+          return "";
+        }
+      }
+
+      function getBulletinLinks(data) {
+        if (Array.isArray(data.links)) {
+          return data.links
+            .filter(item =>
+              item &&
+              typeof item === "object" &&
+              safeBulletinUrl(item.url)
+            )
+            .map(item => ({
+              text: String(item.text ?? "").trim(),
+              url: safeBulletinUrl(item.url)
+            }));
+        }
+
+        // 相容舊版單一超連結。
+        const legacyUrl = safeBulletinUrl(data.linkUrl);
+
+        return legacyUrl
+          ? [{
+              text: String(data.linkText ?? "").trim(),
+              url: legacyUrl
+            }]
+          : [];
+      }
+
+      function showBulletinMessage(text, success = false) {
+        bulletinMessage.textContent = text;
+        bulletinMessage.dataset.state =
+          success ? "success" : "error";
+        bulletinMessage.hidden = false;
+      }
+
+      function addBulletinLinkRow(link = {}, focus = false) {
+        const row = bulletinElement(
+          "div",
+          "bulletin-link-row"
+        );
+
+        const fields = bulletinElement(
+          "div",
+          "bulletin-link-fields"
+        );
+
+        const textInput = bulletinElement(
+          "input",
+          "bulletin-input"
+        );
+
+        textInput.type = "text";
+        textInput.maxLength = 100;
+        textInput.placeholder =
+          "連結文字，例如：查看活動詳情";
+        textInput.setAttribute(
+          "aria-label",
+          "超連結文字"
+        );
+        textInput.dataset.linkField = "text";
+        textInput.value = String(link.text ?? "");
+
+        const urlInput = bulletinElement(
+          "input",
+          "bulletin-input"
+        );
+
+        urlInput.type = "url";
+        urlInput.maxLength = 2048;
+        urlInput.placeholder = "https://example.com";
+        urlInput.setAttribute(
+          "aria-label",
+          "超連結網址"
+        );
+        urlInput.dataset.linkField = "url";
+        urlInput.value = String(link.url ?? "");
+
+        const removeButton = bulletinElement(
+          "button",
+          "bulletin-link-remove",
+          "移除"
+        );
+
+        removeButton.type = "button";
+
+        removeButton.addEventListener("click", () => {
+          if (bulletinSaving) return;
+
+          row.remove();
         });
 
-      document.getElementById("mntCount").innerText = notDone.length;
-    });
+        fields.append(textInput, urlInput);
+        row.append(fields, removeButton);
 
-    // 6. 登出
-    document.getElementById("logoutBtn").onclick = () => {
-      localStorage.clear();
-      window.location.href = "./login.html";
-    };
+        bulletinLinkRows.append(row);
 
-    lucide.createIcons();
+        if (focus) {
+          textInput.focus();
+        }
+      }
+
+      function collectBulletinLinks() {
+        const links = [];
+
+        const rows = Array.from(
+          bulletinLinkRows.querySelectorAll(
+            ".bulletin-link-row"
+          )
+        );
+
+        rows.forEach((row, index) => {
+          const text = row.querySelector(
+            '[data-link-field="text"]'
+          ).value.trim();
+
+          const rawUrl = row.querySelector(
+            '[data-link-field="url"]'
+          ).value.trim();
+
+          if (!text && !rawUrl) return;
+
+          const url = safeBulletinUrl(rawUrl);
+
+          if (!url) {
+            throw new Error(
+              `第 ${index + 1} 組超連結請填寫有效的 http:// 或 https:// 網址。`
+            );
+          }
+
+          links.push({
+            text: text || url,
+            url
+          });
+        });
+
+        return links;
+      }
+
+      function setBulletinSaving(saving) {
+        bulletinSaving = saving;
+
+        bulletinForm.querySelectorAll(
+          "input, textarea, button"
+        ).forEach(element => {
+          element.disabled = saving;
+        });
+
+        bulletinCancel.disabled = saving;
+
+        bulletinSubmit.textContent = saving
+          ? "儲存中…"
+          : bulletinEditingId
+            ? "儲存修改"
+            : "新增公告";
+
+        renderBulletins();
+      }
+
+      function resetBulletinForm() {
+        bulletinEditingId = null;
+        bulletinForm.reset();
+        bulletinLinkRows.replaceChildren();
+
+        bulletinFormTitle.textContent = "新增公告";
+        bulletinSubmit.textContent = "新增公告";
+        bulletinCancel.hidden = true;
+
+        addBulletinLinkRow();
+      }
+
+      function renderBulletins() {
+        if (disposed) return;
+
+        bulletinList.replaceChildren();
+
+        if (bulletinLoadFailed) {
+          bulletinCount.textContent = "讀取失敗";
+
+          bulletinList.append(
+            bulletinElement(
+              "div",
+              "bulletin-empty",
+              "無法讀取公告，請確認登入狀態與存取權限。"
+            )
+          );
+
+          return;
+        }
+
+        bulletinCount.textContent =
+          `共 ${bulletinRecords.length} 則`;
+
+        if (!bulletinRecords.length) {
+          bulletinList.append(
+            bulletinElement(
+              "div",
+              "bulletin-empty",
+              "目前沒有公告"
+            )
+          );
+
+          return;
+        }
+
+        bulletinRecords.forEach(({ id, data }) => {
+          const article = bulletinElement(
+            "article",
+            "bulletin-item"
+          );
+
+          const top = bulletinElement(
+            "div",
+            "bulletin-item-top"
+          );
+
+          const title = bulletinElement(
+            "h4",
+            "bulletin-item-title",
+            data.title || "未命名公告"
+          );
+
+          const actions = bulletinElement(
+            "div",
+            "bulletin-item-actions"
+          );
+
+          [
+            ["edit", "編輯"],
+            ["delete", "刪除"]
+          ].forEach(([action, label]) => {
+            const deleting =
+              deletingBulletinIds.has(id);
+
+            const button = bulletinElement(
+              "button",
+              action === "delete"
+                ? "bulletin-button bulletin-button-delete"
+                : "bulletin-button",
+              action === "delete" && deleting
+                ? "刪除中…"
+                : label
+            );
+
+            button.type = "button";
+            button.dataset.bulletinAction = action;
+            button.dataset.bulletinId = id;
+            button.disabled =
+              bulletinSaving || deleting;
+
+            actions.append(button);
+          });
+
+          top.append(title, actions);
+
+          article.append(
+            top,
+            bulletinElement(
+              "p",
+              "bulletin-item-content",
+              data.content || ""
+            )
+          );
+
+          const links = getBulletinLinks(data);
+
+          if (links.length) {
+            const linkList = bulletinElement(
+              "div",
+              "bulletin-resource-list"
+            );
+
+            links.forEach(linkData => {
+              const link = bulletinElement(
+                "a",
+                "bulletin-resource-item",
+                linkData.text || linkData.url
+              );
+
+              link.href = linkData.url;
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+
+              linkList.append(link);
+            });
+
+            article.append(linkList);
+          }
+
+          const timestamp =
+            data.updatedAt || data.createdAt;
+
+          const time =
+            typeof timestamp?.toDate === "function"
+              ? timestamp.toDate().toLocaleString("zh-TW")
+              : "同步中…";
+
+          article.append(
+            bulletinElement(
+              "p",
+              "bulletin-item-time",
+              `更新時間：${time}`
+            )
+          );
+
+          bulletinList.append(article);
+        });
+      }
+
+      // 公告即時更新
+      unsubscribeListeners.push(
+        onSnapshot(
+          collection(db, "announcements"),
+          { includeMetadataChanges: true },
+          snapshot => {
+            if (disposed) return;
+
+            bulletinLoadFailed = false;
+
+            bulletinRecords = snapshot.docs
+              .map(item => ({
+                id: item.id,
+                data: item.data()
+              }))
+              .sort((a, b) =>
+                (b.data.createdAt?.toMillis?.() || 0) -
+                (a.data.createdAt?.toMillis?.() || 0) ||
+                a.id.localeCompare(b.id)
+              );
+
+            updateSourceState(
+              "announcements",
+              snapshot
+            );
+
+            renderBulletins();
+          },
+          error => {
+            if (disposed) return;
+
+            bulletinLoadFailed = true;
+
+            handleSourceError(
+              "announcements",
+              null,
+              error
+            );
+
+            renderBulletins();
+          }
+        )
+      );
+
+      bulletinAddLink.addEventListener("click", () => {
+        if (bulletinSaving) return;
+
+        addBulletinLinkRow({}, true);
+      });
+
+      bulletinCancel.addEventListener("click", () => {
+        if (bulletinSaving) return;
+
+        resetBulletinForm();
+        bulletinMessage.hidden = true;
+      });
+
+      // 新增 / 修改公告
+      bulletinForm.addEventListener(
+        "submit",
+        async event => {
+          event.preventDefault();
+
+          if (
+            bulletinSaving ||
+            !bulletinForm.reportValidity()
+          ) {
+            return;
+          }
+
+          const title = bulletinTitle.value.trim();
+          const content = bulletinContent.value.trim();
+
+          if (!title || !content) {
+            showBulletinMessage(
+              "請完整輸入公告標題與內容。"
+            );
+            return;
+          }
+
+          let links;
+
+          try {
+            links = collectBulletinLinks();
+          } catch (error) {
+            showBulletinMessage(error.message);
+            return;
+          }
+
+          const editingId = bulletinEditingId;
+
+          if (
+            editingId &&
+            deletingBulletinIds.has(editingId)
+          ) {
+            showBulletinMessage(
+              "這則公告正在刪除，請稍後再試。"
+            );
+            return;
+          }
+
+          const reference = editingId
+            ? doc(db, "announcements", editingId)
+            : doc(collection(db, "announcements"));
+
+          const payload = {
+            title,
+            content,
+            links,
+            linkText: links[0]?.text || "",
+            linkUrl: links[0]?.url || "",
+            updatedAt: serverTimestamp()
+          };
+
+          bulletinMessage.hidden = true;
+          setBulletinSaving(true);
+
+          let saved = false;
+
+          try {
+            if (editingId) {
+              await updateDoc(reference, payload);
+            } else {
+              await setDoc(reference, {
+                ...payload,
+                status: "published",
+                pinned: false,
+                createdAt: serverTimestamp()
+              });
+            }
+
+            saved = true;
+          } catch (error) {
+            console.error("公告儲存失敗：", error);
+
+            showBulletinMessage(
+              "儲存失敗：" + error.message
+            );
+          } finally {
+            if (!disposed) {
+              setBulletinSaving(false);
+            }
+          }
+
+          if (saved && !disposed) {
+            resetBulletinForm();
+
+            showBulletinMessage(
+              editingId
+                ? "公告已更新。"
+                : "公告已新增。",
+              true
+            );
+          }
+        }
+      );
+
+      // 編輯 / 刪除公告
+      bulletinList.addEventListener(
+        "click",
+        async event => {
+          const button = event.target.closest(
+            "button[data-bulletin-action][data-bulletin-id]"
+          );
+
+          if (
+            !button ||
+            button.disabled ||
+            bulletinSaving
+          ) {
+            return;
+          }
+
+          const id = button.dataset.bulletinId;
+          const action =
+            button.dataset.bulletinAction;
+
+          const record = bulletinRecords.find(
+            item => item.id === id
+          );
+
+          if (!record) return;
+
+          if (action === "edit") {
+            resetBulletinForm();
+
+            bulletinEditingId = id;
+            bulletinTitle.value =
+              record.data.title || "";
+            bulletinContent.value =
+              record.data.content || "";
+
+            bulletinLinkRows.replaceChildren();
+
+            const links = getBulletinLinks(
+              record.data
+            );
+
+            if (links.length) {
+              links.forEach(link => {
+                addBulletinLinkRow(link);
+              });
+            } else {
+              addBulletinLinkRow();
+            }
+
+            bulletinFormTitle.textContent = "編輯公告";
+            bulletinSubmit.textContent = "儲存修改";
+            bulletinCancel.hidden = false;
+            bulletinMessage.hidden = true;
+
+            bulletinForm.scrollIntoView({
+              behavior: "auto",
+              block: "start"
+            });
+
+            bulletinTitle.focus({
+              preventScroll: true
+            });
+
+            return;
+          }
+
+          if (
+            action !== "delete" ||
+            deletingBulletinIds.has(id)
+          ) {
+            return;
+          }
+
+          const confirmed = confirm(
+            `確定刪除公告「${record.data.title || "未命名公告"}」？`
+          );
+
+          if (!confirmed) return;
+
+          deletingBulletinIds.add(id);
+          renderBulletins();
+
+          try {
+            await deleteDoc(
+              doc(db, "announcements", id)
+            );
+
+            if (bulletinEditingId === id) {
+              resetBulletinForm();
+            }
+
+            showBulletinMessage(
+              "公告已刪除。",
+              true
+            );
+          } catch (error) {
+            console.error("公告刪除失敗：", error);
+
+            showBulletinMessage(
+              "刪除失敗：" + error.message
+            );
+          } finally {
+            deletingBulletinIds.delete(id);
+
+            if (!disposed) {
+              renderBulletins();
+            }
+          }
+        }
+      );
+
+      // 儲存中避免直接關閉或重新整理
+      function handleBeforeUnload(event) {
+        if (!bulletinSaving) return;
+
+        event.preventDefault();
+        event.returnValue = "";
+      }
+
+      window.addEventListener(
+        "beforeunload",
+        handleBeforeUnload
+      );
+
+      document.addEventListener(
+        "visibilitychange",
+        () => {
+          if (document.hidden || disposed) return;
+
+          updateDateDisplay();
+          renderConnectionStatus();
+        }
+      );
+
+      // 登出
+      document.getElementById("logoutBtn")
+        .addEventListener("click", async () => {
+          if (bulletinSaving) {
+            showBulletinMessage(
+              "公告正在儲存，請完成後再登出。"
+            );
+            return;
+          }
+
+          disposed = true;
+
+          unsubscribeListeners.forEach(unsubscribe => {
+            unsubscribe();
+          });
+
+          clearInterval(dateTimer);
+
+          if (medicalAlertTimer !== null) {
+            clearTimeout(medicalAlertTimer);
+            medicalAlertTimer = null;
+          }
+
+          window.removeEventListener(
+            "online",
+            renderConnectionStatus
+          );
+
+          window.removeEventListener(
+            "offline",
+            renderConnectionStatus
+          );
+
+          window.removeEventListener(
+            "beforeunload",
+            handleBeforeUnload
+          );
+
+          stopAlarm();
+
+          try {
+            await signOut(auth);
+          } catch (error) {
+            console.error(
+              "Firebase 登出失敗：",
+              error
+            );
+          } finally {
+            localStorage.clear();
+            window.location.href = "./login.html";
+          }
+        });
+
+      resetBulletinForm();
+      refreshIcons();
+    }
   </script>
 </body>
 </html>

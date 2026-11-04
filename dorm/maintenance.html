@@ -3,519 +3,1826 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#E0F7FA">
+
   <title>維修報修 - 智慧宿舍系統</title>
+
+  <link rel="icon" type="image/png" href="./favicon.png?v=2">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Quicksand:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  >
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+
   <style>
-    body { font-family: 'Noto Sans TC', sans-serif; }
+    :root {
+      --snow: #FFFFFF;
+      --aurora: #E0F7FA;
+      --ocean: #1A237E;
+      --penguin: #FFB300;
+
+      --text-secondary: #526480;
+      --ice-border: #CBE9EE;
+      --ice-shadow: 0 8px 24px rgba(26, 35, 126, 0.055);
+    }
+
+    @font-face {
+      font-family: "OpenHuninn";
+      src: url("./fonts/jf-openhuninn-2.1.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ocean);
+
+      background:
+        radial-gradient(
+          ellipse at 100% 0%,
+          rgba(224, 247, 250, 0.9),
+          transparent 55%
+        ),
+        linear-gradient(180deg, #F7FCFD 0%, #EDF8FA 100%);
+
+      font-family:
+        "OpenHuninn",
+        "Noto Sans TC",
+        "Microsoft JhengHei",
+        sans-serif;
+
+      font-weight: 400;
+      font-synthesis: none;
+      line-height: 1.7;
+
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    input,
+    select,
+    textarea {
+      min-width: 0;
+    }
+
+    button,
+    a,
+    input,
+    select,
+    textarea {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--ocean);
+      outline-offset: 4px;
+    }
+
+    .brand-title,
+    .page-title,
+    .section-title {
+      font-family:
+        "Quicksand",
+        "Zen Maru Gothic",
+        "Noto Sans TC",
+        sans-serif;
+
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--ocean);
+    }
+
+    .text-secondary {
+      color: var(--text-secondary);
+    }
+
+    .ice-panel {
+      min-width: 0;
+      border: 1px solid var(--ice-border);
+      border-radius: 24px;
+      background: var(--snow);
+      box-shadow: var(--ice-shadow);
+    }
+
+    .heading-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+
+      width: 32px;
+      height: 32px;
+
+      border-radius: 11px;
+      background: var(--aurora);
+      color: var(--ocean);
+    }
+
+    .section-heading {
+      border-bottom: 1px solid #E7F1F4;
+      background: linear-gradient(90deg, #FFFFFF, #F4FCFD);
+    }
+
+    /* 側邊欄 */
+    #sidebar {
+      background: var(--snow);
+      border-color: var(--ice-border);
+      box-shadow: 5px 0 24px rgba(26, 35, 126, 0.035);
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      min-height: 46px;
+      padding: 10px 12px;
+
+      border: 1px solid transparent;
+      border-radius: 15px;
+
+      color: var(--text-secondary);
+      font-size: 14px;
+
+      transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease;
+    }
+
+    .sidebar-link:hover {
+      background: #F0FBFD;
+      border-color: #D9EFF3;
+      color: var(--ocean);
+    }
+
+    .sidebar-link[aria-current="page"] {
+      background: var(--aurora);
+      border-color: #BEE8EF;
+      color: var(--ocean);
+      box-shadow: 0 3px 9px rgba(26, 35, 126, 0.035);
+    }
+
+    .unread-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+
+      margin-left: auto;
+      min-width: 23px;
+      height: 23px;
+      padding: 0 6px;
+
+      border-radius: 999px;
+      background: var(--penguin);
+      color: var(--ocean);
+
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .page-header {
+      background: rgba(255, 255, 255, 0.91);
+      border-color: var(--ice-border);
+
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+
+      box-shadow: 0 3px 15px rgba(26, 35, 126, 0.025);
+    }
+
+    .menu-button {
+      border-radius: 13px;
+      color: var(--ocean);
+    }
+
+    .menu-button:hover {
+      background: var(--aurora);
+    }
+
+    /* 主要操作 */
+    .primary-button {
+      min-height: 48px;
+      border: 1px solid #EAA300;
+      border-radius: 15px;
+
+      background: var(--penguin);
+      color: var(--ocean);
+
+      box-shadow: 0 5px 13px rgba(255, 179, 0, 0.18);
+
+      transition:
+        background-color 180ms ease,
+        box-shadow 180ms ease,
+        transform 180ms ease;
+    }
+
+    .primary-button:hover:not(:disabled) {
+      background: #FFC12D;
+      box-shadow: 0 7px 17px rgba(255, 179, 0, 0.26);
+      transform: translateY(-1px);
+    }
+
+    .primary-button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .secondary-button {
+      min-height: 48px;
+      border: 1px solid #C9DEE6;
+      border-radius: 15px;
+      background: var(--snow);
+      color: var(--ocean);
+    }
+
+    .secondary-button:hover:not(:disabled) {
+      background: var(--aurora);
+    }
+
+    .create-card {
+      border: 1px solid #EAA300;
+      border-radius: 24px;
+      background: var(--penguin);
+      box-shadow: 0 7px 20px rgba(255, 179, 0, 0.16);
+      transition: background-color 180ms ease, transform 180ms ease;
+    }
+
+    .create-card:hover {
+      background: #FFC12D;
+      transform: translateY(-2px);
+    }
+
+    /* 表單 */
+    #formCard {
+      scroll-margin-top: 115px;
+    }
+
+    #mForm label,
+    #mForm legend {
+      color: var(--ocean);
+      font-size: 14px;
+    }
+
+    .form-input {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      min-height: 48px;
+
+      padding: 12px;
+
+      border: 1px solid #C9DEE6;
+      border-radius: 14px;
+
+      background: #FBFEFF;
+      color: var(--ocean);
+
+      font-size: 16px;
+      line-height: 1.5;
+
+      outline: none;
+
+      transition:
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+    }
+
+    .form-input:focus {
+      border-color: var(--ocean);
+      background: white;
+      box-shadow: 0 0 0 4px rgba(26, 35, 126, 0.08);
+    }
+
+    .form-input::placeholder {
+      color: #8595AA;
+    }
+
+    textarea.form-input {
+      resize: vertical;
+    }
+
     .radio-label {
       display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 8px;
+
+      min-height: 46px;
+      padding: 10px 14px;
+
+      border: 1px solid #D8EAF0;
+      border-radius: 13px;
+      background: #F7FCFD;
+
       cursor: pointer;
-      font-size: 0.875rem;
-      color: #374151;
     }
-    .radio-label input[type="radio"] {
-      accent-color: #2563eb;
-      width: 16px;
-      height: 16px;
+
+    .radio-label:has(input:checked) {
+      border-color: #9ECFDA;
+      background: var(--aurora);
+    }
+
+    .radio-label input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--ocean);
+    }
+
+    /* 狀態標籤 */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+
+      padding: 3px 9px;
+      border-radius: 999px;
+
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .status-pending {
+      background: #FFF3CF;
+      color: #855400;
+    }
+
+    .status-processing {
+      background: #E0F7FA;
+      color: #1A237E;
+    }
+
+    .status-completed {
+      background: #E1F5EF;
+      color: #166851;
+    }
+
+    .status-cancelled {
+      background: #FCE8ED;
+      color: #A8374C;
+    }
+
+    .status-unknown {
+      background: #EDF2F7;
+      color: #526480;
+    }
+
+    .record-table th,
+    .record-table td {
+      padding: 13px 16px;
+      border-bottom: 1px solid #E8F1F5;
+      text-align: left;
+      vertical-align: top;
+      font-weight: 400;
+    }
+
+    .record-table th {
+      background: #EEF9FB;
+      color: var(--text-secondary);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .record-table tbody tr:hover {
+      background: #F6FCFD;
+    }
+
+    @media (max-width: 639px) {
+      .ice-panel,
+      .create-card {
+        border-radius: 20px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    .maintenance-stat-title {
+      color: var(--ocean);
+      font-family: "Quicksand", "Zen Maru Gothic", "Noto Sans TC", sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+    .form-input[readonly] {
+      border-color: #D5E5EB;
+      background: #EEF6F8;
+      color: #526480;
+      cursor: default;
+    }
+    .resident-note { margin-top: 8px; color: #526480; font-size: 12px; }
+    @media (max-width: 639px) {
+      .maintenance-stat-title { font-size: 18px; }
     }
   </style>
 </head>
-<body class="bg-gray-50 text-gray-900">
 
-<div id="page">
-  <div class="flex items-center justify-center min-h-screen flex-col gap-4 text-gray-400">
-    <div class="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-    <p>載入中...</p>
-  </div>
-</div>
-
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
-  import {
-    getFirestore, collection, getDocs, addDoc, serverTimestamp
-  } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyAs6t5RsKjIr0mJEI6gnk579AIcG-_FJ_I",
-    authDomain: "smartdorm-3ab79.firebaseapp.com",
-    projectId: "smartdorm-3ab79",
-    storageBucket: "smartdorm-3ab79.firebasestorage.app",
-    messagingSenderId: "240227925869",
-    appId: "1:240227925869:web:5a71f95a2f18bef1972464"
-  };
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-
-  const studentId = localStorage.getItem('studentId');
-  if (!studentId) {
-    window.location.href = './login.html';
-    throw new Error('未登入');
-  }
-
-  const cached = JSON.parse(localStorage.getItem('currentUser') || 'null');
-  const name = cached?.name || '使用者';
-  const room = cached?.room || '—';
-  const sid  = studentId;
-
-  const publicPlaces = [
-    '1樓大廳', '1樓交誼廳', '2樓走廊', '2樓交誼廳',
-    '1樓公共廁所（男）', '2樓公共廁所（男）', '1樓公共廁所（女）', '2樓公共廁所（女）',
-    '洗衣間', '電梯', '其他'
-  ];
-
-  const thingOptions = {
-    room: ['燈具', '冷氣', '門鎖', '窗戶', '床架/家具', '桌椅', '網路', '插座'],
-    public: ['飲水機', '電梯', '走廊燈', '公共廁所', '公共冷氣', '消防設備', '門禁系統']
-  };
-
-  const reasonOptions = {
-    room: ['損壞/破裂', '無法正常運作', '漏水', '沒電/跳電', '異味/異音', '蟲害'],
-    public: ['損壞/破裂', '無法正常運作', '漏水', '沒電/跳電', '設備老舊', '安全疑慮']
-  };
-
-  // 狀態徽章：兼容新舊值
-  function getStatusBadge(status) {
-    const map = {
-      pending:   '<span class="px-2 py-0.5 bg-orange-100 text-orange-700 rounded-full text-xs font-medium">待處理</span>',
-      completed: '<span class="px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-xs font-medium">已完成</span>',
-      '待處理':  '<span class="px-2 py-0.5 bg-orange-100 text-orange-700 rounded-full text-xs font-medium">待處理</span>',
-      '處理中':  '<span class="px-2 py-0.5 bg-orange-100 text-orange-700 rounded-full text-xs font-medium">處理中</span>',
-      '已完成':  '<span class="px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-xs font-medium">已完成</span>',
-      '已取消':  '<span class="px-2 py-0.5 bg-red-100 text-red-700 rounded-full text-xs font-medium">已取消</span>'
-    };
-    return map[status] || `<span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">${status || '未知'}</span>`;
-  }
-
-  function getSideBadge(side) {
-    if (!side) return '';
-    return side.includes('公共')
-      ? '<span class="px-2 py-0.5 bg-purple-100 text-purple-700 rounded-full text-xs font-medium">公共區域</span>'
-      : '<span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">房間內</span>';
-  }
-
-  // 讀取該學生的所有報修（兼容舊欄位）
-  let records = [];
-  try {
-    const snap = await getDocs(collection(db, 'maintenance'));
-    snap.forEach(d => {
-      const data = d.data();
-      if (data.ID === sid || data.studentId === sid) records.push({ id: d.id, ...data });
-    });
-    records.sort((a, b) => {
-      const ta =
-        a.timestamp?.toMillis?.() ||
-        a.time?.toMillis?.() ||
-        a.createdAt?.toMillis?.() ||
-        (a.time?.seconds ? a.time.seconds * 1000 : 0) ||
-        (a.createdAt?.seconds ? a.createdAt.seconds * 1000 : 0);
-      const tb =
-        b.timestamp?.toMillis?.() ||
-        b.time?.toMillis?.() ||
-        b.createdAt?.toMillis?.() ||
-        (b.time?.seconds ? b.time.seconds * 1000 : 0) ||
-        (b.createdAt?.seconds ? b.createdAt.seconds * 1000 : 0);
-      return (tb || 0) - (ta || 0);
-    });
-  } catch (err) {
-    console.warn('[maintenance] 讀取失敗:', err.code);
-  }
-
-  const processing = records.filter(r =>
-    r.status === 'pending' || r.status === '待處理' || r.status === '處理中'
-  ).length;
-  const completed  = records.filter(r =>
-    r.status === 'completed' || r.status === '已完成'
-  ).length;
-
-  // ==== 以下 HTML render 保持原本 UI，只有時間/狀態拿新欄位 ====
-  document.getElementById('page').innerHTML = `
-    <div class="flex min-h-screen">
-      <aside class="w-64 bg-white border-r border-gray-200 flex flex-col fixed inset-y-0 left-0 z-10">
-        <div class="p-6 border-b border-gray-100">
-          <a href="./dashboard.html"
-             class="flex items-center gap-3 rounded-lg px-2 py-1 -mx-2 hover:bg-blue-50 cursor-pointer transition-colors">
-            <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-              <i data-lucide="house" class="w-5 h-5 text-white"></i>
-            </div>
-            <div>
-              <p class="font-semibold text-gray-900 text-sm">智慧宿舍系統</p>
-              <p class="text-xs text-gray-400">Smart Dorm</p>
-            </div>
-          </a>
-        </div>
-
-        <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
-          <a href="./dashboard.html"
-             class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 text-sm transition-colors">
-            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> 首頁 Dashboard
-          </a>
-          <a href="./room-control.html"
-             class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 text-sm transition-colors">
-            <i data-lucide="home" class="w-4 h-4"></i> 房間控制
-          </a>
-          <a href="./energy.html"
-             class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 text-sm transition-colors">
-            <i data-lucide="zap" class="w-4 h-4"></i> 能源監控
-          </a>
-          <a href="./package.html"
-             class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 text-sm transition-colors">
-            <i data-lucide="package" class="w-4 h-4"></i> 包裹管理
-          </a>
-          <a href="./maintenance.html"
-             class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-blue-50 text-blue-600 text-sm font-medium">
-            <i data-lucide="wrench" class="w-4 h-4"></i> 維修報修
-          </a>
-          <a href="./visitor.html"
-             class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 text-sm transition-colors">
-            <i data-lucide="users" class="w-4 h-4"></i> 訪客管理
-          </a>
-          <a href="./medical.html"
-             class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 text-sm transition-colors">
-            <i data-lucide="heart-pulse" class="w-4 h-4"></i> 緊急通知
-          </a>
-        </nav>
-
-        <div class="p-4 border-t border-gray-100">
-          <div class="flex items-center gap-3 mb-3">
-            <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
-              <i data-lucide="user" class="w-4 h-4 text-blue-600"></i>
-            </div>
-            <div class="flex-1 min-w-0">
-              <p class="text-sm font-medium text-gray-900 truncate">${name}</p>
-              <p class="text-xs text-gray-400 truncate">${room}</p>
-            </div>
-          </div>
-          <button id="logoutBtn"
-            class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-600 text-sm transition-colors">
-            <i data-lucide="log-out" class="w-4 h-4"></i> 登出
-          </button>
-        </div>
-      </aside>
-
-      <div class="flex-1 flex flex-col ml-64 min-h-screen">
-        <header class="bg-gray-50 border-b border-gray-200 px-6 py-5 sticky top-0 z-10">
-          <h1 class="text-xl font-bold text-gray-900">維修報修</h1>
-          <p class="text-lg text-gray-500 mt-1">${room}｜${sid}</p>
-        </header>
-
-        <main class="p-6 max-w-6xl mx-auto w-full">
-
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
-            <button id="openFormBtn"
-              class="group bg-blue-600 hover:bg-blue-700 active:bg-blue-800 rounded-xl p-5 border border-blue-600 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all text-left h-full w-full">
-              <div class="flex flex-col justify-between h-full">
-                <div class="flex items-start justify-between">
-                  <div class="w-11 h-11 bg-white/20 group-hover:bg-white/30 rounded-xl flex items-center justify-center transition-colors">
-                    <i data-lucide="plus" class="w-5 h-5 text-white"></i>
-                  </div>
-                  <i data-lucide="arrow-up-right" class="w-4 h-4 text-blue-300 group-hover:text-white transition-colors mt-1"></i>
-                </div>
-                <div class="mt-4">
-                  <p class="text-blue-200 text-xs font-medium mb-1">新增報修</p>
-                  <p class="text-white text-xl font-bold">建立案件</p>
-                  <p class="text-blue-200 text-xs mt-2 leading-relaxed">填寫設備或公共區域維修申請</p>
-                </div>
-              </div>
-            </button>
-
-            <div class="bg-white rounded-xl p-5 border border-gray-100 shadow-sm h-full">
-              <div class="flex flex-col justify-between h-full">
-                <div>
-                  <p class="text-gray-500 text-sm">處理中</p>
-                  <p class="text-2xl font-bold text-orange-500 mt-1">${processing}
-                    <span class="text-base font-normal text-gray-400">件</span>
-                  </p>
-                </div>
-                <p class="text-xs text-gray-400 mt-4">目前尚在處理流程中的案件</p>
-              </div>
-            </div>
-
-            <div class="bg-white rounded-xl p-5 border border-gray-100 shadow-sm h-full">
-              <div class="flex flex-col justify-between h-full">
-                <div>
-                  <p class="text-gray-500 text-sm">已完成</p>
-                  <p class="text-2xl font-bold text-green-600 mt-1">${completed}
-                    <span class="text-base font-normal text-gray-400">件</span>
-                  </p>
-                </div>
-                <p class="text-xs text-gray-400 mt-4">已完成修繕與結案的報修紀錄</p>
-              </div>
-            </div>
-
-            <div class="bg-white rounded-xl p-5 border border-gray-100 shadow-sm h-full">
-              <div class="flex flex-col justify-between h-full">
-                <div>
-                  <p class="text-gray-500 text-sm">總計</p>
-                  <p class="text-2xl font-bold text-gray-700 mt-1">${records.length}
-                    <span class="text-base font-normal text-gray-400">件</span>
-                  </p>
-                </div>
-                <p class="text-xs text-gray-400 mt-4">目前帳號累積送出的全部案件</p>
-              </div>
-            </div>
-          </div>
-
-          <div id="formCard" class="hidden bg-white rounded-xl shadow-sm border border-gray-100 mb-8 overflow-hidden">
-            <div class="px-6 py-4 border-b border-gray-100">
-              <h2 class="text-base font-semibold text-gray-900">維修報修表單</h2>
-            </div>
-
-            <form id="mForm" class="p-6 space-y-5">
-              <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">
-                  報修位置類型 <span class="text-red-500">*</span>
-                </label>
-                <div class="flex gap-6">
-                  <label class="radio-label">
-                    <input type="radio" name="mSide" value="房間內" checked> 房間內
-                  </label>
-                  <label class="radio-label">
-                    <input type="radio" name="mSide" value="公共區域"> 公共區域
-                  </label>
-                </div>
-              </div>
-
-              <div id="roomFields" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">
-                    房號 <span class="text-red-500">*</span>
-                  </label>
-                  <input id="mRoom" type="text" value="${room}"
-                    class="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50">
-                </div>
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">
-                    床號 <span class="text-red-500">*</span>
-                  </label>
-                  <select id="mBed"
-                    class="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-500">
-                    <option value="" disabled selected>請選擇床號</option>
-                    <option value="1">1 床</option>
-                    <option value="2">2 床</option>
-                    <option value="3">3 床</option>
-                    <option value="4">4 床</option>
-                  </select>
-                </div>
-              </div>
-
-              <div id="publicFields" class="hidden">
-                <label class="block text-sm font-medium text-gray-700 mb-1">
-                  公共區域位置 <span class="text-red-500">*</span>
-                </label>
-                <select id="mPlace"
-                  class="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-500">
-                  <option value="" disabled selected>請選擇位置</option>
-                  ${publicPlaces.map(p => `<option value="${p}">${p}</option>`).join('')}
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">
-                  損壞物品 <span class="text-red-500">*</span>
-                </label>
-                <select id="mThing" required
-                  class="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-500">
-                  <option value="" disabled selected>請選擇損壞物品</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">
-                  損壞原因 <span class="text-red-500">*</span>
-                </label>
-                <select id="mReason" required
-                  class="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-500">
-                  <option value="" disabled selected>請選擇損壞原因</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">詳細說明</label>
-                <textarea id="mDesc" rows="4"
-                  class="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="請詳細描述問題狀況..."></textarea>
-              </div>
-
-              <div id="mMsg" class="hidden p-3 rounded-lg text-sm"></div>
-
-              <div class="flex gap-3 pt-2">
-                <button type="submit"
-                  class="flex-1 py-3 bg-blue-600 text白 rounded-lg hover:bg-blue-700 transition-colors font-medium text-sm text-white">
-                  提交報修
-                </button>
-                <button type="button" id="cancelFormBtn"
-                  class="px-8 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors text-sm">
-                  取消
-                </button>
-              </div>
-            </form>
-          </div>
-
-          ${records.length > 0 ? `
-          <div class="space-y-4 mb-8">
-            ${records.map(r => {
-              const timeStr = r.timestamp?.toDate
-                ? r.timestamp.toDate().toLocaleString('zh-TW')
-                : r.time?.toDate
-                ? r.time.toDate().toLocaleString('zh-TW')
-                : (r.timestamp || r.time || '');
-              const locationStr = r.side === '公共區域'
-                ? (r.place || '公共區域')
-                : `${r.room || ''}${r.bed ? ' · ' + r.bed + ' 床' : ''}`;
-              return `
-              <div class="bg白 rounded-xl shadow-sm p-6 border border-gray-100 hover:shadow-md transition-shadow">
-                <div class="flex items-start justify-between mb-3">
-                  <div class="flex items-center gap-3 flex-wrap">
-                    <h3 class="text-gray-900 font-semibold">${r.thing || r.item || '—'}</h3>
-                    ${getStatusBadge(r.status)}
-                    ${getSideBadge(r.side)}
-                  </div>
-                  <span class="text-gray-400 text-xs whitespace-nowrap ml-4">${timeStr}</span>
-                </div>
-                ${locationStr ? `<p class="text-gray-500 text-xs mb-2">📍 ${locationStr}</p>` : ''}
-                <p class="text-gray-600 text-sm">${r.reason || '—'}</p>
-                ${r.description ? `<p class="text-gray-500 text-xs mt-1">${r.description}</p>` : ''}
-              </div>`;
-            }).join('')}
-          </div>` : ''}
-
-          <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-            <div class="p-6 border-b border-gray-200">
-              <h2 class="text-xl font-semibold text-gray-900">案件總表 (${records.length})</h2>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-sm">
-                <thead class="bg-gray-50">
-                  <tr>
-                    <th class="text-left py-3 px-4 text-gray-600 font-medium">物品</th>
-                    <th class="text-left py-3 px-4 text-gray-600 font-medium">地點</th>
-                    <th class="text-left py-3 px-4 text-gray-600 font-medium">原因</th>
-                    <th class="text-left py-3 px-4 text-gray-600 font-medium">區域</th>
-                    <th class="text-left py-3 px-4 text-gray-600 font-medium">狀態</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${records.length === 0
-                    ? '<tr><td colspan="5" class="py-8 text-center text-gray-400">尚無報修紀錄</td></tr>'
-                    : records.map(r => {
-                        const loc = r.side === '公共區域'
-                          ? (r.place || '公共區域')
-                          : `${r.room || '—'}${r.bed ? ' · ' + r.bed : ''}`;
-                        return `
-                        <tr class="border-b border-gray-100 hover:bg-gray-50">
-                          <td class="py-3 px-4 font-medium">${r.thing || r.item || '—'}</td>
-                          <td class="py-3 px-4 text-gray-600">${loc}</td>
-                          <td class="py-3 px-4 text-gray-600 max-w-xs truncate">${r.reason || '—'}</td>
-                          <td class="py-3 px-4 text-gray-600">${r.side || '—'}</td>
-                          <td class="py-3 px-4">${getStatusBadge(r.status)}</td>
-                        </tr>`;
-                      }).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </main>
-      </div>
+<body>
+  <div id="page">
+    <div class="flex min-h-screen flex-col items-center justify-center gap-4 text-slate-400">
+      <div class="h-8 w-8 animate-spin rounded-full border-4 border-[#1A237E] border-t-transparent"></div>
+      <p>載入中...</p>
     </div>
-  `;
+  </div>
 
-  document.getElementById('logoutBtn').addEventListener('click', () => {
-    localStorage.clear();
-    window.location.href = './login.html';
-  });
+  <script type="module">
+    import {
+      initializeApp
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
 
-  lucide.createIcons();
+    import {
+      getFirestore,
+      doc,
+      getDocFromServer,
+      collection,
+      query,
+      where,
+      onSnapshot,
+      addDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
 
-  function fillSelects(type) {
-    const thingSel = document.getElementById('mThing');
-    const reasonSel = document.getElementById('mReason');
+    // =====================================================
+    // Firebase
+    // =====================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyAs6t5RsKjIr0mJEI6gnk579AIcG-_FJ_I",
+      authDomain: "smartdorm-3ab79.firebaseapp.com",
+      projectId: "smartdorm-3ab79",
+      storageBucket: "smartdorm-3ab79.firebasestorage.app",
+      messagingSenderId: "240227925869",
+      appId: "1:240227925869:web:5a71f95a2f18bef1972464"
+    };
 
-    thingSel.innerHTML = '<option value="" disabled selected>請選擇損壞物品</option>' +
-      thingOptions[type].map(t => `<option value="${t}">${t}</option>`).join('');
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
 
-    reasonSel.innerHTML = '<option value="" disabled selected>請選擇損壞原因</option>' +
-      reasonOptions[type].map(r => `<option value="${r}">${r}</option>`).join('');
-  }
+    // =====================================================
+    // 登入資料
+    // =====================================================
+    const studentId = localStorage.getItem("studentId");
 
-  fillSelects('room');
+    if (!studentId) {
+      window.location.replace("./login.html");
+      throw new Error("未登入");
+    }
 
-  document.getElementById('mRoom').required  = true;
-  document.getElementById('mBed').required   = true;
-  document.getElementById('mPlace').required = false;
-
-  document.querySelectorAll('input[name="mSide"]').forEach(radio => {
-    radio.addEventListener('change', e => {
-      const isPublic = e.target.value === '公共區域';
-      document.getElementById('roomFields').classList.toggle('hidden', isPublic);
-      document.getElementById('publicFields').classList.toggle('hidden', !isPublic);
-      document.getElementById('mRoom').required  = !isPublic;
-      document.getElementById('mBed').required   = !isPublic;
-      document.getElementById('mPlace').required = isPublic;
-      fillSelects(isPublic ? 'public' : 'room');
-    });
-  });
-
-  document.getElementById('openFormBtn').addEventListener('click', () => {
-    document.getElementById('formCard').classList.remove('hidden');
-    document.getElementById('formCard').scrollIntoView({ behavior: 'smooth' });
-  });
-
-  document.getElementById('cancelFormBtn').addEventListener('click', () => {
-    document.getElementById('formCard').classList.add('hidden');
-    document.getElementById('mMsg').classList.add('hidden');
-  });
-
-  // ✅ 這裡是關鍵：寫入統一格式、不含 priority
-  document.getElementById('mForm').addEventListener('submit', async e => {
-    e.preventDefault();
-    const msg = document.getElementById('mMsg');
-    const btn = e.target.querySelector('button[type="submit"]');
-    const side = document.querySelector('input[name="mSide"]:checked')?.value || '房間內';
-    const isPublic = side === '公共區域';
-
-    btn.textContent = '送出中...';
-    btn.disabled = true;
+    let cached = null;
 
     try {
-      await addDoc(collection(db, 'maintenance'), {
-        side,
-        room: isPublic ? '' : document.getElementById('mRoom').value,
-        bed:  isPublic ? '' : document.getElementById('mBed').value,
-        place: isPublic ? document.getElementById('mPlace').value : '',
-        thing: document.getElementById('mThing').value,
-        reason: document.getElementById('mReason').value,
-        description: document.getElementById('mDesc').value,
-        name,
-        studentId: sid,
-        status: 'pending',          // 統一用 pending
-        timestamp: serverTimestamp() // 統一用 timestamp
+      cached = JSON.parse(
+        localStorage.getItem("currentUser") || "null"
+      );
+    } catch (error) {
+      console.warn("登入快取格式錯誤：", error);
+    }
+
+    let userName = cached?.name || "使用者";
+    let userRoom = String(cached?.room ?? "").trim();
+    let userBed = String(cached?.bed ?? "").trim();
+    let residentProfileReady = false;
+    let stopUserListener = null;
+
+    let records = [];
+    let loading = true;
+    let loadError = false;
+    let submitting = false;
+
+    let stopMaintenanceListener = null;
+    let stopVisitorListener = null;
+
+    // =====================================================
+    // 選項：保留原本內容
+    // =====================================================
+    const publicPlaces = [
+      "1樓大廳",
+      "1樓交誼廳",
+      "2樓走廊",
+      "2樓交誼廳",
+      "1樓公共廁所（男）",
+      "2樓公共廁所（男）",
+      "1樓公共廁所（女）",
+      "2樓公共廁所（女）",
+      "洗衣間",
+      "電梯",
+      "其他"
+    ];
+
+    const thingOptions = {
+      room: [
+        "燈具", "冷氣", "門鎖", "窗戶",
+        "床架/家具", "桌椅", "網路", "插座"
+      ],
+      public: [
+        "飲水機", "電梯", "走廊燈",
+        "公共廁所", "公共冷氣",
+        "消防設備", "門禁系統"
+      ]
+    };
+
+    const reasonOptions = {
+      room: [
+        "損壞/破裂", "無法正常運作",
+        "漏水", "沒電/跳電", "異味/異音", "蟲害"
+      ],
+      public: [
+        "損壞/破裂", "無法正常運作",
+        "漏水", "沒電/跳電", "設備老舊", "安全疑慮"
+      ]
+    };
+
+    const navItems = [
+      { href: "./dashboard.html", icon: "layout-dashboard", label: "首頁 Dashboard" },
+      { href: "./room-control.html", icon: "home", label: "房間控制" },
+      { href: "./energy.html", icon: "zap", label: "能源監控" },
+      { href: "./package.html", icon: "package", label: "包裹管理" },
+      { href: "./maintenance.html", icon: "wrench", label: "維修報修", active: true },
+      { href: "./visitor.html", icon: "users", label: "訪客管理" },
+      { href: "./medical.html", icon: "heart-pulse", label: "緊急通知" }
+    ];
+
+    // =====================================================
+    // 共用
+    // =====================================================
+    function escapeHtml(value) {
+      return String(value ?? "").replace(
+        /[&<>"']/g,
+        character => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[character])
+      );
+    }
+
+    function initIcons() {
+      window.lucide?.createIcons();
+    }
+
+    function parseDate(value) {
+      if (value == null) return null;
+
+      let date;
+
+      if (typeof value.toDate === "function") {
+        date = value.toDate();
+      } else if (typeof value.seconds === "number") {
+        date = new Date(value.seconds * 1000);
+      } else {
+        date = new Date(value);
+      }
+
+      return Number.isNaN(date.getTime()) ? null : date;
+    }
+
+    function recordDate(record) {
+      for (const value of [
+        record.timestamp,
+        record.time,
+        record.createdAt
+      ]) {
+        const date = parseDate(value);
+        if (date) return date;
+      }
+
+      return null;
+    }
+
+    function timeText(record) {
+      const date = recordDate(record);
+
+      return date
+        ? date.toLocaleString("zh-TW", {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false
+          })
+        : "時間未提供";
+    }
+
+    function normalizeStatus(value) {
+      const map = {
+        pending: "pending",
+        "待處理": "pending",
+        processing: "processing",
+        "處理中": "processing",
+        completed: "completed",
+        "已完成": "completed",
+        cancelled: "cancelled",
+        canceled: "cancelled",
+        "已取消": "cancelled"
+      };
+
+      return map[value] || String(value || "unknown");
+    }
+
+    function getStatusBadge(value) {
+      const status = normalizeStatus(value);
+
+      const labels = {
+        pending: "待處理",
+        processing: "處理中",
+        completed: "已完成",
+        cancelled: "已取消"
+      };
+
+      return `
+        <span class="status-badge status-${labels[status] ? status : "unknown"}">
+          ${escapeHtml(labels[status] || value || "未知")}
+        </span>
+      `;
+    }
+
+    function isPublicRecord(record) {
+      return String(record.side || "").includes("公共");
+    }
+
+    function getSideBadge(side) {
+      if (!side) return "";
+
+      const isPublic = String(side).includes("公共");
+
+      return `
+        <span class="status-badge ${
+          isPublic
+            ? "bg-purple-50 text-purple-700"
+            : "bg-[#E0F7FA] text-[#1A237E]"
+        }">
+          ${isPublic ? "公共區域" : "房間內"}
+        </span>
+      `;
+    }
+
+    function locationText(record) {
+      if (isPublicRecord(record)) {
+        return record.place || "公共區域";
+      }
+
+      return `${record.room || "—"}${
+        record.bed ? " · " + record.bed + " 床" : ""
+      }`;
+    }
+
+    function heading(icon, title) {
+      return `
+        <div class="flex min-w-0 items-center gap-2">
+          <div class="heading-icon">
+            <i data-lucide="${icon}" class="h-4 w-4" aria-hidden="true"></i>
+          </div>
+          <h2 class="section-title text-base">${title}</h2>
+        </div>
+      `;
+    }
+
+    // =====================================================
+    // 通知：訪客與維修
+    // =====================================================
+    const notificationMemory = {};
+
+    function notificationKey(feature) {
+      return `smartdorm:${feature}-notifications:v1:${studentId}`;
+    }
+
+    function readNotification(feature) {
+      try {
+        const value = JSON.parse(
+          localStorage.getItem(notificationKey(feature)) || "null"
+        );
+
+        if (
+          value &&
+          value.statuses &&
+          typeof value.statuses === "object"
+        ) {
+          return {
+            initialized: value.initialized === true,
+            statuses: value.statuses,
+            unread: Math.max(
+              0,
+              Math.floor(Number(value.unread) || 0)
+            )
+          };
+        }
+      } catch (error) {
+        console.warn("通知快取讀取失敗：", error);
+      }
+
+      return notificationMemory[feature] || {
+        initialized: false,
+        statuses: {},
+        unread: 0
+      };
+    }
+
+    function saveNotification(feature, state) {
+      notificationMemory[feature] = state;
+
+      try {
+        localStorage.setItem(
+          notificationKey(feature),
+          JSON.stringify(state)
+        );
+      } catch (error) {
+        console.warn("通知快取儲存失敗：", error);
+      }
+
+      paintNotification(feature);
+    }
+
+    function paintNotification(feature) {
+      const link = document.querySelector(
+        `#sidebar a[href="./${feature}.html"]`
+      );
+
+      if (!link) return;
+
+      const count = readNotification(feature).unread;
+      let badge = link.querySelector(".unread-badge");
+
+      if (!count) {
+        badge?.remove();
+        return;
+      }
+
+      if (!badge) {
+        badge = document.createElement("span");
+        badge.className = "unread-badge";
+        link.appendChild(badge);
+      }
+
+      badge.textContent = count > 99 ? "99+" : String(count);
+      badge.setAttribute("aria-label", `${count} 筆未讀通知`);
+    }
+
+    function clearMaintenanceNotifications() {
+      if (document.visibilityState !== "visible") return;
+
+      const state = readNotification("maintenance");
+
+      if (state.unread) {
+        state.unread = 0;
+        saveNotification("maintenance", state);
+      } else {
+        paintNotification("maintenance");
+      }
+    }
+
+    function processNotifications(feature, items) {
+      const previous = readNotification(feature);
+      const statuses = {};
+      let additions = 0;
+
+      items.forEach(item => {
+        const status = feature === "maintenance"
+          ? normalizeStatus(item.status)
+          : String(item.status || "");
+
+        statuses[item.id] = status;
+
+        const existed = Object.prototype.hasOwnProperty.call(
+          previous.statuses,
+          item.id
+        );
+
+        const changed =
+          !existed ||
+          previous.statuses[item.id] !== status;
+
+        const notifiable = feature === "visitor"
+          ? ["approved", "rejected"].includes(status)
+          : ["processing", "completed", "cancelled"].includes(status);
+
+        if (
+          previous.initialized &&
+          changed &&
+          notifiable
+        ) {
+          additions += 1;
+        }
       });
 
-      msg.textContent = '✅ 報修申請已送出！';
-      msg.className = 'p-3 rounded-lg text-sm bg-green-50 text-green-700';
-      msg.classList.remove('hidden');
+      const reading =
+        feature === "maintenance" &&
+        document.visibilityState === "visible";
 
-      e.target.reset();
-      document.getElementById('roomFields').classList.remove('hidden');
-      document.getElementById('publicFields').classList.add('hidden');
-      document.getElementById('mRoom').value = room;
-      document.getElementById('mRoom').required  = true;
-      document.getElementById('mBed').required   = true;
-      document.getElementById('mPlace').required = false;
-      fillSelects('room');
-
-      setTimeout(() => location.reload(), 1500);
-    } catch (err) {
-      msg.textContent = '❌ 送出失敗：' + err.message;
-      msg.className = 'p-3 rounded-lg text-sm bg-red-50 text-red-700';
-      msg.classList.remove('hidden');
-      btn.textContent = '提交報修';
-      btn.disabled = false;
+      saveNotification(feature, {
+        initialized: true,
+        statuses,
+        unread: reading ? 0 : previous.unread + additions
+      });
     }
-  });
-</script>
+
+    // =====================================================
+    // 摘要
+    // =====================================================
+    function renderSummary() {
+      const processing = records.filter(record =>
+        ["pending", "processing"].includes(
+          normalizeStatus(record.status)
+        )
+      ).length;
+
+      const completed = records.filter(record =>
+        normalizeStatus(record.status) === "completed"
+      ).length;
+
+      const unavailable = loading || loadError;
+
+      const cards = [
+        {
+          title: "處理中",
+          count: processing,
+          icon: "clock-3",
+          color: "text-[#855400]",
+          description: "待處理及處理中的案件"
+        },
+        {
+          title: "已完成",
+          count: completed,
+          icon: "circle-check",
+          color: "text-[#166851]",
+          description: "已完成修繕的案件"
+        },
+        {
+          title: "總計",
+          count: records.length,
+          icon: "files",
+          color: "text-[#1A237E]",
+          description: "目前帳號全部報修紀錄"
+        }
+      ];
+
+      return `
+        <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+
+          <button
+            id="openFormBtn"
+            type="button"
+            aria-controls="formCard"
+            aria-expanded="${!document.getElementById("formCard")?.classList.contains("hidden")}"
+            class="create-card flex min-w-0 flex-col justify-between p-4 text-left sm:p-5"
+          >
+            <div class="flex items-start justify-between">
+              <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/40">
+                <i data-lucide="plus" class="h-5 w-5"></i>
+              </div>
+
+              <i data-lucide="arrow-up-right" class="h-4 w-4"></i>
+            </div>
+
+            <div class="mt-3">
+              <p class="section-title text-lg">建立案件</p>
+              <p class="mt-1 text-xs leading-5">房間或公共區域設備報修</p>
+            </div>
+          </button>
+
+          ${cards.map(card => `
+            <section class="ice-panel p-4 sm:p-5">
+              <div class="mb-3 flex items-center justify-between gap-2">
+                <p class="maintenance-stat-title">${card.title}</p>
+                <i data-lucide="${card.icon}" class="h-4 w-4 ${card.color}"></i>
+              </div>
+
+              <p class="text-3xl ${card.color}">
+                ${unavailable ? "—" : card.count}
+                <span class="text-xs text-secondary">件</span>
+              </p>
+
+              <p class="mt-2 text-xs leading-5 text-secondary">
+                ${card.description}
+              </p>
+            </section>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    // =====================================================
+    // 表單
+    // =====================================================
+    function renderForm() {
+      return `
+        <section id="formCard" class="ice-panel hidden overflow-hidden">
+
+          <div class="section-heading flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
+            ${heading("file-text", "維修報修表單")}
+
+            <button id="closeFormBtn" type="button"
+              aria-label="關閉報修表單"
+              class="menu-button shrink-0 p-2">
+              <i data-lucide="x" class="h-4 w-4"></i>
+            </button>
+          </div>
+
+          <form id="mForm" class="space-y-5 p-4 sm:p-5">
+
+            <fieldset>
+              <legend class="mb-2">
+                報修位置類型 <span class="text-red-500">*</span>
+              </legend>
+
+              <div class="grid grid-cols-2 gap-3 sm:max-w-sm">
+                <label class="radio-label">
+                  <input type="radio" name="mSide" value="房間內" checked>
+                  房間內
+                </label>
+
+                <label class="radio-label">
+                  <input type="radio" name="mSide" value="公共區域">
+                  公共區域
+                </label>
+              </div>
+            </fieldset>
+
+            <div id="roomFields" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div class="min-w-0">
+                <label for="mRoom" class="mb-1.5 block">
+                  房號 <span class="text-red-500">*</span>
+                </label>
+
+                <input id="mRoom" type="text"
+                  value="${escapeHtml(userRoom)}"
+                  maxlength="50"
+                  class="form-input" readonly aria-readonly="true" required>
+              </div>
+
+              <div class="min-w-0">
+                <label for="mBed" class="mb-1.5 block">
+                  床號 <span class="text-red-500">*</span>
+                </label>
+
+                <input id="mBed" type="text"
+                  value="${escapeHtml(userBed)}"
+                  class="form-input" readonly aria-readonly="true" required>
+              </div>
+            </div>
+
+            <p id="residentNote" class="resident-note" role="status" aria-live="polite">
+              正在同步住宿資料，房號與床號由管理端設定。
+            </p>
+
+            <div id="publicFields" class="hidden">
+              <label for="mPlace" class="mb-1.5 block">
+                公共區域位置 <span class="text-red-500">*</span>
+              </label>
+
+              <select id="mPlace" class="form-input" disabled>
+                <option value="" disabled selected>請選擇位置</option>
+                ${publicPlaces.map(place => `
+                  <option value="${escapeHtml(place)}">
+                    ${escapeHtml(place)}
+                  </option>
+                `).join("")}
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div class="min-w-0">
+                <label for="mThing" class="mb-1.5 block">
+                  損壞物品 <span class="text-red-500">*</span>
+                </label>
+
+                <select id="mThing" class="form-input" required></select>
+              </div>
+
+              <div class="min-w-0">
+                <label for="mReason" class="mb-1.5 block">
+                  損壞原因 <span class="text-red-500">*</span>
+                </label>
+
+                <select id="mReason" class="form-input" required></select>
+              </div>
+            </div>
+
+            <div>
+              <label for="mDesc" class="mb-1.5 block">詳細說明</label>
+
+              <textarea id="mDesc" rows="4" maxlength="3000"
+                class="form-input"
+                placeholder="請詳細描述問題狀況..."></textarea>
+            </div>
+
+            <div id="mMsg" role="status" aria-live="polite"
+              class="hidden rounded-xl p-3 text-sm"></div>
+
+            <div class="flex gap-3 pt-1">
+              <button id="submitBtn" type="submit"
+                class="primary-button flex-1 px-4 py-3 text-sm">
+                提交報修
+              </button>
+
+              <button id="cancelFormBtn" type="button"
+                class="secondary-button shrink-0 px-5 py-3 text-sm sm:px-7">
+                取消
+              </button>
+            </div>
+
+          </form>
+        </section>
+      `;
+    }
+
+    // =====================================================
+    // 案件紀錄
+    // =====================================================
+    function renderRecords() {
+      if (loading) {
+        return `
+          <div class="flex items-center justify-center gap-2 py-10 text-sm text-secondary">
+            <span class="h-4 w-4 animate-spin rounded-full border-2 border-[#1A237E] border-t-transparent"></span>
+            讀取報修紀錄中...
+          </div>
+        `;
+      }
+
+      if (loadError) {
+        return `
+          <div class="px-4 py-8 text-center text-sm text-[#A8374C]">
+            <p>無法讀取報修紀錄，請檢查網路或資料庫權限。</p>
+
+            <button id="retryBtn" type="button"
+              class="mt-3 rounded-xl border border-red-200 px-4 py-2">
+              重新讀取
+            </button>
+          </div>
+        `;
+      }
+
+      if (!records.length) {
+        return `
+          <div class="flex flex-col items-center gap-3 py-10 text-secondary">
+            <div class="heading-icon">
+              <i data-lucide="clipboard-list" class="h-5 w-5"></i>
+            </div>
+
+            <p class="text-sm">尚無報修紀錄</p>
+          </div>
+        `;
+      }
+
+      return `
+        <!-- 手機版 -->
+        <div class="divide-y divide-[#E8F1F5] md:hidden">
+          ${records.map(record => `
+            <article class="p-4">
+              <div class="mb-2 flex items-start justify-between gap-3">
+                <p class="min-w-0 break-words text-base">
+                  ${escapeHtml(record.thing || record.item || "—")}
+                </p>
+
+                ${getStatusBadge(record.status)}
+              </div>
+
+              <div class="mb-2 flex flex-wrap items-center gap-2 text-xs text-secondary">
+                ${getSideBadge(record.side)}
+                <span>${escapeHtml(locationText(record))}</span>
+              </div>
+
+              <p class="break-words text-sm text-secondary">
+                ${escapeHtml(record.reason || "—")}
+              </p>
+
+              ${record.description ? `
+                <p class="mt-1 whitespace-pre-wrap break-words text-sm text-secondary">${escapeHtml(record.description)}</p>
+              ` : ""}
+
+              <p class="mt-3 text-xs text-slate-400">
+                ${escapeHtml(timeText(record))}
+              </p>
+            </article>
+          `).join("")}
+        </div>
+
+        <!-- 電腦版 -->
+        <div class="hidden overflow-x-auto md:block">
+          <table class="record-table w-full text-sm">
+            <thead>
+              <tr>
+                <th>物品／問題</th>
+                <th>地點</th>
+                <th>區域</th>
+                <th>狀態</th>
+                <th>申請時間</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              ${records.map(record => `
+                <tr>
+                  <td class="min-w-[200px] max-w-sm">
+                    <p class="break-words">
+                      ${escapeHtml(record.thing || record.item || "—")}
+                    </p>
+
+                    <p class="mt-1 break-words text-xs text-secondary">
+                      ${escapeHtml(record.reason || "—")}
+                    </p>
+
+                    ${record.description ? `
+                      <details class="mt-2 text-xs text-secondary">
+                        <summary class="cursor-pointer text-[#1A237E]">
+                          詳細說明
+                        </summary>
+
+                        <p class="mt-1 whitespace-pre-wrap break-words">${escapeHtml(record.description)}</p>
+                      </details>
+                    ` : ""}
+                  </td>
+
+                  <td class="break-words text-secondary">
+                    ${escapeHtml(locationText(record))}
+                  </td>
+
+                  <td>${getSideBadge(record.side) || "—"}</td>
+
+                  <td>${getStatusBadge(record.status)}</td>
+
+                  <td class="whitespace-nowrap text-xs text-secondary">
+                    ${escapeHtml(timeText(record))}
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // =====================================================
+    // 頁面外框
+    // =====================================================
+    function renderPage() {
+      document.getElementById("page").innerHTML = `
+        <div class="flex min-h-screen">
+
+          <div id="sidebar-overlay"
+            class="hidden fixed inset-0 z-40 bg-black/40 lg:hidden"></div>
+
+          <aside id="sidebar" aria-label="主要選單"
+            class="fixed inset-y-0 left-0 z-50 flex w-64 max-w-[90vw] -translate-x-full flex-col border-r transition-transform duration-300 lg:translate-x-0">
+
+            <div class="flex shrink-0 items-center justify-between gap-2 border-b border-[#E7F1F4] px-4 py-5">
+              <a href="./dashboard.html"
+                class="flex min-w-0 items-center gap-2 rounded-xl p-1 transition hover:bg-[#F0FBFD]">
+
+                <img src="./favicon.png" alt="智慧宿舍 Logo"
+                  class="h-10 w-10 shrink-0 rounded-[14px] object-contain">
+
+                <div class="min-w-0">
+                  <p class="brand-title whitespace-nowrap text-base">
+                    智慧宿舍系統
+                  </p>
+
+                  <p class="text-xs text-slate-400">Smart Dorm</p>
+                </div>
+              </a>
+
+              <button id="sidebar-close" type="button"
+                aria-label="關閉選單"
+                class="menu-button shrink-0 p-2 lg:hidden">
+                <i data-lucide="x" class="h-5 w-5"></i>
+              </button>
+            </div>
+
+            <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto p-4">
+              ${navItems.map(item => `
+                <a href="${item.href}" class="sidebar-link"
+                  ${item.active ? 'aria-current="page"' : ""}>
+
+                  <i data-lucide="${item.icon}"
+                    class="h-4 w-4 shrink-0" aria-hidden="true"></i>
+
+                  <span>${item.label}</span>
+                </a>
+              `).join("")}
+            </nav>
+
+            <div class="shrink-0 border-t border-[#E7F1F4] p-4">
+              <div class="mb-3 flex items-center gap-3">
+                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E0F7FA]">
+                  <i data-lucide="user" class="h-4 w-4"></i>
+                </div>
+
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-sm"><span data-resident-name>${escapeHtml(userName)}</span></p>
+                  <p class="truncate text-xs text-slate-400"><span data-resident-room>${escapeHtml(userRoom || "—")}</span></p>
+                </div>
+              </div>
+
+              <button id="logoutBtn" type="button"
+                class="flex min-h-[42px] w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-secondary transition hover:bg-red-50 hover:text-red-600">
+
+                <i data-lucide="log-out" class="h-4 w-4"></i>
+                登出
+              </button>
+            </div>
+          </aside>
+
+          <div id="content-wrapper"
+            class="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-64">
+
+            <header class="page-header sticky top-0 z-20 flex items-center gap-3 border-b px-4 py-4 sm:px-6 sm:py-5">
+              <button id="menu-btn" type="button"
+                aria-label="開啟選單" aria-controls="sidebar" aria-expanded="false"
+                class="menu-button -ml-2 shrink-0 p-2 lg:hidden">
+
+                <i data-lucide="menu" class="h-6 w-6"></i>
+              </button>
+
+              <div class="min-w-0">
+                <h1 class="page-title text-lg sm:text-xl">維修報修</h1>
+
+                <p class="mt-0.5 break-words text-sm text-secondary">
+                  <span data-resident-room>${escapeHtml(userRoom || "—")}</span>｜${escapeHtml(studentId)}
+                </p>
+              </div>
+            </header>
+
+            <main class="mx-auto w-full max-w-[1500px] space-y-4 p-4 sm:space-y-5 sm:p-6">
+
+              <div id="summary-container">${renderSummary()}</div>
+
+              ${renderForm()}
+
+              <section class="ice-panel overflow-hidden">
+                <div class="section-heading flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
+                  ${heading("clipboard-list", "案件紀錄")}
+
+                  <span id="record-count" class="text-xs text-secondary">
+                    ${loading || loadError ? "—" : records.length} 件
+                  </span>
+                </div>
+
+                <div id="records-container" aria-live="polite">
+                  ${renderRecords()}
+                </div>
+              </section>
+
+            </main>
+          </div>
+        </div>
+      `;
+
+      initIcons();
+      bindSidebar();
+      bindForm();
+      bindOpenButton();
+
+      fillSelects("room");
+      syncLocationFields();
+
+      clearMaintenanceNotifications();
+      paintNotification("visitor");
+
+      document.getElementById("openFormBtn")
+        .setAttribute("aria-expanded", "false");
+    }
+
+    function updateRecordsUI() {
+      document.getElementById("summary-container").innerHTML =
+        renderSummary();
+
+      document.getElementById("records-container").innerHTML =
+        renderRecords();
+
+      document.getElementById("record-count").textContent =
+        `${loading || loadError ? "—" : records.length} 件`;
+
+      bindOpenButton();
+
+      document.getElementById("retryBtn")
+        ?.addEventListener("click", startMaintenanceListener);
+
+      initIcons();
+    }
+
+    // =====================================================
+    // 表單顯示與欄位切換
+    // =====================================================
+    function bindOpenButton() {
+      document.getElementById("openFormBtn")
+        ?.addEventListener("click", () => {
+          const card = document.getElementById("formCard");
+
+          card.classList.remove("hidden");
+
+          document.getElementById("openFormBtn")
+            .setAttribute("aria-expanded", "true");
+
+          const reducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+          ).matches;
+
+          card.scrollIntoView({
+            behavior: reducedMotion ? "auto" : "smooth",
+            block: "start"
+          });
+        });
+    }
+
+    function closeForm() {
+      if (submitting) return;
+
+      document.getElementById("formCard")
+        .classList.add("hidden");
+
+      document.getElementById("mMsg")
+        .classList.add("hidden");
+
+      const openButton = document.getElementById("openFormBtn");
+
+      openButton.setAttribute("aria-expanded", "false");
+      openButton.focus();
+    }
+
+    function fillSelects(type) {
+      document.getElementById("mThing").innerHTML = `
+        <option value="" disabled selected>請選擇損壞物品</option>
+        ${thingOptions[type].map(value => `
+          <option value="${escapeHtml(value)}">${escapeHtml(value)}</option>
+        `).join("")}
+      `;
+
+      document.getElementById("mReason").innerHTML = `
+        <option value="" disabled selected>請選擇損壞原因</option>
+        ${reasonOptions[type].map(value => `
+          <option value="${escapeHtml(value)}">${escapeHtml(value)}</option>
+        `).join("")}
+      `;
+    }
+
+    function syncLocationFields() {
+      const isPublic = document.querySelector('input[name="mSide"]:checked')?.value === "公共區域";
+      document.getElementById("roomFields").classList.toggle("hidden", isPublic);
+      document.getElementById("publicFields").classList.toggle("hidden", !isPublic);
+      const room = document.getElementById("mRoom");
+      const bed = document.getElementById("mBed");
+      room.value = userRoom;
+      bed.value = userBed;
+      [room, bed].forEach(field => {
+        field.readOnly = true;
+        field.setAttribute("aria-readonly", "true");
+        field.required = !isPublic;
+        field.disabled = submitting || isPublic;
+      });
+      const place = document.getElementById("mPlace");
+      place.required = isPublic;
+      place.disabled = submitting || !isPublic;
+      const note = document.getElementById("residentNote");
+      note.hidden = isPublic;
+      note.textContent = residentProfileReady
+        ? "房號與床號由管理端設定，學生不可修改。"
+        : "住宿資料尚未完成同步或未設定房號／床號，暫時無法提交房間報修，請稍後再試或聯繫管理員。";
+      document.getElementById("submitBtn").disabled =
+        submitting || (!isPublic && !residentProfileReady);
+    }
+
+    function showFormMessage(text, success = false) {
+      const message = document.getElementById("mMsg");
+
+      message.textContent = text;
+      message.className = `
+        rounded-xl border p-3 text-sm
+        ${
+          success
+            ? "border-green-200 bg-green-50 text-green-700"
+            : "border-red-200 bg-red-50 text-red-700"
+        }
+      `;
+    }
+
+    function applyResidentProfile(data, fromServer) {
+      userName = String(data.name ?? "").trim() || "使用者";
+      userRoom = String(data.room ?? "").trim();
+      userBed = String(data.bed ?? "").trim();
+      residentProfileReady = Boolean(fromServer && userRoom && userRoom !== "—" && userBed && userBed !== "—");
+      document.querySelectorAll("[data-resident-name]").forEach(element => {
+        element.textContent = userName;
+      });
+      document.querySelectorAll("[data-resident-room]").forEach(element => {
+        element.textContent = userRoom || "—";
+      });
+      try {
+        localStorage.setItem("currentUser", JSON.stringify({
+          id: studentId,
+          studentId: String(data.studentId || studentId),
+          name: userName,
+          room: userRoom,
+          bed: userBed,
+          class: String(data.class ?? ""),
+          phone: String(data.phone ?? ""),
+          role: data.role || "student"
+        }));
+      } catch (error) {
+        console.warn("住宿資料快取更新失敗：", error);
+      }
+      syncLocationFields();
+    }
+
+    function startUserListener() {
+      stopUserListener?.();
+      residentProfileReady = false;
+      syncLocationFields();
+      stopUserListener = onSnapshot(
+        doc(db, "users", studentId),
+        { includeMetadataChanges: true },
+        snapshot => {
+          if (!snapshot.exists() || snapshot.data().role !== "student") {
+            residentProfileReady = false;
+            userRoom = "";
+            userBed = "";
+            syncLocationFields();
+            return;
+          }
+          applyResidentProfile(
+            snapshot.data(),
+            !snapshot.metadata.fromCache && !snapshot.metadata.hasPendingWrites
+          );
+        },
+        error => {
+          console.error("住宿資料同步失敗：", error);
+          residentProfileReady = false;
+          syncLocationFields();
+        }
+      );
+    }
+
+    function bindForm() {
+      const form = document.getElementById("mForm");
+      const submitButton = document.getElementById("submitBtn");
+      const cancelButton = document.getElementById("cancelFormBtn");
+      const closeButton = document.getElementById("closeFormBtn");
+      cancelButton.addEventListener("click", closeForm);
+      closeButton.addEventListener("click", closeForm);
+      document.querySelectorAll('input[name="mSide"]').forEach(radio => {
+        radio.addEventListener("change", () => {
+          syncLocationFields();
+          fillSelects(radio.value === "公共區域" ? "public" : "room");
+        });
+      });
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (submitting || !form.reportValidity()) return;
+        const side = document.querySelector('input[name="mSide"]:checked')?.value || "房間內";
+        const isPublic = side === "公共區域";
+        const inputValues = {
+          place: isPublic ? document.getElementById("mPlace").value : "",
+          thing: document.getElementById("mThing").value,
+          reason: document.getElementById("mReason").value,
+          description: document.getElementById("mDesc").value.trim()
+        };
+        submitting = true;
+        submitButton.disabled = true;
+        cancelButton.disabled = true;
+        closeButton.disabled = true;
+        submitButton.textContent = "送出中...";
+        document.getElementById("mMsg").classList.add("hidden");
+        const fields = Array.from(form.querySelectorAll("input, select, textarea"));
+        const previousDisabled = fields.map(field => field.disabled);
+        fields.forEach(field => { field.disabled = true; });
+        let success = false;
+        try {
+          // 每次送出都重新向伺服器確認，不信任表單值或登入快取。
+          const snapshot = await getDocFromServer(doc(db, "users", studentId));
+          if (!snapshot.exists() || snapshot.data().role !== "student") {
+            throw new Error("找不到有效的學生資料，請聯繫管理員。");
+          }
+          const profile = snapshot.data();
+          const room = String(profile.room ?? "").trim();
+          const bed = String(profile.bed ?? "").trim();
+          applyResidentProfile(profile, true);
+          if (!isPublic && (!room || room === "—" || !bed || bed === "—")) {
+            throw new Error("管理端尚未完整設定房號與床號，請先聯繫管理員。");
+          }
+          await addDoc(collection(db, "maintenance"), {
+            ...inputValues,
+            side,
+            room: isPublic ? "" : room,
+            bed: isPublic ? "" : bed,
+            name: String(profile.name ?? "").trim() || userName,
+            studentId,
+            status: "pending",
+            timestamp: serverTimestamp()
+          });
+          success = true;
+        } catch (error) {
+          console.error("報修送出失敗：", error);
+          showFormMessage("送出失敗：" + error.message);
+        } finally {
+          fields.forEach((field, index) => {
+            field.disabled = previousDisabled[index];
+          });
+          submitting = false;
+          cancelButton.disabled = false;
+          closeButton.disabled = false;
+          submitButton.textContent = "提交報修";
+          syncLocationFields();
+        }
+        if (success) {
+          form.reset();
+          fillSelects("room");
+          syncLocationFields();
+          showFormMessage("報修申請已送出，案件紀錄會自動更新。", true);
+        }
+      });
+    }
+
+    function startMaintenanceListener() {
+      stopMaintenanceListener?.();
+
+      loading = true;
+      loadError = false;
+      updateRecordsUI();
+
+      // 保留舊欄位 ID 與新欄位 studentId 相容方式。
+      stopMaintenanceListener = onSnapshot(
+        collection(db, "maintenance"),
+        { includeMetadataChanges: true },
+
+        snapshot => {
+          records = snapshot.docs
+            .map(item => ({
+              ...item.data(),
+              id: item.id
+            }))
+            .filter(record =>
+              record.studentId === studentId ||
+              record.ID === studentId
+            )
+            .sort((a, b) =>
+              (recordDate(b)?.getTime() || 0) -
+              (recordDate(a)?.getTime() || 0)
+            );
+
+          loading = false;
+          loadError = false;
+
+          updateRecordsUI();
+
+          if (
+            !snapshot.metadata.fromCache &&
+            !snapshot.metadata.hasPendingWrites
+          ) {
+            processNotifications("maintenance", records);
+          }
+        },
+
+        error => {
+          console.error("維修紀錄監聽失敗：", error);
+
+          loading = false;
+          loadError = true;
+          updateRecordsUI();
+        }
+      );
+    }
+
+    function startVisitorNotifications() {
+      stopVisitorListener?.();
+
+      stopVisitorListener = onSnapshot(
+        query(
+          collection(db, "visitor"),
+          where("studentId", "==", studentId)
+        ),
+        { includeMetadataChanges: true },
+
+        snapshot => {
+          if (
+            snapshot.metadata.fromCache ||
+            snapshot.metadata.hasPendingWrites
+          ) {
+            return;
+          }
+
+          const visitors = snapshot.docs.map(item => ({
+            ...item.data(),
+            id: item.id
+          }));
+
+          processNotifications("visitor", visitors);
+        },
+
+        error => {
+          console.warn("訪客通知監聽失敗：", error);
+        }
+      );
+    }
+
+    // =====================================================
+    // 手機選單
+    // =====================================================
+    function bindSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      const overlay = document.getElementById("sidebar-overlay");
+      const menuButton = document.getElementById("menu-btn");
+      const closeButton = document.getElementById("sidebar-close");
+      const content = document.getElementById("content-wrapper");
+
+      const desktop = window.matchMedia("(min-width: 1024px)");
+
+      let open = false;
+
+      function sync() {
+        const mobile = !desktop.matches;
+
+        sidebar.classList.toggle("-translate-x-full", !open);
+        overlay.classList.toggle("hidden", !mobile || !open);
+
+        document.body.classList.toggle(
+          "overflow-hidden",
+          mobile && open
+        );
+
+        sidebar.inert = mobile && !open;
+        content.inert = mobile && open;
+
+        menuButton.setAttribute(
+          "aria-expanded",
+          String(mobile && open)
+        );
+      }
+
+      function close(restoreFocus = true) {
+        const wasOpen = open;
+
+        open = false;
+        sync();
+
+        if (
+          restoreFocus &&
+          wasOpen &&
+          !desktop.matches
+        ) {
+          menuButton.focus();
+        }
+      }
+
+      menuButton.addEventListener("click", () => {
+        open = true;
+        sync();
+        closeButton.focus();
+      });
+
+      closeButton.addEventListener("click", () => close());
+      overlay.addEventListener("click", () => close());
+
+      document.querySelectorAll(".sidebar-link")
+        .forEach(link => {
+          link.addEventListener("click", () => close(false));
+        });
+
+      desktop.addEventListener("change", () => close(false));
+
+      document.addEventListener("keydown", event => {
+        if (!open || desktop.matches) return;
+
+        if (event.key === "Escape") {
+          close();
+          return;
+        }
+
+        if (event.key === "Tab") {
+          const elements = Array.from(
+            sidebar.querySelectorAll(
+              'a[href], button:not([disabled])'
+            )
+          ).filter(element => element.getClientRects().length);
+
+          const first = elements[0];
+          const last = elements[elements.length - 1];
+
+          if (!first || !last) return;
+
+          if (
+            event.shiftKey &&
+            document.activeElement === first
+          ) {
+            event.preventDefault();
+            last.focus();
+          } else if (
+            !event.shiftKey &&
+            document.activeElement === last
+          ) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      });
+
+      document.getElementById("logoutBtn")
+        .addEventListener("click", () => {
+          stopListeners();
+
+          [
+            "studentId", "currentUser", "isLoggedIn",
+            "userId", "userName", "userRole", "userRoom"
+          ].forEach(key => localStorage.removeItem(key));
+
+          window.location.replace("./login.html");
+        });
+
+      sync();
+    }
+
+    // =====================================================
+    // 分頁與通知同步
+    // =====================================================
+    function stopListeners() {
+      stopUserListener?.();
+      stopUserListener = null;
+      stopMaintenanceListener?.();
+      stopVisitorListener?.();
+
+      stopMaintenanceListener = null;
+      stopVisitorListener = null;
+    }
+
+    document.addEventListener(
+      "visibilitychange",
+      clearMaintenanceNotifications
+    );
+
+    window.addEventListener("focus", () => {
+      clearMaintenanceNotifications();
+      paintNotification("visitor");
+    });
+
+    window.addEventListener("storage", event => {
+      if (
+        event.key === notificationKey("maintenance") ||
+        event.key === null
+      ) {
+        if (document.visibilityState === "visible") {
+          clearMaintenanceNotifications();
+        } else {
+          paintNotification("maintenance");
+        }
+      }
+
+      if (
+        event.key === notificationKey("visitor") ||
+        event.key === null
+      ) {
+        paintNotification("visitor");
+      }
+    });
+
+    window.addEventListener("pagehide", stopListeners);
+
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) {
+        clearMaintenanceNotifications();
+        startUserListener();
+        startMaintenanceListener();
+        startVisitorNotifications();
+      }
+    });
+
+    // =====================================================
+    // 啟動
+    // =====================================================
+    renderPage();
+    startUserListener();
+    startMaintenanceListener();
+    startVisitorNotifications();
+  </script>
 </body>
 </html>

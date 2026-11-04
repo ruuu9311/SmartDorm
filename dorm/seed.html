@@ -2,152 +2,180 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <title>寫入虛擬用電數據</title>
+  <title>用電示範資料</title>
   <style>
-    body { font-family: 'Noto Sans TC', sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #f8fafc; margin: 0; }
-    .box { background: white; border-radius: 16px; padding: 2.5rem 3rem; box-shadow: 0 4px 24px rgba(0,0,0,0.08); text-align: center; max-width: 400px; width: 100%; }
-    .spinner { width: 40px; height: 40px; border: 4px solid #dbeafe; border-top-color: #3b82f6; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 1rem; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    h2 { color: #1e293b; margin: 0 0 0.5rem; font-size: 18px; }
-    p { color: #64748b; font-size: 14px; margin: 0.2rem 0; }
-    .done { color: #16a34a; font-size: 2rem; margin-bottom: 0.5rem; }
-    a.btn { display: inline-block; margin-top: 1.5rem; padding: 0.6rem 1.5rem; background: #3b82f6; color: white; border-radius: 8px; text-decoration: none; font-size: 14px; }
+    body { font-family: 'Noto Sans TC', sans-serif; display:flex; align-items:center; justify-content:center; min-height:100vh; background:#f8fafc; margin:0; }
+    .box { background:#fff; border-radius:16px; padding:2rem 2.5rem; box-shadow:0 4px 24px rgba(0,0,0,.08); text-align:center; max-width:460px; width:100%; }
+    h2 { color:#1e293b; margin:0 0 .5rem; font-size:18px; }
+    p  { color:#64748b; font-size:14px; margin:.3rem 0; }
+    button { margin:.4rem .25rem; padding:.6rem 1.2rem; border:0; border-radius:8px; font-size:14px; cursor:pointer; color:#fff; }
+    .go  { background:#3b82f6; }
+    .del { background:#ef4444; }
+    .old { background:#64748b; }
+    button:disabled { opacity:.5; cursor:not-allowed; }
+    #log { font-size:12px; color:#475569; margin-top:1rem; min-height:2.5rem; white-space:pre-line; }
+    a.btn { display:inline-block; margin-top:1rem; padding:.5rem 1.2rem; background:#16a34a; color:#fff; border-radius:8px; text-decoration:none; font-size:14px; }
   </style>
 </head>
 <body>
   <div class="box">
-    <div id="spinner" class="spinner"></div>
-    <h2 id="title">寫入虛擬用電數據中...</h2>
-    <p id="sub">請勿關閉此頁面</p>
-    <p id="detail" style="font-size:12px;color:#94a3b8;margin-top:0.5rem;"></p>
+    <h2>用電示範資料</h2>
+    <p>產生最近 60 天每日資料，以及今天 0 點到目前的每小時資料（單位 Wh）</p>
+    <button class="go"  id="btnSeed">寫入示範資料</button><br>
+    <button class="del" id="btnClear">清除示範資料</button>
+    <button class="old" id="btnOld">清除舊版 seed 資料</button>
+    <div id="log">準備中…</div>
+    <a class="btn" href="./energy.html">前往能源監控頁面</a>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
-    import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+    import { getFirestore, doc, collection, query, where, getDocs, writeBatch }
+      from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+    import { getAuth, signInAnonymously }
+      from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
 
-    const firebaseConfig = {
+    const app = initializeApp({
       apiKey: "AIzaSyAs6t5RsKjIr0mJEI6gnk579AIcG-_FJ_I",
       authDomain: "smartdorm-3ab79.firebaseapp.com",
       projectId: "smartdorm-3ab79",
       storageBucket: "smartdorm-3ab79.firebasestorage.app",
       messagingSenderId: "240227925869",
       appId: "1:240227925869:web:5a71f95a2f18bef1972464"
-    };
+    });
+    const db = getFirestore(app);
+    const auth = getAuth(app);
 
-    const app = initializeApp(firebaseConfig);
-    const db  = getFirestore(app);
+    const logEl = document.getElementById('log');
+    const log = t => { logEl.textContent = t; };
+    const buttons = ['btnSeed', 'btnClear', 'btnOld'].map(id => document.getElementById(id));
+    const lock = v => buttons.forEach(b => b.disabled = v);
 
-    // ✅ 目前你要測的學號
-    const studentId = '411220413';
-    const room      = '201'; // 想改成實際房號可以改這裡
+    const pad = n => String(n).padStart(2, '0');
+    const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const r3 = v => parseFloat(v.toFixed(3));
 
-    // 給每天總用電：10~26 kWh，10% 機率有尖峰
-    function randomDailyUsage() {
-      const base  = 10 + Math.random() * 12;        // 10~22
-      const spike = Math.random() < 0.1 ? 4+Math.random()*4 : 0; // 偶爾 +4~8
-      return parseFloat((base + spike).toFixed(2));
+    // 每小時用電範圍（Wh），每一小時都大於 0
+    function hourRange(h) {
+      if (h < 7)  return [0.02, 0.06];
+      if (h < 12) return [0.05, 0.15];
+      if (h < 19) return [0.10, 0.30];
+      return [0.15, 0.35];
     }
 
-    // 給每小時：根據每日總量分配（白天較高）
-    function genHourlyUsage(total) {
-      const hours = Array(24).fill(0);
-      let remain = total;
-      for (let h = 0; h < 24; h++) {
-        // 白天 8-22 比例高
-        const weight =
-          (h >= 8 && h <= 11) ? 1.6 :
-          (h >= 12 && h <= 18) ? 2.0 :
-          (h >= 19 && h <= 22) ? 1.4 :
-          0.5;
-        hours[h] = weight;
+    // 產生某一天 0~maxHour 時的每小時用電
+    function genDay(maxHour, dayScale) {
+      const hours = [];
+      for (let h = 0; h <= maxHour; h++) {
+        const [lo, hi] = hourRange(h);
+        hours.push(r3(rand(lo, hi) * dayScale));
       }
-      const sumWeight = hours.reduce((a,b)=>a+b,0);
-      const kwhPerWeight = total / sumWeight;
-      for (let h = 0; h < 24; h++) {
-        let v = hours[h] * kwhPerWeight;
-        // 一點隨機誤差
-        v = v * (0.85 + Math.random()*0.3);
-        hours[h] = parseFloat(v.toFixed(2));
-      }
-      const diff = total - hours.reduce((a,b)=>a+b,0);
-      hours[12] = parseFloat((hours[12] + diff).toFixed(2)); // 把誤差補在中午
       return hours;
     }
 
-    async function main() {
-      const boxSub    = document.getElementById('sub');
-      const boxDetail = document.getElementById('detail');
-
-      const today = new Date();
-      today.setHours(12,0,0,0);
-
-      let count = 0;
-
-      // 先清楚告知要寫什麼
-      boxDetail.textContent = `學號 ${studentId}，建立最近 30 天每日 + 今天 24 小時的用電紀錄`;
-
-      // 最近 30 天，每天一筆 daily（只看日期）
-      for (let i = 29; i >= 0; i--) {
-        const d = new Date(today);
-        d.setDate(today.getDate() - i);
-        const dateStr = d.toISOString().slice(0,10);
-        const docId   = `${studentId}_${dateStr}`;
-
-        const dailyUsage = randomDailyUsage();
-
-        await setDoc(doc(db, 'energy_records', docId), {
-          studentId,
-          room,
-          date:      dateStr,
-          timestamp: d.toISOString(),
-          usage:     dailyUsage
-        }, { merge: true });
-
-        count++;
-        boxSub.textContent = `已寫入每日用電：${count} 筆`;
-      }
-
-      // 今天再補 24 筆「每小時」資料，讓日視圖也有折線
-      const todayStr = today.toISOString().slice(0,10);
-      const todayDaily = randomDailyUsage();
-      const hours = genHourlyUsage(todayDaily);
-
-      let hourCount = 0;
-      for (let h = 0; h < 24; h++) {
-        const date = new Date(today);
-        date.setHours(h, 0, 0, 0);
-        const ts    = date.toISOString();
-        const docId = `${studentId}_${todayStr}_${String(h).padStart(2,'0')}`;
-
-        await setDoc(doc(db, 'energy_records', docId), {
-          studentId,
-          room,
-          date:      todayStr,
-          timestamp: ts,
-          usage:     hours[h],
-          hour:      h
-        });
-
-        hourCount++;
-        boxSub.textContent = `已寫入每日 + 每小時：${count} + ${hourCount} 筆`;
-      }
-
-      document.getElementById('spinner').style.display = 'none';
-      document.getElementById('title').innerHTML =
-        '<span class="done">✅</span><br>虛擬用電數據建立完成';
-      boxSub.innerHTML =
-        `共建立 <strong>${count} 筆每日</strong> + <strong>${24} 筆每小時</strong> 紀錄<br>（學號：${studentId}）`;
-      boxDetail.innerHTML =
-        `<a class="btn" href="./energy.html">前往能源監控頁面</a>`;
+    function dayScale() {
+      const base = rand(0.3, 0.8);
+      return Math.random() < 0.1 ? base * 1.5 : base;   // 偶爾尖峰
     }
 
-    main().catch(err => {
-      document.getElementById('spinner').style.display = 'none';
-      document.getElementById('title').style.color = '#ef4444';
-      document.getElementById('title').textContent = '❌ 寫入失敗';
-      document.getElementById('sub').textContent = err.message;
-    });
+    async function ensureAuth() {
+      try { await signInAnonymously(auth); }
+      catch (e) { console.warn('匿名登入失敗，嘗試直接寫入', e); }
+    }
+
+    async function commitAll(ops) {
+      for (let i = 0; i < ops.length; i += 400) {
+        const batch = writeBatch(db);
+        ops.slice(i, i + 400).forEach(fn => fn(batch));
+        await batch.commit();
+      }
+    }
+
+    async function seed() {
+      lock(true);
+      try {
+        await ensureAuth();
+        const now = new Date();
+        const ops = [];
+        let dailyCount = 0, hourlyCount = 0;
+
+        // 過去 59 天：每天一筆（0~23 時加總）
+        for (let i = 59; i >= 1; i--) {
+          const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+          const dateStr = ymd(d);
+          const total = r3(genDay(23, dayScale()).reduce((a, b) => a + b, 0));
+          ops.push(b => b.set(doc(db, 'energy_records', dateStr), {
+            date: dateStr, usage_wh: total, usage: r3(total / 1000), demo: true
+          }));
+          dailyCount++;
+        }
+
+        // 今天：0 點到「當下這一小時」每小時都有資料
+        const todayStr = ymd(now);
+        const curHour = now.getHours();
+        const scale = dayScale();
+        const hours = genDay(curHour, scale);
+        const frac = Math.max(now.getMinutes() / 60, 0.2);   // 當下這小時依分鐘比例
+        hours[curHour] = r3(hours[curHour] * frac);
+
+        let sum = 0;
+        hours.forEach((wh, h) => {
+          sum += wh;
+          ops.push(b => b.set(doc(db, 'energy_hourly', `${todayStr}_${pad(h)}`), {
+            date: todayStr, hour: h, timestamp: `${todayStr}T${pad(h)}:00:00`,
+            usage_wh: wh, usage: r3(wh / 1000), demo: true
+          }));
+          hourlyCount++;
+        });
+        const total = r3(sum);
+        ops.push(b => b.set(doc(db, 'energy_records', todayStr), {
+          date: todayStr, usage_wh: total, usage: r3(total / 1000), demo: true
+        }));
+        dailyCount++;
+
+        log('寫入中…');
+        await commitAll(ops);
+        log(`完成：每日 ${dailyCount} 筆、今天每小時 ${hourlyCount} 筆（0 時到 ${pad(curHour)} 時）。\n請到能源監控頁重新整理。`);
+      } catch (e) {
+        log('失敗：' + e.message);
+      }
+      lock(false);
+    }
+
+    async function deleteByQuery(colName, field, value) {
+      const snap = await getDocs(query(collection(db, colName), where(field, '==', value)));
+      await commitAll(snap.docs.map(d => b => b.delete(d.ref)));
+      return snap.size;
+    }
+
+    async function clearDemo() {
+      if (!confirm('確定要清除所有標記為示範的資料嗎？ESP32 寫入的真實資料不會被刪除。')) return;
+      lock(true);
+      try {
+        await ensureAuth();
+        const a = await deleteByQuery('energy_records', 'demo', true);
+        const b = await deleteByQuery('energy_hourly', 'demo', true);
+        log(`已清除示範資料：每日 ${a} 筆、每小時 ${b} 筆。`);
+      } catch (e) { log('失敗：' + e.message); }
+      lock(false);
+    }
+
+    async function clearOld() {
+      if (!confirm('確定要清除舊版 seed.html 產生的資料（studentId = 411220413）嗎？')) return;
+      lock(true);
+      try {
+        await ensureAuth();
+        const n = await deleteByQuery('energy_records', 'studentId', '411220413');
+        log(`已清除舊版資料 ${n} 筆。`);
+      } catch (e) { log('失敗：' + e.message); }
+      lock(false);
+    }
+
+    document.getElementById('btnSeed').addEventListener('click', seed);
+    document.getElementById('btnClear').addEventListener('click', clearDemo);
+    document.getElementById('btnOld').addEventListener('click', clearOld);
+    log('準備完成。請先按「清除舊版 seed 資料」，再按「寫入示範資料」。');
   </script>
 </body>
 </html>

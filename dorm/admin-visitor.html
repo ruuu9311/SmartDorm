@@ -3,323 +3,1453 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+
   <title>訪客審核系統 - 管理端</title>
+
+  <link rel="icon" type="image/png" href="./favicon.png?v=2">
+
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  >
+
   <script src="https://unpkg.com/lucide@latest"></script>
+
   <style>
-    body { font-family: 'Noto Sans TC', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    :root {
+      --admin-sidebar: #111827;
+      --admin-header: #172554;
+      --admin-primary: #1A237E;
+      --admin-text: #172033;
+      --admin-muted: #475569;
+      --admin-border: #DCE3ED;
+      --admin-surface: #F8FAFC;
+      --admin-accent: #FFB300;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #FFFFFF;
+      color: var(--admin-text);
+
+      font-family:
+        "Noto Sans TC",
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+
+      font-size: 14px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button,
+    a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      touch-action: manipulation;
+    }
+
+    :focus-visible {
+      outline: 3px solid #6478CE;
+      outline-offset: 3px;
+    }
+
+    /* 側邊欄 */
+    #adminSidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+
+      display: flex;
+      flex-direction: column;
+
+      width: 256px;
+      max-width: 90vw;
+
+      background: var(--admin-sidebar);
+      color: #FFFFFF;
+
+      border-right: 1px solid #253047;
+      box-shadow: 5px 0 18px rgba(15, 23, 42, 0.08);
+
+      transition: transform 220ms ease;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+
+      min-height: 94px;
+      padding: 20px 18px;
+
+      border-bottom: 1px solid #283347;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+
+      width: 42px;
+      height: 42px;
+
+      border: 1px solid #35415A;
+      border-radius: 12px;
+      background: #FFFFFF;
+    }
+
+    .brand-logo img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+
+    .admin-nav {
+      flex: 1;
+      min-height: 0;
+      padding: 18px 12px;
+
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #475569 #111827;
+    }
+
+    .admin-nav a {
+      position: relative;
+
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      min-height: 47px;
+      margin-bottom: 5px;
+      padding: 12px 14px;
+
+      border: 1px solid transparent;
+      border-radius: 10px;
+
+      color: #CBD5E1;
+      font-size: 14px;
+      font-weight: 500;
+
+      transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease;
+    }
+
+    .admin-nav a svg {
+      flex-shrink: 0;
+    }
+
+    .admin-nav a:hover {
+      border-color: #36435C;
+      background: #1E293B;
+      color: #FFFFFF;
+    }
+
+    .admin-nav a[aria-current="page"] {
+      border-color: #46557A;
+      background: #283759;
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    .admin-nav a[aria-current="page"]::before {
+      content: "";
+      position: absolute;
+      left: -1px;
+      top: 12px;
+      bottom: 12px;
+
+      width: 3px;
+      border-radius: 999px;
+      background: var(--admin-accent);
+    }
+
+    .admin-nav a.medical-link {
+      color: #FDA4AF;
+    }
+
+    .admin-nav a.medical-link:hover {
+      border-color: #6B3543;
+      background: #39202B;
+    }
+
+    .sidebar-footer {
+      flex-shrink: 0;
+      padding: 16px 12px;
+      border-top: 1px solid #283347;
+    }
+
+    #logoutBtn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+
+      border-radius: 10px;
+      color: #CBD5E1;
+      font-size: 13px;
+      text-align: left;
+
+      transition: background-color 160ms ease, color 160ms ease;
+    }
+
+    #logoutBtn:hover {
+      background: #39202B;
+      color: #FDA4AF;
+    }
+
+    /* 主內容 */
+    .admin-content {
+      min-height: 100vh;
+      min-width: 0;
+      margin-left: 256px;
+      background: #FFFFFF;
+    }
+
+    .admin-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+
+      display: flex;
+      align-items: center;
+      gap: 14px;
+
+      min-height: 126px;
+      padding: 22px 30px;
+
+      border-bottom: 1px solid #243667;
+      background: var(--admin-header);
+      color: #FFFFFF;
+
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .header-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+
+      width: 38px;
+      height: 38px;
+
+      border: 1px solid #455786;
+      border-radius: 11px;
+      background: #273B6B;
+      color: #FFCB55;
+    }
+
+    .admin-header h1 {
+      margin: 4px 0 0;
+      color: #FFFFFF;
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: 0.02em;
+    }
+
+    .workspace {
+      width: 100%;
+      max-width: 1700px;
+      margin: 0 auto;
+      padding: 26px 30px 36px;
+    }
+
+    .review-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr);
+      align-items: start;
+      gap: 22px;
+    }
+
+    .admin-panel {
+      min-width: 0;
+      overflow: hidden;
+
+      border: 1px solid var(--admin-border);
+      border-radius: 15px;
+
+      background: #FFFFFF;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.035);
+    }
+
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+
+      min-height: 64px;
+      padding: 16px 20px;
+
+      border-bottom: 1px solid var(--admin-border);
+      background: var(--admin-surface);
+
+      color: var(--admin-text);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .panel-heading-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .panel-heading-title svg {
+      color: var(--admin-primary);
+    }
+
+    #pendingCount {
+      flex-shrink: 0;
+      padding: 4px 11px;
+
+      border: 1px solid #D7E0F0;
+      border-radius: 999px;
+
+      background: #EAF0FB;
+      color: var(--admin-primary);
+
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* 待處理清單 */
+    .pending-item {
+      padding: 20px;
+      border-bottom: 1px solid #E8EDF4;
+      transition: background-color 160ms ease;
+    }
+
+    .pending-item:last-child {
+      border-bottom: 0;
+    }
+
+    .pending-item:hover {
+      background: #FCFDFF;
+    }
+
+    .pending-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .pending-person {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .arrival-badge {
+      display: inline-block;
+
+      max-width: 100%;
+      padding: 4px 9px;
+
+      border: 1px solid #D7E0F0;
+      border-radius: 7px;
+
+      background: #F0F4FC;
+      color: #334778;
+
+      font-size: 12px;
+      font-weight: 500;
+
+      overflow-wrap: anywhere;
+    }
+
+    .pending-name {
+      margin-top: 10px;
+
+      color: var(--admin-text);
+      font-size: 20px;
+      font-weight: 700;
+
+      overflow-wrap: anywhere;
+    }
+
+    .pending-host {
+      margin-top: 3px;
+
+      color: var(--admin-muted);
+      font-size: 14px;
+
+      overflow-wrap: anywhere;
+    }
+
+    .pending-actions {
+      display: flex;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .action-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+
+      min-height: 42px;
+      padding: 9px 14px;
+
+      border: 1px solid;
+      border-radius: 9px;
+
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+
+      transition:
+        background-color 160ms ease,
+        border-color 160ms ease;
+    }
+
+    .action-detail {
+      border-color: #D5DEEA;
+      background: #FFFFFF;
+      color: #334155;
+    }
+
+    .action-detail:hover {
+      background: #F1F5F9;
+    }
+
+    .action-approve {
+      border-color: #1A237E;
+      background: #1A237E;
+      color: #FFFFFF;
+    }
+
+    .action-approve:hover {
+      border-color: #11185E;
+      background: #11185E;
+    }
+
+    .action-reject {
+      border-color: #E7CCD3;
+      background: #FFFFFF;
+      color: #A83349;
+    }
+
+    .action-reject:hover {
+      border-color: #D9A7B3;
+      background: #FFF1F4;
+    }
+
+    .reason-box {
+      padding: 12px 14px;
+
+      border: 1px solid #E3E9F1;
+      border-left: 3px solid #BCC9DF;
+      border-radius: 9px;
+
+      background: #F8FAFC;
+    }
+
+    .reason-box p:first-child {
+      margin-bottom: 4px;
+      color: #526176;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .reason-box p:last-child {
+      color: #334155;
+      font-size: 14px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    /* 歷史紀錄 */
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+
+      padding: 16px 18px;
+
+      border-bottom: 1px solid #E8EDF4;
+      background: #FFFFFF;
+
+      cursor: pointer;
+      transition: background-color 160ms ease;
+    }
+
+    .history-item:last-child {
+      border-bottom: 0;
+    }
+
+    .history-item:hover {
+      background: #F8FAFC;
+    }
+
+    .history-person {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .history-name {
+      color: var(--admin-text);
+      font-size: 14px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .history-meta {
+      margin-top: 4px;
+      color: var(--admin-muted);
+      font-size: 12px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .history-status {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .history-approved {
+      background: #E9F6EF;
+      color: #176344;
+    }
+
+    .history-rejected {
+      background: #FDECEF;
+      color: #A12D44;
+    }
+
+    .empty-state {
+      padding: 56px 20px;
+      color: #64748B;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    /* Modal */
+    #visitorModal {
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 520px;
+      max-height: calc(100dvh - 32px);
+
+      overflow-y: auto;
+
+      border: 1px solid #DCE3ED;
+      border-radius: 18px;
+
+      background: #FFFFFF;
+      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-heading {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+
+      padding: 18px 22px;
+
+      border-bottom: 1px solid #DCE3ED;
+      background: var(--admin-header);
+      color: #FFFFFF;
+    }
+
+    .modal-heading h2 {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .modal-heading h2 svg {
+      color: #FFCB55;
+    }
+
+    .modal-close {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+
+      width: 36px;
+      height: 36px;
+
+      border: 1px solid #455786;
+      border-radius: 9px;
+
+      background: #273B6B;
+      color: #FFFFFF;
+    }
+
+    .modal-close:hover {
+      background: #344D82;
+    }
+
+    .modal-body {
+      padding: 22px;
+    }
+
+    .modal-group {
+      padding: 14px 16px;
+      border: 1px solid #E1E7F0;
+      border-radius: 11px;
+      background: #F8FAFC;
+    }
+
+    .modal-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+
+      padding: 6px 0;
+    }
+
+    .modal-label {
+      flex-shrink: 0;
+      color: var(--admin-muted);
+    }
+
+    .modal-value {
+      min-width: 0;
+      color: var(--admin-text);
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    #modalActions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    #modalActions button {
+      min-height: 46px;
+      flex: 1;
+      border-radius: 10px;
+    }
+
+    .mobile-menu-button {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+
+      width: 40px;
+      height: 40px;
+
+      border: 1px solid #455786;
+      border-radius: 10px;
+
+      background: #273B6B;
+      color: #FFFFFF;
+    }
+
+    #sidebarOverlay {
+      display: none;
+    }
+
+    @media (min-width: 1024px) {
+      .history-column {
+        position: sticky;
+        top: 148px;
+      }
+    }
+
+    @media (max-width: 1399px) {
+      .pending-top {
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .pending-actions {
+        width: 100%;
+      }
+
+      .pending-actions button {
+        flex: 1;
+      }
+    }
+
+    @media (max-width: 1199px) {
+      .review-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .history-column {
+        position: static;
+      }
+    }
+
+    @media (max-width: 1023px) {
+      #adminSidebar {
+        transform: translateX(-100%);
+      }
+
+      #adminSidebar.is-open {
+        transform: translateX(0);
+      }
+
+      #sidebarOverlay.is-open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        background: rgba(15, 23, 42, 0.5);
+      }
+
+      .admin-content {
+        margin-left: 0;
+      }
+
+      .mobile-menu-button {
+        display: inline-flex;
+      }
+
+      .admin-header {
+        min-height: 116px;
+        padding: 18px 20px;
+      }
+
+      .workspace {
+        padding: 20px;
+      }
+    }
+
+    @media (max-width: 639px) {
+      .admin-header {
+        align-items: flex-start;
+        gap: 10px;
+        padding: 16px;
+      }
+
+      .admin-header h1 {
+        font-size: 21px;
+      }
+
+      .header-icon {
+        width: 33px;
+        height: 33px;
+      }
+
+      .workspace {
+        padding: 16px;
+      }
+
+      .review-layout {
+        gap: 16px;
+      }
+
+      .panel-heading {
+        min-height: 60px;
+        padding: 14px 16px;
+      }
+
+      .pending-item {
+        padding: 16px;
+      }
+
+      .pending-name {
+        font-size: 19px;
+      }
+
+      .pending-host {
+        font-size: 13px;
+      }
+
+      .pending-actions {
+        gap: 7px;
+      }
+
+      .action-button {
+        min-height: 44px;
+        padding: 9px 10px;
+      }
+
+      .modal-heading {
+        padding: 16px;
+      }
+
+      .modal-body {
+        padding: 16px;
+      }
+
+      .modal-group {
+        padding: 12px;
+      }
+
+      .modal-row {
+        gap: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900">
 
+<body>
   <div class="min-h-screen">
-    <!-- 側邊選單 -->
-    <aside class="fixed inset-y-0 z-40 flex w-64 flex-col bg-slate-950 p-6 text-white shadow-xl">
-      <div class="mb-8 flex items-center gap-3 border-b border-slate-800 pb-5">
-        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-500 to-cyan-400">
-          <i data-lucide="shield-check" class="h-5 w-5"></i>
+
+    <div id="sidebarOverlay"></div>
+
+    <aside id="adminSidebar">
+      <div class="sidebar-brand">
+        <div class="flex min-w-0 items-center gap-3">
+          <div class="brand-logo">
+            <img src="./favicon.png" alt="">
+          </div>
+
+          <div class="min-w-0">
+            <p class="text-[10px] uppercase tracking-[0.15em] text-slate-300">
+              Smart Dormitory
+            </p>
+            <p class="whitespace-nowrap text-lg font-bold">
+              管理端後台
+            </p>
+          </div>
         </div>
-        <div>
-          <p class="text-[11px] uppercase tracking-[0.22em] text-slate-400">Smart Dormitory</p>
-          <p class="text-lg font-bold">管理端後台</p>
-        </div>
+
+        <button
+          id="sidebarClose"
+          type="button"
+          aria-label="關閉選單"
+          class="mobile-menu-button"
+        >
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
       </div>
 
-      <nav class="flex-1 space-y-1 text-sm">
-        <a
-          href="./admin-dashboard.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-        >
+      <nav class="admin-nav">
+        <a href="./admin-dashboard.html">
           <i data-lucide="layout-dashboard" class="h-4 w-4"></i>
           <span>數據概覽</span>
         </a>
 
-        <a
-          href="./admin-students.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-        >
+        <a href="./admin-students.html">
           <i data-lucide="users" class="h-4 w-4"></i>
           <span>學生名單管理</span>
         </a>
 
-        <a
-          href="./admin-face-records.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-        >
+        <a href="./admin-face-records.html">
           <i data-lucide="scan-face" class="h-4 w-4"></i>
           <span>人臉識別紀錄</span>
         </a>
 
-        <a
-          href="./admin-package.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-        >
+        <a href="./admin-package.html">
           <i data-lucide="package" class="h-4 w-4"></i>
           <span>包裹入庫登記</span>
         </a>
 
-        <a
-          href="./admin-visitor.html"
-          aria-current="page"
-          class="flex items-center gap-3 rounded-xl bg-slate-800 px-4 py-3 font-semibold text-white ring-1 ring-slate-700"
-        >
+        <a href="./admin-visitor.html" aria-current="page">
           <i data-lucide="user-plus" class="h-4 w-4"></i>
           <span>訪客申請審核</span>
         </a>
 
-        <a
-          href="./admin-maintenance.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-        >
+        <a href="./admin-maintenance.html">
           <i data-lucide="wrench" class="h-4 w-4"></i>
           <span>設備報修處理</span>
         </a>
 
-        <a
-          href="./admin-medical.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-red-400 transition hover:bg-red-900/40"
-        >
+        <a href="./admin-medical.html" class="medical-link">
           <i data-lucide="ambulance" class="h-4 w-4"></i>
           <span>緊急醫療監控</span>
         </a>
       </nav>
 
-      <button
-        id="logoutBtn"
-        type="button"
-        class="mt-6 flex items-center gap-3 border-t border-slate-800 px-4 pt-4 text-xs text-slate-500 hover:text-red-400"
-      >
-        <i data-lucide="log-out" class="h-4 w-4"></i>
-        <span>安全登出</span>
-      </button>
+      <div class="sidebar-footer">
+        <button id="logoutBtn" type="button">
+          <i data-lucide="log-out" class="h-4 w-4"></i>
+          <span>安全登出</span>
+        </button>
+      </div>
     </aside>
 
-    <!-- 主內容 -->
-    <main class="ml-64 p-6 lg:p-10">
-      <header class="mb-8">
-        <p class="text-xs uppercase tracking-[0.2em] text-slate-400">Visitor Approval</p>
-        <h1 class="mt-1 flex items-center gap-2 text-3xl font-bold">
-          <i data-lucide="user-check" class="h-7 w-7 text-purple-600"></i> 訪客申請審核
-        </h1>
-        <p class="mt-2 text-sm text-slate-500">即時處理學生提出的訪客進入申請</p>
+    <div id="adminContent" class="admin-content">
+
+      <header class="admin-header">
+        <button
+          id="sidebarOpen"
+          type="button"
+          aria-label="開啟選單"
+          aria-controls="adminSidebar"
+          aria-expanded="false"
+          class="mobile-menu-button"
+        >
+          <i data-lucide="menu" class="h-5 w-5"></i>
+        </button>
+
+        <div class="min-w-0">
+          <p class="text-[10px] uppercase tracking-[0.2em] text-slate-300 sm:text-xs">
+            Visitor Approval
+          </p>
+
+          <div class="mt-2 flex items-center gap-3">
+            <div class="header-icon">
+              <i data-lucide="user-check" class="h-5 w-5"></i>
+            </div>
+
+            <h1>訪客申請審核</h1>
+          </div>
+
+          <p class="mt-2 text-xs text-slate-200 sm:text-sm">
+            即時處理學生提出的訪客進入申請
+          </p>
+        </div>
       </header>
 
-      <div class="grid grid-cols-1 gap-8 xl:grid-cols-3">
-        <div class="xl:col-span-2">
-          <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-            <div class="flex items-center justify-between border-b bg-slate-50 p-5">
-              <span class="font-bold text-slate-700">待處理申請</span>
-              <span id="pendingCount" class="rounded-full bg-purple-100 px-3 py-1 text-xs font-bold text-purple-700">0 件</span>
-            </div>
-            <div id="pendingList" class="divide-y divide-slate-100">
-              <div class="p-20 text-center text-slate-400">正在同步申請資料...</div>
-            </div>
-          </div>
-        </div>
+      <main class="workspace">
+        <div class="review-layout">
 
-        <div class="xl:col-span-1">
-          <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-            <div class="border-b bg-slate-50 p-5 font-bold text-slate-700">最近審核紀錄</div>
-            <div id="historyList" class="divide-y divide-slate-50 text-sm"></div>
-          </div>
-        </div>
-      </div>
-    </main>
-  </div>
+          <div class="min-w-0">
+            <section class="admin-panel">
+              <div class="panel-heading">
+                <div class="panel-heading-title">
+                  <i data-lucide="clipboard-list" class="h-4 w-4"></i>
+                  <span>待處理申請</span>
+                </div>
 
-  <!-- 訪客詳細資料 Modal -->
-  <div id="visitorModal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 relative">
-      <button onclick="closeModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 transition-colors">
-        <i data-lucide="x" class="w-5 h-5"></i>
-      </button>
-      <h2 class="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
-        <i data-lucide="user" class="text-purple-500 w-5 h-5"></i> 訪客詳細資料
-      </h2>
-      <div id="modalContent" class="space-y-4 text-sm"></div>
-      <div id="modalActions" class="mt-6 flex gap-3"></div>
+                <span id="pendingCount">0 件</span>
+              </div>
+
+              <div id="pendingList">
+                <div class="empty-state">正在同步申請資料...</div>
+              </div>
+            </section>
+          </div>
+
+          <div class="history-column min-w-0">
+            <section class="admin-panel">
+              <div class="panel-heading">
+                <div class="panel-heading-title">
+                  <i data-lucide="history" class="h-4 w-4"></i>
+                  <span>最近審核紀錄</span>
+                </div>
+              </div>
+
+              <div id="historyList"></div>
+            </section>
+          </div>
+
+        </div>
+      </main>
     </div>
   </div>
 
-  <audio id="alarmAudio" src="https://assets.mixkit.co/active_storage/sfx/995/995-preview.mp3" preload="auto"></audio>
+  <div
+    id="visitorModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="visitorModalTitle"
+    class="fixed inset-0 z-50 hidden flex items-center justify-center p-4"
+  >
+    <div class="modal-panel">
+      <div class="modal-heading">
+        <h2 id="visitorModalTitle">
+          <i data-lucide="user" class="h-5 w-5"></i>
+          訪客詳細資料
+        </h2>
+
+        <button
+          type="button"
+          onclick="closeModal()"
+          aria-label="關閉"
+          class="modal-close"
+        >
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div id="modalContent" class="space-y-3 text-sm"></div>
+        <div id="modalActions"></div>
+      </div>
+    </div>
+  </div>
+
+  <audio
+    id="alarmAudio"
+    src="https://assets.mixkit.co/active_storage/sfx/995/995-preview.mp3"
+    preload="auto"
+  ></audio>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
-    import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
-    import { getFirestore, collection, doc, onSnapshot, updateDoc, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+    import {
+      initializeApp
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
 
-    const firebaseConfig = { 
-      apiKey: "AIzaSyAs6t5RsKjIr0mJEI6gnk579AIcG-_FJ_I", 
-      authDomain: "smartdorm-3ab79.firebaseapp.com", 
-      projectId: "smartdorm-3ab79", 
-      storageBucket: "smartdorm-3ab79.firebasestorage.app", 
-      messagingSenderId: "240227925869", 
-      appId: "1:240227925869:web:5a71f95a2f18bef1972464" 
+    import {
+      getAuth,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+
+    import {
+      getFirestore,
+      collection,
+      doc,
+      onSnapshot,
+      updateDoc,
+      query,
+      where,
+      orderBy
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAs6t5RsKjIr0mJEI6gnk579AIcG-_FJ_I",
+      authDomain: "smartdorm-3ab79.firebaseapp.com",
+      projectId: "smartdorm-3ab79",
+      storageBucket: "smartdorm-3ab79.firebasestorage.app",
+      messagingSenderId: "240227925869",
+      appId: "1:240227925869:web:5a71f95a2f18bef1972464"
     };
+
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const auth = getAuth(app);
 
-    // 1. 權限檢查
-    if (localStorage.getItem('userRole') !== 'admin') window.location.href = './login.html';
+    // 權限檢查
+    if (localStorage.getItem("userRole") !== "admin") {
+      window.location.href = "./login.html";
+    }
 
-    // 2. 全域緊急醫療監聽
-    const alarm = document.getElementById('alarmAudio');
-    onSnapshot(query(collection(db, 'medical'), where('status', '==', 'processing')), snap => {
-      if (!snap.empty) {
-        alarm.play().catch(() => {});
-        const data = snap.docs[0].data();
-        if(confirm(`🚨 【緊急求助】\n\n房號：${data.room}\n姓名：${data.name}\n\n是否立即前往處理？`)) window.location.href = './admin-medical.html';
+    // 手機選單
+    const sidebar = document.getElementById("adminSidebar");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+    const sidebarOpen = document.getElementById("sidebarOpen");
+    const sidebarClose = document.getElementById("sidebarClose");
+    const adminContent = document.getElementById("adminContent");
+    const desktop = window.matchMedia("(min-width: 1024px)");
+
+    let menuOpen = false;
+
+    function syncSidebar() {
+      const mobile = !desktop.matches;
+
+      sidebar.classList.toggle("is-open", mobile && menuOpen);
+      sidebarOverlay.classList.toggle("is-open", mobile && menuOpen);
+
+      document.body.style.overflow =
+        mobile && menuOpen ? "hidden" : "";
+
+      sidebar.inert = mobile && !menuOpen;
+      adminContent.inert = mobile && menuOpen;
+
+      sidebarOpen.setAttribute(
+        "aria-expanded",
+        String(mobile && menuOpen)
+      );
+    }
+
+    function closeSidebar(restoreFocus = true) {
+      const wasOpen = menuOpen;
+
+      menuOpen = false;
+      syncSidebar();
+
+      if (restoreFocus && wasOpen && !desktop.matches) {
+        sidebarOpen.focus();
+      }
+    }
+
+    sidebarOpen.addEventListener("click", () => {
+      menuOpen = true;
+      syncSidebar();
+      sidebarClose.focus();
+    });
+
+    sidebarClose.addEventListener("click", () => closeSidebar());
+    sidebarOverlay.addEventListener("click", () => closeSidebar());
+
+    document.querySelectorAll(".admin-nav a").forEach(link => {
+      link.addEventListener("click", () => closeSidebar(false));
+    });
+
+    desktop.addEventListener("change", () => closeSidebar(false));
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        if (!document.getElementById("visitorModal").classList.contains("hidden")) {
+          window.closeModal();
+        } else {
+          closeSidebar();
+        }
       }
     });
 
-    // 3. 監聽待審核名單 (status == pending)
-    onSnapshot(query(collection(db, 'visitor'), where('status', '==', 'pending')), snap => {
-      const list = document.getElementById('pendingList');
-      document.getElementById('pendingCount').innerText = `${snap.size} 件`;
+    syncSidebar();
 
-      const sorted = snap.docs.sort((a, b) => {
-        const ta = a.data().timestamp?.toMillis?.() || 0;
-        const tb = b.data().timestamp?.toMillis?.() || 0;
-        return tb - ta;
-      });
-      list.innerHTML = sorted.map(d => {
-        const v = d.data();
-        return `
-          <div class="p-6 hover:bg-slate-50 transition-all">
-            <div class="flex justify-between items-start mb-4">
-              <div>
-                <span class="text-xs font-bold text-purple-600 bg-purple-50 px-2 py-1 rounded">預計抵達：${v.date} ${v.visitTime}</span>
-                <h3 class="text-xl font-bold text-slate-800 mt-2">${v.visitorName}</h3>
-                <p class="text-sm text-slate-500">拜訪對象：${v.hostName} (房號：${v.room})</p>
-              </div>
-              <div class="flex gap-2 flex-wrap justify-end">
-                <button onclick="showDetail({visitorName:'${v.visitorName}',phone:'${v.phone||""}',idLast4:'${v.idLast4||""}',hostName:'${v.hostName}',room:'${v.room}',date:'${v.date}',visitTime:'${v.visitTime}',reason:'${(v.reason||"").replace(/'/g,"")}',status:'${v.status}',auditTime:'${v.auditTime||""}',id:'${d.id}'})" class="bg-slate-100 text-slate-500 px-4 py-2 rounded-xl font-bold hover:bg-slate-200 transition-all text-sm">詳細</button>
-                <button onclick="auditVisitor('${d.id}', 'approved')" class="bg-blue-600 text-white px-5 py-2 rounded-xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-100 transition-all">核准</button>
-                <button onclick="auditVisitor('${d.id}', 'rejected')" class="bg-slate-100 text-slate-500 px-5 py-2 rounded-xl font-bold hover:bg-red-50 hover:text-red-600 transition-all">拒絕</button>
-              </div>
-            </div>
-            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
-              <p class="text-xs text-slate-400 mb-1">拜訪事由</p>
-              <p class="text-sm text-slate-600 italic">${v.reason || '未提供事由'}</p>
-            </div>
-          </div>
-        `;
-      }).join('') || '<div class="p-20 text-center text-slate-400 italic">目前沒有待審核的訪客申請</div>';
-      lucide.createIcons();
-    });
+    // 全域緊急醫療監聽
+    const alarm = document.getElementById("alarmAudio");
 
-    // 4. 監聽最近紀錄 (最近審核過的 10 筆)
-    onSnapshot(query(collection(db, 'visitor'), where('status', 'in', ['approved', 'rejected'])), snap => {
-      const list = document.getElementById('historyList');
-      const sortedH = snap.docs.sort((a, b) => {
-        const ta = a.data().timestamp?.toMillis?.() || 0;
-        const tb = b.data().timestamp?.toMillis?.() || 0;
-        return tb - ta;
-      });
-      list.innerHTML = sortedH.slice(0, 10).map(d => {
-        const v = d.data();
-        const isApprove = v.status === 'approved';
-        return `
-          <div class="p-4 bg-white flex justify-between items-center cursor-pointer hover:bg-slate-50 transition-colors" onclick='showDetail(${JSON.stringify({...v, id: d.id})})'>
-            <div>
-              <p class="font-medium text-slate-700">${v.visitorName}</p>
-              <p class="text-[10px] text-slate-400">對象：${v.hostName}｜${v.date || ''}</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold ${isApprove ? 'text-emerald-500' : 'text-red-400'}">
-                ${isApprove ? '已核准' : '已拒絕'}
-              </span>
-              <i data-lucide="chevron-right" class="w-3 h-3 text-slate-300"></i>
-            </div>
-          </div>
-        `;
-      }).join('') || '<div class="p-10 text-center text-slate-300">無歷史紀錄</div>';
-      lucide.createIcons();
-    });
+    onSnapshot(
+      query(
+        collection(db, "medical"),
+        where("status", "==", "processing")
+      ),
+      snap => {
+        if (!snap.empty) {
+          alarm.play().catch(() => {});
 
-    // 5. 審核功能
-    window.auditVisitor = async (id, result) => {
-      const actionText = result === 'approved' ? '核准進入' : '拒絕此申請';
-      if(confirm(`確定要 ${actionText} 嗎？`)) {
-        await updateDoc(doc(db, 'visitor', id), {
-          status: result,
-          auditTime: new Date().toLocaleString('zh-TW')
+          const data = snap.docs[0].data();
+
+          if (
+            confirm(
+              `🚨 【緊急求助】\n\n房號：${data.room}\n姓名：${data.name}\n\n是否立即前往處理？`
+            )
+          ) {
+            window.location.href = "./admin-medical.html";
+          }
+        }
+      }
+    );
+
+    // 待審核名單
+    onSnapshot(
+      query(
+        collection(db, "visitor"),
+        where("status", "==", "pending")
+      ),
+      snap => {
+        const list = document.getElementById("pendingList");
+
+        document.getElementById("pendingCount").innerText =
+          `${snap.size} 件`;
+
+        const sorted = snap.docs.sort((a, b) => {
+          const ta = a.data().timestamp?.toMillis?.() || 0;
+          const tb = b.data().timestamp?.toMillis?.() || 0;
+
+          return tb - ta;
         });
+
+        list.innerHTML = sorted.map(d => {
+          const v = d.data();
+
+          return `
+            <div class="pending-item">
+              <div class="pending-top">
+                <div class="pending-person">
+                  <span class="arrival-badge">
+                    預計抵達：${v.date} ${v.visitTime}
+                  </span>
+
+                  <h3 class="pending-name">${v.visitorName}</h3>
+
+                  <p class="pending-host">
+                    拜訪對象：${v.hostName} (房號：${v.room})
+                  </p>
+                </div>
+
+                <div class="pending-actions">
+                  <button
+                    onclick="showDetail({visitorName:'${v.visitorName}',phone:'${v.phone || ""}',idLast4:'${v.idLast4 || ""}',hostName:'${v.hostName}',room:'${v.room}',date:'${v.date}',visitTime:'${v.visitTime}',reason:'${(v.reason || "").replace(/'/g, "")}',status:'${v.status}',auditTime:'${v.auditTime || ""}',id:'${d.id}'})"
+                    class="action-button action-detail"
+                  >
+                    詳細
+                  </button>
+
+                  <button
+                    onclick="auditVisitor('${d.id}', 'approved')"
+                    class="action-button action-approve"
+                  >
+                    核准
+                  </button>
+
+                  <button
+                    onclick="auditVisitor('${d.id}', 'rejected')"
+                    class="action-button action-reject"
+                  >
+                    拒絕
+                  </button>
+                </div>
+              </div>
+
+              <div class="reason-box">
+                <p>拜訪事由</p>
+                <p>${v.reason || "未提供事由"}</p>
+              </div>
+            </div>
+          `;
+        }).join("") || `
+          <div class="empty-state">
+            目前沒有待審核的訪客申請
+          </div>
+        `;
+
+        lucide.createIcons();
+      }
+    );
+
+    // 最近審核紀錄
+    onSnapshot(
+      query(
+        collection(db, "visitor"),
+        where("status", "in", ["approved", "rejected"])
+      ),
+      snap => {
+        const list = document.getElementById("historyList");
+
+        const sortedH = snap.docs.sort((a, b) => {
+          const ta = a.data().timestamp?.toMillis?.() || 0;
+          const tb = b.data().timestamp?.toMillis?.() || 0;
+
+          return tb - ta;
+        });
+
+        list.innerHTML = sortedH.slice(0, 10).map(d => {
+          const v = d.data();
+          const isApprove = v.status === "approved";
+
+          return `
+            <div
+              class="history-item"
+              onclick='showDetail(${JSON.stringify({ ...v, id: d.id })})'
+            >
+              <div class="history-person">
+                <p class="history-name">${v.visitorName}</p>
+
+                <p class="history-meta">
+                  對象：${v.hostName}｜${v.date || ""}
+                </p>
+              </div>
+
+              <div class="flex shrink-0 items-center gap-2">
+                <span class="history-status ${
+                  isApprove
+                    ? "history-approved"
+                    : "history-rejected"
+                }">
+                  ${isApprove ? "已核准" : "已拒絕"}
+                </span>
+
+                <i
+                  data-lucide="chevron-right"
+                  class="h-4 w-4 text-slate-400"
+                ></i>
+              </div>
+            </div>
+          `;
+        }).join("") || `
+          <div class="empty-state">無歷史紀錄</div>
+        `;
+
+        lucide.createIcons();
+      }
+    );
+
+    // 審核功能
+    window.auditVisitor = async (id, result) => {
+      const actionText =
+        result === "approved" ? "核准進入" : "拒絕此申請";
+
+      if (confirm(`確定要 ${actionText} 嗎？`)) {
+        await updateDoc(
+          doc(db, "visitor", id),
+          {
+            status: result,
+            auditTime: new Date().toLocaleString("zh-TW")
+          }
+        );
       }
     };
 
-    // 顯示詳細資料 Modal
-    window.showDetail = (v) => {
-      const isApprove = v.status === 'approved';
-      const isPending = v.status === 'pending';
-      document.getElementById('modalContent').innerHTML = `
-        <div class="bg-purple-50 rounded-2xl p-4 space-y-2">
-          <div class="flex justify-between">
-            <span class="text-slate-400">訪客姓名</span>
-            <span class="font-bold text-slate-800">${v.visitorName || '-'}</span>
+    // 訪客詳細資料
+    window.showDetail = v => {
+      const isApprove = v.status === "approved";
+      const isPending = v.status === "pending";
+
+      document.getElementById("modalContent").innerHTML = `
+        <div class="modal-group">
+          <div class="modal-row">
+            <span class="modal-label">訪客姓名</span>
+            <span class="modal-value font-bold">
+              ${v.visitorName || "-"}
+            </span>
           </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">聯絡電話</span>
-            <span class="font-medium text-slate-700">${v.phone || '-'}</span>
+
+          <div class="modal-row">
+            <span class="modal-label">聯絡電話</span>
+            <span class="modal-value font-medium">
+              ${v.phone || "-"}
+            </span>
           </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">身分證末四碼</span>
-            <span class="font-medium text-slate-700">${v.idLast4 || '-'}</span>
-          </div>
-        </div>
-        <div class="bg-slate-50 rounded-2xl p-4 space-y-2">
-          <div class="flex justify-between">
-            <span class="text-slate-400">拜訪對象</span>
-            <span class="font-medium text-slate-700">${v.hostName || '-'}</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">房號</span>
-            <span class="font-medium text-slate-700">${v.room || '-'}</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">預計抵達</span>
-            <span class="font-medium text-slate-700">${v.date || '-'} ${v.visitTime || ''}</span>
+
+          <div class="modal-row">
+            <span class="modal-label">身分證末四碼</span>
+            <span class="modal-value font-medium">
+              ${v.idLast4 || "-"}
+            </span>
           </div>
         </div>
-        <div class="bg-slate-50 rounded-2xl p-4">
-          <p class="text-slate-400 mb-1">拜訪事由</p>
-          <p class="text-slate-700 italic">${v.reason || '未提供事由'}</p>
+
+        <div class="modal-group">
+          <div class="modal-row">
+            <span class="modal-label">拜訪對象</span>
+            <span class="modal-value font-medium">
+              ${v.hostName || "-"}
+            </span>
+          </div>
+
+          <div class="modal-row">
+            <span class="modal-label">房號</span>
+            <span class="modal-value font-medium">
+              ${v.room || "-"}
+            </span>
+          </div>
+
+          <div class="modal-row">
+            <span class="modal-label">預計抵達</span>
+            <span class="modal-value font-medium">
+              ${v.date || "-"} ${v.visitTime || ""}
+            </span>
+          </div>
         </div>
-        <div class="flex justify-between items-center px-1">
-          <span class="text-slate-400">審核狀態</span>
-          <span class="font-bold px-3 py-1 rounded-full text-xs ${isPending ? 'bg-yellow-100 text-yellow-700' : isApprove ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-600'}">
-            ${isPending ? '待審核' : isApprove ? '已核准' : '已拒絕'}
+
+        <div class="modal-group">
+          <p class="mb-2 text-slate-600">拜訪事由</p>
+          <p class="break-words text-slate-800">
+            ${v.reason || "未提供事由"}
+          </p>
+        </div>
+
+        <div class="modal-row px-1">
+          <span class="modal-label">審核狀態</span>
+
+          <span class="rounded-full px-3 py-1 text-xs font-bold ${
+            isPending
+              ? "bg-amber-100 text-amber-800"
+              : isApprove
+                ? "bg-emerald-100 text-emerald-800"
+                : "bg-red-100 text-red-800"
+          }">
+            ${isPending ? "待審核" : isApprove ? "已核准" : "已拒絕"}
           </span>
         </div>
-        ${v.auditTime ? `<div class="flex justify-between items-center px-1"><span class="text-slate-400">審核時間</span><span class="text-slate-600 text-xs">${v.auditTime}</span></div>` : ''}
+
+        ${v.auditTime ? `
+          <div class="modal-row px-1">
+            <span class="modal-label">審核時間</span>
+
+            <span class="modal-value text-xs">
+              ${v.auditTime}
+            </span>
+          </div>
+        ` : ""}
       `;
-      // 若是待審核，在 modal 也可直接核准/拒絕
-      document.getElementById('modalActions').innerHTML = isPending && v.id ? `
-        <button onclick="auditVisitor('${v.id}','approved');closeModal()" class="flex-1 bg-blue-600 text-white py-3 rounded-2xl font-bold hover:bg-blue-700 transition-all">核准</button>
-        <button onclick="auditVisitor('${v.id}','rejected');closeModal()" class="flex-1 bg-slate-100 text-slate-600 py-3 rounded-2xl font-bold hover:bg-red-50 hover:text-red-600 transition-all">拒絕</button>
-      ` : `<button onclick="closeModal()" class="flex-1 bg-slate-100 text-slate-600 py-3 rounded-2xl font-bold hover:bg-slate-200 transition-all">關閉</button>`;
-      document.getElementById('visitorModal').classList.remove('hidden');
+
+      document.getElementById("modalActions").innerHTML =
+        isPending && v.id
+          ? `
+            <button
+              onclick="auditVisitor('${v.id}','approved');closeModal()"
+              class="action-button action-approve"
+            >
+              核准
+            </button>
+
+            <button
+              onclick="auditVisitor('${v.id}','rejected');closeModal()"
+              class="action-button action-reject"
+            >
+              拒絕
+            </button>
+          `
+          : `
+            <button
+              onclick="closeModal()"
+              class="action-button action-detail"
+            >
+              關閉
+            </button>
+          `;
+
+      document.getElementById("visitorModal")
+        .classList.remove("hidden");
+
+      document.body.style.overflow = "hidden";
+
       lucide.createIcons();
     };
 
     window.closeModal = () => {
-      document.getElementById('visitorModal').classList.add('hidden');
+      document.getElementById("visitorModal")
+        .classList.add("hidden");
+
+      document.body.style.overflow =
+        menuOpen && !desktop.matches ? "hidden" : "";
     };
 
-    // 點擊背景關閉 Modal
-    document.getElementById('visitorModal').addEventListener('click', (e) => {
-      if (e.target === e.currentTarget) closeModal();
-    });
+    document.getElementById("visitorModal")
+      .addEventListener("click", event => {
+        if (event.target === event.currentTarget) {
+          window.closeModal();
+        }
+      });
 
-    // 登出（同時登出 Firebase 管理員驗證）
-    document.getElementById('logoutBtn').onclick = async () => {
+    // 登出
+    document.getElementById("logoutBtn").onclick = async () => {
       try {
         await signOut(auth);
       } finally {
         localStorage.clear();
-        window.location.href = './login.html';
+        window.location.href = "./login.html";
       }
     };
 

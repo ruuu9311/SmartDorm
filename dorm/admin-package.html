@@ -3,298 +3,2360 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+
   <title>包裹管理系統 - 管理端</title>
+
+  <link rel="icon" type="image/png" href="./favicon.png?v=2">
+
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  >
+
   <script src="https://unpkg.com/lucide@latest"></script>
+
   <style>
-    body { font-family: 'Noto Sans TC', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    :root {
+      --sidebar: #111827;
+      --header: #172554;
+      --primary: #1A237E;
+      --text: #172033;
+      --muted: #475569;
+      --border: #DCE3ED;
+      --surface: #F8FAFC;
+      --accent: #FFB300;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #FFFFFF;
+      color: var(--text);
+      font-family:
+        "Noto Sans TC",
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+      font-size: 14px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button,
+    a,
+    input,
+    select {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      touch-action: manipulation;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    :focus-visible {
+      outline: 3px solid #6478CE;
+      outline-offset: 3px;
+    }
+
+    /* 側邊選單 */
+    #adminSidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      width: 256px;
+      max-width: 90vw;
+      border-right: 1px solid #253047;
+      background: var(--sidebar);
+      color: #FFFFFF;
+      box-shadow: 5px 0 18px rgba(15, 23, 42, 0.08);
+      transition: transform 220ms ease;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 94px;
+      padding: 20px 18px;
+      border-bottom: 1px solid #283347;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 42px;
+      height: 42px;
+      border: 1px solid #35415A;
+      border-radius: 12px;
+      background: #FFFFFF;
+    }
+
+    .brand-logo img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+
+    .admin-nav {
+      flex: 1;
+      min-height: 0;
+      padding: 18px 12px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #475569 #111827;
+    }
+
+    .admin-nav a {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 47px;
+      margin-bottom: 5px;
+      padding: 12px 14px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: #CBD5E1;
+      font-size: 14px;
+      font-weight: 500;
+      transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease;
+    }
+
+    .admin-nav a svg {
+      flex-shrink: 0;
+    }
+
+    .admin-nav a:hover {
+      border-color: #36435C;
+      background: #1E293B;
+      color: #FFFFFF;
+    }
+
+    .admin-nav a[aria-current="page"] {
+      border-color: #46557A;
+      background: #283759;
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    .admin-nav a[aria-current="page"]::before {
+      content: "";
+      position: absolute;
+      left: -1px;
+      top: 12px;
+      bottom: 12px;
+      width: 3px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .admin-nav a.medical-link {
+      color: #FDA4AF;
+    }
+
+    .admin-nav a.medical-link:hover {
+      border-color: #6B3543;
+      background: #39202B;
+    }
+
+    .sidebar-footer {
+      flex-shrink: 0;
+      padding: 16px 12px;
+      border-top: 1px solid #283347;
+    }
+
+    #logoutBtn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: #CBD5E1;
+      font-size: 13px;
+      text-align: left;
+      transition: background-color 160ms ease, color 160ms ease;
+    }
+
+    #logoutBtn:hover {
+      background: #39202B;
+      color: #FDA4AF;
+    }
+
+    /* 工作區 */
+    .admin-content {
+      min-height: 100vh;
+      min-width: 0;
+      margin-left: 256px;
+      background: #FFFFFF;
+    }
+
+    .admin-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 126px;
+      padding: 22px 30px;
+      border-bottom: 1px solid #243667;
+      background: var(--header);
+      color: #FFFFFF;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .header-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border: 1px solid #455786;
+      border-radius: 11px;
+      background: #273B6B;
+      color: #FFCB55;
+    }
+
+    .admin-header h1 {
+      margin: 0;
+      color: #FFFFFF;
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: 0.02em;
+    }
+
+    .workspace {
+      width: 100%;
+      max-width: 1700px;
+      margin: 0 auto;
+      padding: 26px 30px 36px;
+    }
+
+    .top-layout {
+      display: grid;
+      grid-template-columns: minmax(300px, 0.85fr) minmax(0, 1.35fr);
+      align-items: start;
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+
+    .admin-panel {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: #FFFFFF;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.035);
+    }
+
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 64px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .panel-heading-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .panel-heading-title svg {
+      flex-shrink: 0;
+      color: var(--primary);
+    }
+
+    .panel-body {
+      padding: 20px;
+    }
+
+    /* 表單 */
+    .field-label {
+      display: block;
+      margin-bottom: 6px;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .admin-input {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 1px solid #C7D2E1;
+      border-radius: 10px;
+      background: #FFFFFF;
+      color: var(--text);
+      outline: none;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .admin-input::placeholder {
+      color: #7C8AA0;
+    }
+
+    .admin-input:hover:not([readonly]):not(:disabled) {
+      border-color: #94A3B8;
+    }
+
+    .admin-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(26, 35, 126, 0.1);
+    }
+
+    .admin-input[readonly],
+    .admin-input:disabled {
+      background: #F1F5F9;
+      color: #526176;
+    }
+
+    .admin-input[readonly] {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .name-field {
+      position: relative;
+    }
+
+    .name-input {
+      min-height: 50px;
+      padding-right: 90px;
+    }
+
+    .confirm-recipient-button {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      bottom: 6px;
+      min-width: 70px;
+      padding: 0 12px;
+      border: 1px solid var(--primary);
+      border-radius: 7px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .confirm-recipient-button.is-confirmed {
+      border-color: #176344;
+      background: #176344;
+    }
+
+    .recipient-status {
+      min-height: 22px;
+      margin-top: 7px;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #64748B;
+    }
+
+    .recipient-status[data-tone="success"] {
+      color: #176344;
+    }
+
+    .recipient-status[data-tone="error"] {
+      color: #B42318;
+    }
+
+    .primary-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 18px;
+      border: 1px solid var(--primary);
+      border-radius: 10px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      transition: background-color 160ms ease;
+    }
+
+    .primary-action:hover:not(:disabled) {
+      background: #11185E;
+    }
+
+    /* 搜尋與數量 */
+    .search-area {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: #FFFFFF;
+    }
+
+    .search-field {
+      position: relative;
+    }
+
+    .search-icon {
+      position: absolute;
+      inset: 0 auto 0 12px;
+      display: flex;
+      align-items: center;
+      color: #64748B;
+      pointer-events: none;
+    }
+
+    .search-input {
+      padding-left: 38px;
+    }
+
+    .count-badge {
+      flex-shrink: 0;
+      padding: 4px 11px;
+      border: 1px solid #EAD7A2;
+      border-radius: 999px;
+      background: #FFF4D6;
+      color: #855400;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .history-count {
+      border-color: #D0E7DA;
+      background: #EDF8F2;
+      color: #176344;
+    }
+
+    /* 待領包裹 */
+    .waiting-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px;
+      border-bottom: 1px solid #E8EDF4;
+      background: #FFFFFF;
+      transition: background-color 160ms ease;
+    }
+
+    .waiting-item:last-child {
+      border-bottom: 0;
+    }
+
+    .waiting-item:hover {
+      background: #F8FAFC;
+    }
+
+    .package-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .recipient-name {
+      color: var(--primary);
+      font-size: 17px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .room-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border: 1px solid #DBE3F3;
+      border-radius: 7px;
+      background: #EFF3FB;
+      color: #334478;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .package-detail {
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .package-time {
+      margin-top: 5px;
+      color: #64748B;
+      font-size: 12px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .pickup-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      min-height: 43px;
+      padding: 10px 14px;
+      border: 1px solid #BDDCCB;
+      border-radius: 9px;
+      background: #EDF8F2;
+      color: #176344;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease;
+    }
+
+    .pickup-button:hover:not(:disabled) {
+      border-color: #176344;
+      background: #176344;
+      color: #FFFFFF;
+    }
+
+    /* 領取紀錄 */
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    .history-table {
+      width: 100%;
+      min-width: 700px;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .history-table th {
+      padding: 13px 20px;
+      border-bottom: 1px solid var(--border);
+      background: #F8FAFC;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .history-table td {
+      padding: 16px 20px;
+      border-bottom: 1px solid #E8EDF4;
+      color: #334155;
+      vertical-align: middle;
+    }
+
+    .history-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .history-table tbody tr:hover {
+      background: #F8FAFC;
+    }
+
+    .history-table .history-name {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .history-table .pickup-time {
+      color: #176344;
+    }
+
+    .history-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: #F8FAFC;
+      color: #64748B;
+      font-size: 12px;
+    }
+
+    .page-button {
+      min-height: 34px;
+      padding: 5px 12px;
+      border: 1px solid #CBD5E1;
+      border-radius: 7px;
+      background: #FFFFFF;
+      color: #334155;
+      font-size: 12px;
+    }
+
+    .page-button:hover:not(:disabled) {
+      background: #EFF3FB;
+    }
+
+    .empty-state {
+      padding: 44px 20px;
+      color: #64748B;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    /* 手機選單 */
+    .mobile-menu-button {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border: 1px solid #455786;
+      border-radius: 10px;
+      background: #273B6B;
+      color: #FFFFFF;
+    }
+
+    #sidebarOverlay {
+      display: none;
+    }
+
+    @media (max-width: 1199px) {
+      .workspace {
+        padding: 22px;
+      }
+
+      .top-layout {
+        grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.1fr);
+        gap: 18px;
+      }
+
+      .waiting-item {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .pickup-button {
+        align-self: flex-end;
+      }
+    }
+
+    @media (max-width: 1023px) {
+      #adminSidebar {
+        transform: translateX(-100%);
+      }
+
+      #adminSidebar.is-open {
+        transform: translateX(0);
+      }
+
+      #sidebarOverlay.is-open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        background: rgba(15, 23, 42, 0.5);
+      }
+
+      .admin-content {
+        margin-left: 0;
+      }
+
+      .mobile-menu-button {
+        display: inline-flex;
+      }
+
+      .admin-header {
+        min-height: 116px;
+        padding: 18px 20px;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .top-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .waiting-item {
+        flex-direction: row;
+        align-items: center;
+      }
+
+      .pickup-button {
+        align-self: auto;
+      }
+    }
+
+    @media (max-width: 639px) {
+      .admin-header {
+        align-items: flex-start;
+        gap: 10px;
+        padding: 16px;
+      }
+
+      .admin-header h1 {
+        font-size: 21px;
+      }
+
+      .header-icon {
+        width: 33px;
+        height: 33px;
+      }
+
+      .workspace {
+        padding: 16px;
+      }
+
+      .top-layout {
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+
+      .panel-heading {
+        min-height: 60px;
+        padding: 14px 16px;
+      }
+
+      .panel-heading-title {
+        gap: 7px;
+        font-size: 14px;
+      }
+
+      .panel-body,
+      .search-area {
+        padding: 16px;
+      }
+
+      .waiting-item {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 16px;
+      }
+
+      .pickup-button {
+        width: 100%;
+        min-height: 44px;
+      }
+
+      .admin-input {
+        font-size: 16px;
+      }
+
+      .history-footer {
+        padding: 14px 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900">
 
+<body>
   <div class="min-h-screen">
+
+    <div id="sidebarOverlay"></div>
+
     <!-- 側邊選單 -->
-    <aside class="fixed inset-y-0 z-40 flex w-64 flex-col bg-slate-950 p-6 text-white shadow-xl">
-      <div class="mb-8 flex items-center gap-3 border-b border-slate-800 pb-5">
-        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-500 to-cyan-400">
-          <i data-lucide="shield-check" class="h-5 w-5"></i>
+    <aside id="adminSidebar">
+      <div class="sidebar-brand">
+        <div class="flex min-w-0 items-center gap-3">
+          <div class="brand-logo">
+            <img src="./favicon.png" alt="">
+          </div>
+
+          <div class="min-w-0">
+            <p class="text-[10px] uppercase tracking-[0.15em] text-slate-300">
+              Smart Dormitory
+            </p>
+
+            <p class="whitespace-nowrap text-lg font-bold">
+              管理端後台
+            </p>
+          </div>
         </div>
-        <div>
-          <p class="text-[11px] uppercase tracking-[0.22em] text-slate-400">Smart Dormitory</p>
-          <p class="text-lg font-bold">管理端後台</p>
-        </div>
+
+        <button
+          id="sidebarClose"
+          type="button"
+          aria-label="關閉選單"
+          class="mobile-menu-button"
+        >
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
       </div>
 
-      <nav class="flex-1 space-y-1 text-sm">
-        <a
-          href="./admin-dashboard.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-        >
+      <nav class="admin-nav" aria-label="管理端選單">
+        <a href="./admin-dashboard.html">
           <i data-lucide="layout-dashboard" class="h-4 w-4"></i>
           <span>數據概覽</span>
         </a>
 
-        <a
-          href="./admin-students.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-        >
+        <a href="./admin-students.html">
           <i data-lucide="users" class="h-4 w-4"></i>
           <span>學生名單管理</span>
         </a>
 
-        <a
-          href="./admin-face-records.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-        >
+        <a href="./admin-face-records.html">
           <i data-lucide="scan-face" class="h-4 w-4"></i>
           <span>人臉識別紀錄</span>
         </a>
 
-        <a
-          href="./admin-package.html"
-          aria-current="page"
-          class="flex items-center gap-3 rounded-xl bg-slate-800 px-4 py-3 font-semibold text-white ring-1 ring-slate-700"
-        >
+        <a href="./admin-package.html" aria-current="page">
           <i data-lucide="package" class="h-4 w-4"></i>
           <span>包裹入庫登記</span>
         </a>
 
-        <a
-          href="./admin-visitor.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-        >
+        <a href="./admin-visitor.html">
           <i data-lucide="user-plus" class="h-4 w-4"></i>
           <span>訪客申請審核</span>
         </a>
 
-        <a
-          href="./admin-maintenance.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-        >
+        <a href="./admin-maintenance.html">
           <i data-lucide="wrench" class="h-4 w-4"></i>
           <span>設備報修處理</span>
         </a>
 
-        <a
-          href="./admin-medical.html"
-          class="flex items-center gap-3 rounded-xl px-4 py-3 text-red-400 transition hover:bg-red-900/40"
-        >
+        <a href="./admin-medical.html" class="medical-link">
           <i data-lucide="ambulance" class="h-4 w-4"></i>
           <span>緊急醫療監控</span>
         </a>
       </nav>
 
-      <button
-        id="logoutBtn"
-        type="button"
-        class="mt-6 flex items-center gap-3 border-t border-slate-800 px-4 pt-4 text-xs text-slate-500 hover:text-red-400"
-      >
-        <i data-lucide="log-out" class="h-4 w-4"></i>
-        <span>安全登出</span>
-      </button>
+      <div class="sidebar-footer">
+        <button id="logoutBtn" type="button">
+          <i data-lucide="log-out" class="h-4 w-4"></i>
+          <span>安全登出</span>
+        </button>
+      </div>
     </aside>
 
     <!-- 主內容 -->
-    <main class="ml-64 p-6 lg:p-10">
-      <header class="mb-8">
-        <p class="text-xs uppercase tracking-[0.2em] text-slate-400">Package Management</p>
-        <h1 class="mt-1 flex items-center gap-2 text-3xl font-bold">
-          <i data-lucide="package" class="h-7 w-7 text-blue-600"></i> 包裹入庫登記
-        </h1>
-        <p class="mt-2 text-sm text-slate-500">登記新到包裹，並管理學生領取狀態</p>
+    <div id="adminContent" class="admin-content">
+      <header class="admin-header">
+        <button
+          id="sidebarOpen"
+          type="button"
+          aria-label="開啟選單"
+          aria-controls="adminSidebar"
+          aria-expanded="false"
+          class="mobile-menu-button"
+        >
+          <i data-lucide="menu" class="h-5 w-5"></i>
+        </button>
+
+        <div class="min-w-0">
+          <p class="text-[10px] uppercase tracking-[0.2em] text-slate-300 sm:text-xs">
+            Package Management
+          </p>
+
+          <div class="mt-2 flex items-center gap-3">
+            <div class="header-icon">
+              <i data-lucide="package" class="h-5 w-5"></i>
+            </div>
+            <h1>包裹入庫登記</h1>
+          </div>
+
+          <p class="mt-2 text-xs text-slate-200 sm:text-sm">
+            登記新到包裹，並管理學生領取狀態
+          </p>
+        </div>
       </header>
 
-      <div class="mb-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 class="mb-4 flex items-center gap-2 text-lg font-bold text-slate-700">
-          <i data-lucide="plus-circle" class="h-5 w-5"></i> 新增入庫包裹
-        </h2>
-        <form id="packageForm" class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
-          <div class="space-y-1">
-            <label class="ml-1 text-xs font-bold text-slate-400">收件人學號</label>
-            <input type="text" id="pStudentId" placeholder="輸入學號" class="w-full rounded-2xl border p-3 outline-none focus:ring-2 focus:ring-blue-500" required>
-          </div>
-          <div class="space-y-1">
-            <label class="ml-1 text-xs font-bold text-slate-400">物流公司</label>
-            <input type="text" id="pCourier" placeholder="如：黑貓、蝦皮、郵局" class="w-full rounded-2xl border p-3 outline-none focus:ring-2 focus:ring-blue-500" required>
-          </div>
-          <div class="space-y-1">
-            <label class="ml-1 text-xs font-bold text-slate-400">單號/取件末三碼</label>
-            <input type="text" id="pTracking" placeholder="輸入單號" class="w-full rounded-2xl border p-3 outline-none focus:ring-2 focus:ring-blue-500" required>
-          </div>
-          <div class="space-y-1">
-            <label class="ml-1 text-xs font-bold text-slate-400">登記時間</label>
-            <input type="text" id="pRegisterTime" readonly class="w-full rounded-2xl border bg-slate-50 p-3 text-slate-500 outline-none">
-          </div>
-          <div class="flex items-end">
-            <button type="submit" class="w-full rounded-2xl bg-blue-600 p-3 font-bold text-white shadow-lg shadow-blue-100 transition-all hover:bg-blue-700">
-              登記包裹
-            </button>
-          </div>
-        </form>
-      </div>
+      <main class="workspace">
 
-      <div class="grid grid-cols-1 gap-8 xl:grid-cols-3">
-        <div class="xl:col-span-2">
-          <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-            <div class="flex items-center justify-between border-b bg-slate-50 p-5">
-              <span class="font-bold text-slate-700">目前庫存待領包裹</span>
-              <span id="waitingCount" class="rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-orange-600">0 件待領</span>
+        <div class="top-layout">
+
+          <!-- 左側：新增包裹 -->
+          <section class="admin-panel">
+            <div class="panel-heading">
+              <div class="panel-heading-title">
+                <i data-lucide="plus-circle" class="h-5 w-5"></i>
+                <h2>新增入庫包裹</h2>
+              </div>
             </div>
-            <div class="divide-y divide-slate-100" id="waitingList"></div>
-          </div>
+
+            <div class="panel-body">
+              <form id="packageForm" class="space-y-5">
+
+                <div class="grid grid-cols-2 gap-4">
+                  <div class="min-w-0">
+                    <label for="pRoom" class="field-label">
+                      房號
+                    </label>
+
+                    <input
+                      id="pRoom"
+                      type="text"
+                      placeholder="輸入房號"
+                      autocomplete="off"
+                      maxlength="30"
+                      class="admin-input"
+                      required
+                    >
+                  </div>
+
+                  <div class="min-w-0">
+                    <label for="pBed" class="field-label">
+                      床號
+                    </label>
+
+                    <select
+                      id="pBed"
+                      class="admin-input"
+                      required
+                    >
+                      <option value="">請選擇</option>
+                      <option value="1">1 號床</option>
+                      <option value="2">2 號床</option>
+                      <option value="3">3 號床</option>
+                      <option value="4">4 號床</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="pName" class="field-label">
+                    收件人姓名
+                  </label>
+
+                  <div class="name-field">
+                    <input
+                      id="pName"
+                      type="text"
+                      readonly
+                      placeholder="依房號與床號自動帶出"
+                      class="admin-input name-input"
+                    >
+
+                    <button
+                      id="confirmRecipientBtn"
+                      type="button"
+                      class="confirm-recipient-button"
+                      disabled
+                    >
+                      確定
+                    </button>
+                  </div>
+
+                  <p
+                    id="recipientStatus"
+                    class="recipient-status"
+                    role="status"
+                    aria-live="polite"
+                  >
+                    請先輸入房號並選擇床號
+                  </p>
+                </div>
+
+                <div>
+                  <label for="pCourier" class="field-label">
+                    物流公司
+                  </label>
+
+                  <select
+                    id="pCourier"
+                    class="admin-input"
+                    required
+                  >
+                    <option value="">請選擇物流公司</option>
+                    <option value="黑貓宅急便">黑貓宅急便</option>
+                    <option value="新竹物流">新竹物流</option>
+                    <option value="嘉里大榮物流">嘉里大榮物流</option>
+                    <option value="中華郵政">中華郵政</option>
+                    <option value="宅配通">宅配通</option>
+                    <option value="順豐速運">順豐速運</option>
+                    <option value="蝦皮店到店">蝦皮店到店</option>
+                    <option value="其他">其他</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="pRegisterTime" class="field-label">
+                    登記時間
+                  </label>
+
+                  <input
+                    id="pRegisterTime"
+                    type="text"
+                    readonly
+                    class="admin-input"
+                  >
+                </div>
+
+                <button
+                  id="registerPackageBtn"
+                  type="submit"
+                  class="primary-action"
+                  disabled
+                >
+                  <i data-lucide="package-plus" class="h-4 w-4"></i>
+                  <span>登記包裹</span>
+                </button>
+
+              </form>
+            </div>
+          </section>
+
+          <!-- 右側：待領清單 -->
+          <section class="admin-panel">
+            <div class="panel-heading">
+              <div class="panel-heading-title">
+                <i data-lucide="boxes" class="h-5 w-5"></i>
+                <h2>目前庫存待領包裹</h2>
+              </div>
+
+              <span
+                id="waitingCount"
+                class="count-badge"
+                aria-live="polite"
+              >
+                載入中
+              </span>
+            </div>
+
+            <div class="search-area">
+              <div class="search-field">
+                <span class="search-icon">
+                  <i
+                    data-lucide="search"
+                    class="h-4 w-4"
+                    aria-hidden="true"
+                  ></i>
+                </span>
+
+                <input
+                  id="packageSearch"
+                  type="search"
+                  placeholder="查詢姓名、房號、床號、物流公司"
+                  aria-label="查詢待領包裹"
+                  aria-controls="waitingList"
+                  autocomplete="off"
+                  class="admin-input search-input"
+                >
+              </div>
+            </div>
+
+            <div id="waitingList">
+              <div class="empty-state">載入中…</div>
+            </div>
+          </section>
+
         </div>
 
-        <div class="xl:col-span-1">
-          <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white text-sm shadow-sm">
-            <div class="border-b bg-slate-50 p-5 font-bold text-slate-700">最近完成領取</div>
-            <div class="divide-y divide-slate-50" id="historyList"></div>
+        <!-- 下方滿版：最近完成領取 -->
+        <section class="admin-panel">
+          <div class="panel-heading">
+            <div class="panel-heading-title">
+              <i data-lucide="history" class="h-5 w-5"></i>
+              <h2>最近完成領取</h2>
+            </div>
+
+            <span
+              id="historyCount"
+              class="count-badge history-count"
+              aria-live="polite"
+            >
+              載入中
+            </span>
           </div>
-        </div>
-      </div>
-    </main>
+
+          <div class="search-area">
+            <div class="search-field">
+              <span class="search-icon">
+                <i
+                  data-lucide="search"
+                  class="h-4 w-4"
+                  aria-hidden="true"
+                ></i>
+              </span>
+
+              <input
+                id="historySearch"
+                type="search"
+                placeholder="查詢姓名、房號、床號、物流公司、領取時間"
+                aria-label="查詢領取紀錄"
+                aria-controls="historyBody"
+                autocomplete="off"
+                class="admin-input search-input"
+              >
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th scope="col">收件人姓名</th>
+                  <th scope="col">房號</th>
+                  <th scope="col">床號</th>
+                  <th scope="col">物流公司</th>
+                  <th scope="col">入庫時間</th>
+                  <th scope="col">領取時間</th>
+                </tr>
+              </thead>
+
+              <tbody id="historyBody">
+                <tr>
+                  <td colspan="6">
+                    <div class="empty-state">載入中…</div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="history-footer">
+            <span id="historyPageInfo">第 0 / 0 頁</span>
+
+            <div class="flex items-center gap-2">
+              <button
+                id="historyPrev"
+                type="button"
+                class="page-button"
+                disabled
+              >
+                上一頁
+              </button>
+
+              <button
+                id="historyNext"
+                type="button"
+                class="page-button"
+                disabled
+              >
+                下一頁
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
   </div>
 
-  <audio id="alarmAudio" src="https://assets.mixkit.co/active_storage/sfx/995/995-preview.mp3" preload="auto"></audio>
+  <audio
+    id="alarmAudio"
+    src="https://assets.mixkit.co/active_storage/sfx/995/995-preview.mp3"
+    preload="auto"
+  ></audio>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
-    import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
-    import { getFirestore, collection, doc, addDoc, onSnapshot, updateDoc, query, where, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+    import {
+      initializeApp
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
 
-    const firebaseConfig = { 
-      apiKey: "AIzaSyAs6t5RsKjIr0mJEI6gnk579AIcG-_FJ_I", 
-      authDomain: "smartdorm-3ab79.firebaseapp.com", 
-      projectId: "smartdorm-3ab79", 
-      storageBucket: "smartdorm-3ab79.firebasestorage.app", 
-      messagingSenderId: "240227925869", 
-      appId: "1:240227925869:web:5a71f95a2f18bef1972464" 
+    import {
+      getAuth,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+
+    import {
+      getFirestore,
+      collection,
+      doc,
+      query,
+      where,
+      onSnapshot,
+      runTransaction,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAs6t5RsKjIr0mJEI6gnk579AIcG-_FJ_I",
+      authDomain: "smartdorm-3ab79.firebaseapp.com",
+      projectId: "smartdorm-3ab79",
+      storageBucket: "smartdorm-3ab79.firebasestorage.app",
+      messagingSenderId: "240227925869",
+      appId: "1:240227925869:web:5a71f95a2f18bef1972464"
     };
+
+    /*
+      users 欄位設定。
+
+      預設資料範例：
+      users/{文件ID}
+      {
+        room: "101",
+        bed: "1",
+        name: "王小明",
+        studentId: "A123456789"
+      }
+
+      room 與 bed 可為字串或數字。
+      若 studentId 欄位不存在，預設使用文件 ID 作為學號。
+      若文件 ID 不是學號，請把 documentIdIsStudentId 改成 false。
+
+      若實際欄位是 roomNumber / bedNumber，請在這裡修改。
+    */
+    const USER_FIELDS = {
+      room: "room",
+      bed: "bed",
+      name: "name",
+      studentId: "studentId",
+      documentIdIsStudentId: true
+    };
+
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const auth = getAuth(app);
 
-    // 1. 權限檢查
-    if (localStorage.getItem('userRole') !== 'admin') window.location.href = './login.html';
+    const $ = id => document.getElementById(id);
 
-    // 2. 緊急醫療監聽器
-    const alarm = document.getElementById('alarmAudio');
-    onSnapshot(query(collection(db, 'medical'), where('status', '==', 'processing')), snap => {
-      if (!snap.empty) {
-        alarm.play().catch(() => {});
-        const data = snap.docs[0].data();
-        if(confirm(`🚨 【緊急求助】\n\n房號：${data.room}\n姓名：${data.name}\n\n立即前往處理？`)) window.location.href = './admin-medical.html';
-      }
-    });
+    const packageForm = $("packageForm");
+    const roomInput = $("pRoom");
+    const bedInput = $("pBed");
+    const nameInput = $("pName");
+    const courierInput = $("pCourier");
+    const registerTimeInput = $("pRegisterTime");
+    const confirmRecipientBtn = $("confirmRecipientBtn");
+    const registerPackageBtn = $("registerPackageBtn");
+    const recipientStatus = $("recipientStatus");
 
-    // 3. 登記包裹
-    document.getElementById('packageForm').onsubmit = async (e) => {
-      e.preventDefault();
-      const sId = document.getElementById('pStudentId').value.trim();
-      const courier = document.getElementById('pCourier').value.trim();
-      const track = document.getElementById('pTracking').value.trim();
+    const packageSearch = $("packageSearch");
+    const waitingList = $("waitingList");
+    const waitingCount = $("waitingCount");
 
-      try {
-        await addDoc(collection(db, 'packages'), {
-          studentId: sId,
-          courier: courier,
-          trackingNumber: track,
-          status: 'waiting',
-          createdAt: serverTimestamp(),
-          storageLocation: '宿舍管理室',
-          registerTime: document.getElementById('pRegisterTime').value
-        });
-        e.target.reset();
-        fillRegisterTime();
-        alert('✅ 包裹入庫登記成功');
-      } catch (err) {
-        alert('❌ 錯誤：' + err.message);
-      }
-    };
+    const historySearch = $("historySearch");
+    const historyBody = $("historyBody");
+    const historyCount = $("historyCount");
+    const historyPageInfo = $("historyPageInfo");
+    const historyPrev = $("historyPrev");
+    const historyNext = $("historyNext");
 
-    // 4. 監聽待領清單
-    onSnapshot(query(collection(db, 'packages'), where('status', '==', 'waiting')), snap => {
-      const list = document.getElementById('waitingList');
-      document.getElementById('waitingCount').innerText = `${snap.size} 件待領`;
-      
-      const sorted = snap.docs.sort((a, b) => {
-        const ta = a.data().createdAt?.toMillis?.() || 0;
-        const tb = b.data().createdAt?.toMillis?.() || 0;
-        return tb - ta;
-      });
-      list.innerHTML = sorted.map(d => {
-        const p = d.data();
-        const date = p.createdAt?.toDate().toLocaleDateString() || '剛才';
-        return `
-          <div class="p-5 flex justify-between items-center hover:bg-slate-50 transition-colors">
-            <div>
-              <p class="font-bold text-lg text-slate-800">${p.studentId}</p>
-              <p class="text-sm text-slate-500">${p.courier} | 單號：${p.trackingNumber}</p>
-              <p class="text-[10px] text-slate-300 mt-1">入庫時間：${date}</p>
-            </div>
-            <button onclick="confirmPickup('${d.id}')" class="bg-emerald-50 text-emerald-600 px-4 py-2 rounded-xl font-bold hover:bg-emerald-600 hover:text-white transition-all border border-emerald-100">
-              確認領取
-            </button>
-          </div>
-        `;
-      }).join('') || '<div class="p-10 text-center text-slate-400 italic">目前無待領包裹</div>';
-    });
+    let authorized = false;
+    let saving = false;
 
-    // 5. 監聽歷史紀錄 (最近領取)
-    onSnapshot(query(collection(db, 'packages'), where('status', '==', 'picked')), snap => {
-      const list = document.getElementById('historyList');
-      const sortedH = snap.docs.sort((a, b) => {
-        const ta = a.data().createdAt?.toMillis?.() || 0;
-        const tb = b.data().createdAt?.toMillis?.() || 0;
-        return tb - ta;
-      });
-      list.innerHTML = sortedH.slice(0, 8).map(d => {
-        const p = d.data();
-        return `
-          <div class="p-4 bg-white">
-            <p class="font-medium text-slate-700">${p.studentId}</p>
-            <p class="text-xs text-slate-400">${p.courier} (${p.trackingNumber})</p>
-            <p class="text-[10px] text-emerald-500 font-bold mt-1">領取於：${p.pickupDate}</p>
-          </div>
-        `;
-      }).join('');
-    });
+    let candidateRecipient = null;
+    let confirmedRecipient = null;
 
-    // 6. 確認領取功能
-    window.confirmPickup = async (id) => {
-      if(confirm('確認該學生已到場並領取包裹？')) {
-        await updateDoc(doc(db, 'packages', id), {
-          status: 'picked',
-          pickupDate: new Date().toLocaleString('zh-TW')
-        });
-      }
-    };
+    let lookupTimer = null;
+    let lookupVersion = 0;
+    let unsubscribeUserLookup = null;
+
+    let waitingPackages = [];
+    let historyPackages = [];
+
+    let waitingState = "loading";
+    let historyState = "loading";
+
+    let historyPage = 1;
+    const HISTORY_PAGE_SIZE = 10;
+
+    const pendingPickups = new Set();
+    const unsubscribeListeners = [];
+
+    // 基本工具
+    function text(value) {
+      return String(value ?? "").trim();
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(
+        /[&<>"']/g,
+        character => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[character])
+      );
+    }
 
     function formatNow() {
       const now = new Date();
-      return now.getFullYear() + '-' +
-        String(now.getMonth() + 1).padStart(2, '0') + '-' +
-        String(now.getDate()).padStart(2, '0') + ' ' +
-        String(now.getHours()).padStart(2, '0') + ':' +
-        String(now.getMinutes()).padStart(2, '0') + ':' +
-        String(now.getSeconds()).padStart(2, '0');
-    }
-    function fillRegisterTime() {
-      document.getElementById('pRegisterTime').value = formatNow();
-    }
-    fillRegisterTime();
 
-    // 登出（同時登出 Firebase 管理員驗證）
-    document.getElementById('logoutBtn').onclick = async () => {
+      return (
+        now.getFullYear() + "-" +
+        String(now.getMonth() + 1).padStart(2, "0") + "-" +
+        String(now.getDate()).padStart(2, "0") + " " +
+        String(now.getHours()).padStart(2, "0") + ":" +
+        String(now.getMinutes()).padStart(2, "0") + ":" +
+        String(now.getSeconds()).padStart(2, "0")
+      );
+    }
+
+    function fillRegisterTime() {
+      registerTimeInput.value = formatNow();
+    }
+
+    function timestampMillis(value) {
+      return typeof value?.toMillis === "function"
+        ? value.toMillis()
+        : 0;
+    }
+
+    function dateText(value, fallback = "未記錄") {
+      return typeof value?.toDate === "function"
+        ? value.toDate().toLocaleString("zh-TW")
+        : fallback;
+    }
+
+    function createdTimeText(packageData) {
+      return dateText(
+        packageData.createdAt,
+        packageData.registerTime || "未記錄"
+      );
+    }
+
+    function pickupTimeText(packageData) {
+      return dateText(
+        packageData.pickedAt,
+        packageData.pickupDate || "未記錄"
+      );
+    }
+
+    function pickupSortTime(packageData) {
+      const serverTime = timestampMillis(packageData.pickedAt);
+      if (serverTime) return serverTime;
+
+      // 舊資料沒有 pickedAt 時，嘗試使用原有 pickupDate。
+      const legacyTime = Date.parse(packageData.pickupDate || "");
+
+      return Number.isFinite(legacyTime)
+        ? legacyTime
+        : timestampMillis(packageData.createdAt);
+    }
+
+    function setRecipientStatus(message, tone = "") {
+      recipientStatus.textContent = message;
+      recipientStatus.dataset.tone = tone;
+    }
+
+    // 將 users 文件轉成統一格式。
+    function userToRecipient(snapshot) {
+      const data = snapshot.data();
+
+      const explicitStudentId = text(
+        data[USER_FIELDS.studentId]
+      );
+
+      return {
+        userId: snapshot.id,
+        room: text(data[USER_FIELDS.room]),
+        bed: text(data[USER_FIELDS.bed]),
+        name: text(data[USER_FIELDS.name]),
+        studentId:
+          explicitStudentId ||
+          (
+            USER_FIELDS.documentIdIsStudentId
+              ? snapshot.id
+              : ""
+          )
+      };
+    }
+
+    function recipientKey(recipient) {
+      if (!recipient) return "";
+
+      return JSON.stringify([
+        recipient.userId,
+        recipient.room,
+        recipient.bed,
+        recipient.name,
+        recipient.studentId
+      ]);
+    }
+
+    function recipientMatchesInputs(recipient) {
+      return Boolean(
+        recipient &&
+        recipient.room === text(roomInput.value) &&
+        recipient.bed === bedInput.value
+      );
+    }
+
+    function syncFormControls() {
+      const isConfirmed = Boolean(
+        candidateRecipient &&
+        confirmedRecipient &&
+        recipientKey(candidateRecipient) ===
+          recipientKey(confirmedRecipient) &&
+        recipientMatchesInputs(confirmedRecipient)
+      );
+
+      roomInput.disabled = saving || !authorized;
+      bedInput.disabled = saving || !authorized;
+      courierInput.disabled = saving || !authorized;
+
+      confirmRecipientBtn.disabled =
+        !authorized ||
+        saving ||
+        !candidateRecipient ||
+        isConfirmed;
+
+      confirmRecipientBtn.textContent =
+        isConfirmed ? "已確認" : "確定";
+
+      confirmRecipientBtn.classList.toggle(
+        "is-confirmed",
+        isConfirmed
+      );
+
+      registerPackageBtn.disabled =
+        !authorized ||
+        saving ||
+        !isConfirmed ||
+        !courierInput.value;
+    }
+
+    function clearRecipient(message) {
+      candidateRecipient = null;
+      confirmedRecipient = null;
+      nameInput.value = "";
+
+      setRecipientStatus(message);
+      syncFormControls();
+    }
+
+    function stopUserLookup() {
+      lookupVersion += 1;
+
+      clearTimeout(lookupTimer);
+      lookupTimer = null;
+
+      if (unsubscribeUserLookup) {
+        unsubscribeUserLookup();
+        unsubscribeUserLookup = null;
+      }
+    }
+
+    /*
+      輸入房號與床號後，自動查詢 users。
+      同時處理 room: "101" 與 room: 101。
+      床號則在該房號查詢結果中比對，避免下載整個 users。
+    */
+    function scheduleRecipientLookup() {
+      stopUserLookup();
+
+      clearRecipient("請先輸入房號並選擇床號");
+
+      if (!authorized || saving) return;
+
+      const room = text(roomInput.value);
+      const bed = bedInput.value;
+
+      if (!room || !bed) return;
+
+      setRecipientStatus("正在查詢學生資料…");
+
+      const version = lookupVersion;
+
+      lookupTimer = setTimeout(() => {
+        const roomValues = [room];
+
+        if (/^\d+$/.test(room)) {
+          const numericRoom = Number(room);
+
+          if (Number.isSafeInteger(numericRoom)) {
+            roomValues.push(numericRoom);
+          }
+        }
+
+        const usersQuery = query(
+          collection(db, "users"),
+          where(USER_FIELDS.room, "in", roomValues)
+        );
+
+        unsubscribeUserLookup = onSnapshot(
+          usersQuery,
+          snapshot => {
+            if (version !== lookupVersion) return;
+
+            const matches = snapshot.docs
+              .map(userToRecipient)
+              .filter(user =>
+                user.room === room &&
+                user.bed === bed
+              );
+
+            if (matches.length === 0) {
+              clearRecipient(
+                "查無此房號與床號的學生，請確認學生名單"
+              );
+
+              setRecipientStatus(
+                "查無此房號與床號的學生，請確認學生名單",
+                "error"
+              );
+
+              return;
+            }
+
+            if (matches.length > 1) {
+              clearRecipient(
+                "此房號與床號有多筆資料，請先修正學生名單"
+              );
+
+              setRecipientStatus(
+                "此房號與床號有多筆資料，請先修正學生名單",
+                "error"
+              );
+
+              return;
+            }
+
+            const nextRecipient = matches[0];
+
+            if (
+              !nextRecipient.name ||
+              !nextRecipient.studentId
+            ) {
+              clearRecipient("學生資料不完整");
+
+              setRecipientStatus(
+                "學生姓名或學號資料不完整，請先修正學生名單",
+                "error"
+              );
+
+              return;
+            }
+
+            const previousKey =
+              recipientKey(candidateRecipient);
+
+            candidateRecipient = nextRecipient;
+            nameInput.value = nextRecipient.name;
+
+            if (
+              previousKey !== recipientKey(nextRecipient)
+            ) {
+              confirmedRecipient = null;
+            }
+
+            if (
+              confirmedRecipient &&
+              recipientKey(confirmedRecipient) ===
+                recipientKey(nextRecipient)
+            ) {
+              setRecipientStatus(
+                "收件人資訊已確認",
+                "success"
+              );
+            } else {
+              setRecipientStatus(
+                "請核對姓名，確認正確後按「確定」"
+              );
+            }
+
+            syncFormControls();
+          },
+          error => {
+            if (version !== lookupVersion) return;
+
+            console.error("查詢學生失敗：", error);
+
+            clearRecipient("查詢學生失敗");
+
+            setRecipientStatus(
+              "無法讀取 users，請確認網路、欄位名稱及資料存取權限",
+              "error"
+            );
+          }
+        );
+      }, 350);
+    }
+
+    roomInput.addEventListener(
+      "input",
+      scheduleRecipientLookup
+    );
+
+    bedInput.addEventListener(
+      "change",
+      scheduleRecipientLookup
+    );
+
+    courierInput.addEventListener(
+      "change",
+      syncFormControls
+    );
+
+    confirmRecipientBtn.addEventListener("click", () => {
+      if (
+        saving ||
+        !candidateRecipient ||
+        !recipientMatchesInputs(candidateRecipient)
+      ) {
+        return;
+      }
+
+      confirmedRecipient = { ...candidateRecipient };
+
+      setRecipientStatus(
+        "收件人資訊已確認",
+        "success"
+      );
+
+      syncFormControls();
+    });
+
+    // 登記包裹
+    packageForm.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      if (!authorized || saving) return;
+
+      if (
+        !confirmedRecipient ||
+        recipientKey(confirmedRecipient) !==
+          recipientKey(candidateRecipient) ||
+        !recipientMatchesInputs(confirmedRecipient)
+      ) {
+        alert("請先核對收件人姓名並按「確定」");
+        return;
+      }
+
+      if (!courierInput.value) {
+        alert("請選擇物流公司");
+        return;
+      }
+
+      const recipient = { ...confirmedRecipient };
+      const courier = courierInput.value;
+
+      saving = true;
+      fillRegisterTime();
+      syncFormControls();
+
+      const registerTime = registerTimeInput.value;
+      const newPackageRef = doc(collection(db, "packages"));
+      const userRef = doc(db, "users", recipient.userId);
+
+      try {
+        /*
+          寫入前重新讀取該學生。
+          若姓名、房號、床號或學號已變更，要求重新確認。
+        */
+        await runTransaction(db, async transaction => {
+          const userSnapshot =
+            await transaction.get(userRef);
+
+          if (!userSnapshot.exists()) {
+            throw new Error(
+              "學生資料已不存在，請重新查詢收件人"
+            );
+          }
+
+          const latestRecipient =
+            userToRecipient(userSnapshot);
+
+          if (
+            recipientKey(latestRecipient) !==
+            recipientKey(recipient)
+          ) {
+            throw new Error(
+              "學生資料已變更，請重新查詢並確認收件人"
+            );
+          }
+
+          transaction.set(newPackageRef, {
+            studentId: recipient.studentId,
+            userId: recipient.userId,
+            recipientName: recipient.name,
+            room: recipient.room,
+            bed: recipient.bed,
+            courier,
+            status: "waiting",
+            createdAt: serverTimestamp(),
+            registerTime,
+            storageLocation: "宿舍管理室"
+          });
+        });
+
+        stopUserLookup();
+        packageForm.reset();
+        clearRecipient("請先輸入房號並選擇床號");
+        fillRegisterTime();
+
+        alert("✅ 包裹入庫登記成功");
+      } catch (error) {
+        console.error("登記包裹失敗：", error);
+
+        confirmedRecipient = null;
+
+        setRecipientStatus(
+          "登記未完成，請重新核對收件人資訊",
+          "error"
+        );
+
+        alert("❌ 登記失敗：" + error.message);
+      } finally {
+        saving = false;
+        syncFormControls();
+      }
+    });
+
+    // 包裹查詢
+    function packageMatches(packageData, keyword) {
+      const terms = text(keyword)
+        .toLowerCase()
+        .split(/\s+/)
+        .filter(Boolean);
+
+      if (!terms.length) return true;
+
+      // studentId / trackingNumber 僅供相容舊資料搜尋，
+      // 新表單沒有學號與單號輸入欄。
+      const searchableText = [
+        packageData.recipientName,
+        packageData.studentName,
+        packageData.name,
+        packageData.room,
+        packageData.bed,
+        packageData.bed ? `${packageData.bed}號床` : "",
+        packageData.courier,
+        packageData.studentId,
+        packageData.trackingNumber,
+        packageData.storageLocation,
+        createdTimeText(packageData),
+        pickupTimeText(packageData)
+      ]
+        .map(value => String(value ?? ""))
+        .join(" ")
+        .toLowerCase();
+
+      return terms.every(term =>
+        searchableText.includes(term)
+      );
+    }
+
+    function packageName(packageData) {
+      return (
+        packageData.recipientName ||
+        packageData.studentName ||
+        packageData.name ||
+        (
+          packageData.studentId
+            ? `學號 ${packageData.studentId}`
+            : "未記錄姓名"
+        )
+      );
+    }
+
+    // 待領清單
+    function renderWaitingPackages() {
+      if (waitingState === "error") {
+        waitingCount.textContent = "載入失敗";
+
+        waitingList.innerHTML = `
+          <div class="empty-state">
+            無法載入待領包裹，請確認網路與資料存取權限
+          </div>
+        `;
+
+        return;
+      }
+
+      if (waitingState === "loading") {
+        waitingCount.textContent = "載入中";
+
+        waitingList.innerHTML = `
+          <div class="empty-state">載入中…</div>
+        `;
+
+        return;
+      }
+
+      const keyword = packageSearch.value;
+
+      const filtered = waitingPackages.filter(packageData =>
+        packageMatches(packageData, keyword)
+      );
+
+      waitingCount.textContent = text(keyword)
+        ? `${filtered.length} / ${waitingPackages.length} 件`
+        : `${waitingPackages.length} 件待領`;
+
+      if (!filtered.length) {
+        waitingList.innerHTML = `
+          <div class="empty-state">
+            ${
+              text(keyword)
+                ? "查無符合條件的待領包裹"
+                : "目前無待領包裹"
+            }
+          </div>
+        `;
+
+        return;
+      }
+
+      waitingList.innerHTML = filtered.map(packageData => {
+        const roomLabel = packageData.room
+          ? `${packageData.room} 房`
+          : "房號未記錄";
+
+        const bedLabel = packageData.bed
+          ? `${packageData.bed} 號床`
+          : "床號未記錄";
+
+        return `
+          <div class="waiting-item">
+            <div class="package-info">
+              <p class="recipient-name">
+                ${escapeHtml(packageName(packageData))}
+              </p>
+
+              <div class="mt-2 flex flex-wrap gap-2">
+                <span class="room-badge">
+                  ${escapeHtml(roomLabel)}
+                </span>
+
+                <span class="room-badge">
+                  ${escapeHtml(bedLabel)}
+                </span>
+              </div>
+
+              <p class="package-detail">
+                物流公司：${escapeHtml(
+                  packageData.courier || "未記錄"
+                )}
+              </p>
+
+              <p class="package-time">
+                入庫時間：${escapeHtml(
+                  createdTimeText(packageData)
+                )}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              class="pickup-button"
+              data-pickup-id="${escapeHtml(packageData.id)}"
+              ${pendingPickups.has(packageData.id) ? "disabled" : ""}
+            >
+              ${
+                pendingPickups.has(packageData.id)
+                  ? "處理中…"
+                  : "確認領取"
+              }
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    packageSearch.addEventListener(
+      "input",
+      renderWaitingPackages
+    );
+
+    // 確認領取
+    async function confirmPickup(id) {
+      if (!authorized || pendingPickups.has(id)) return;
+
+      const packageData = waitingPackages.find(
+        item => item.id === id
+      );
+
+      if (!packageData) return;
+
+      const roomLabel = packageData.room || "未記錄";
+      const bedLabel = packageData.bed || "未記錄";
+
+      if (
+        !confirm(
+          `確認學生已到場並領取包裹？\n\n` +
+          `姓名：${packageName(packageData)}\n` +
+          `房號：${roomLabel}\n` +
+          `床號：${bedLabel}\n` +
+          `物流：${packageData.courier || "未記錄"}`
+        )
+      ) {
+        return;
+      }
+
+      pendingPickups.add(id);
+      renderWaitingPackages();
+
+      const pickupDate = new Date().toLocaleString("zh-TW");
+
+      try {
+        const packageRef = doc(db, "packages", id);
+
+        await runTransaction(db, async transaction => {
+          const packageSnapshot =
+            await transaction.get(packageRef);
+
+          if (!packageSnapshot.exists()) {
+            throw new Error("此包裹已不存在");
+          }
+
+          if (
+            packageSnapshot.data().status !== "waiting"
+          ) {
+            throw new Error(
+              "包裹狀態已變更，請確認是否已完成領取"
+            );
+          }
+
+          transaction.update(packageRef, {
+            status: "picked",
+            pickupDate,
+            pickedAt: serverTimestamp()
+          });
+        });
+      } catch (error) {
+        console.error("確認領取失敗：", error);
+        alert("❌ 確認領取失敗：" + error.message);
+      } finally {
+        pendingPickups.delete(id);
+        renderWaitingPackages();
+      }
+    }
+
+    waitingList.addEventListener("click", event => {
+      const button = event.target.closest(
+        "button[data-pickup-id]"
+      );
+
+      if (!button || button.disabled) return;
+
+      confirmPickup(button.dataset.pickupId);
+    });
+
+    // 領取紀錄：搜尋與前端分頁
+    function renderHistory() {
+      if (historyState !== "ready") {
+        historyCount.textContent =
+          historyState === "error" ? "載入失敗" : "載入中";
+
+        historyBody.innerHTML = `
+          <tr>
+            <td colspan="6">
+              <div class="empty-state">
+                ${
+                  historyState === "error"
+                    ? "無法載入領取紀錄，請確認網路與資料存取權限"
+                    : "載入中…"
+                }
+              </div>
+            </td>
+          </tr>
+        `;
+
+        historyPageInfo.textContent = "第 0 / 0 頁";
+        historyPrev.disabled = true;
+        historyNext.disabled = true;
+        return;
+      }
+
+      const keyword = historySearch.value;
+
+      const filtered = historyPackages.filter(packageData =>
+        packageMatches(packageData, keyword)
+      );
+
+      const totalPages = Math.ceil(
+        filtered.length / HISTORY_PAGE_SIZE
+      );
+
+      historyPage = Math.min(
+        Math.max(historyPage, 1),
+        Math.max(totalPages, 1)
+      );
+
+      historyCount.textContent = text(keyword)
+        ? `${filtered.length} / ${historyPackages.length} 件`
+        : `${historyPackages.length} 件已領`;
+
+      historyPageInfo.textContent = totalPages
+        ? `第 ${historyPage} / ${totalPages} 頁，共 ${filtered.length} 筆`
+        : "第 0 / 0 頁";
+
+      historyPrev.disabled =
+        totalPages === 0 || historyPage <= 1;
+
+      historyNext.disabled =
+        totalPages === 0 || historyPage >= totalPages;
+
+      if (!filtered.length) {
+        historyBody.innerHTML = `
+          <tr>
+            <td colspan="6">
+              <div class="empty-state">
+                ${
+                  text(keyword)
+                    ? "查無符合條件的領取紀錄"
+                    : "目前無領取紀錄"
+                }
+              </div>
+            </td>
+          </tr>
+        `;
+
+        return;
+      }
+
+      const start = (historyPage - 1) * HISTORY_PAGE_SIZE;
+
+      const pageItems = filtered.slice(
+        start,
+        start + HISTORY_PAGE_SIZE
+      );
+
+      historyBody.innerHTML = pageItems.map(packageData => `
+        <tr>
+          <td class="history-name">
+            ${escapeHtml(packageName(packageData))}
+          </td>
+
+          <td>
+            ${escapeHtml(packageData.room || "未記錄")}
+          </td>
+
+          <td>
+            ${
+              packageData.bed
+                ? `${escapeHtml(packageData.bed)} 號床`
+                : "未記錄"
+            }
+          </td>
+
+          <td>
+            ${escapeHtml(packageData.courier || "未記錄")}
+          </td>
+
+          <td>
+            ${escapeHtml(createdTimeText(packageData))}
+          </td>
+
+          <td class="pickup-time">
+            ${escapeHtml(pickupTimeText(packageData))}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    historySearch.addEventListener("input", () => {
+      historyPage = 1;
+      renderHistory();
+    });
+
+    historyPrev.addEventListener("click", () => {
+      if (historyPage > 1) {
+        historyPage -= 1;
+        renderHistory();
+      }
+    });
+
+    historyNext.addEventListener("click", () => {
+      historyPage += 1;
+      renderHistory();
+    });
+
+    // 資料監聽
+    function startListeners() {
+      unsubscribeListeners.push(
+        onSnapshot(
+          query(
+            collection(db, "packages"),
+            where("status", "==", "waiting")
+          ),
+          snapshot => {
+            waitingState = "ready";
+
+            waitingPackages = snapshot.docs
+              .map(item => ({
+                ...item.data(),
+                id: item.id
+              }))
+              .sort((a, b) =>
+                timestampMillis(b.createdAt) -
+                timestampMillis(a.createdAt)
+              );
+
+            renderWaitingPackages();
+          },
+          error => {
+            console.error("待領包裹監聽失敗：", error);
+            waitingState = "error";
+            renderWaitingPackages();
+          }
+        )
+      );
+
+      unsubscribeListeners.push(
+        onSnapshot(
+          query(
+            collection(db, "packages"),
+            where("status", "==", "picked")
+          ),
+          snapshot => {
+            historyState = "ready";
+
+            historyPackages = snapshot.docs
+              .map(item => ({
+                ...item.data(),
+                id: item.id
+              }))
+              .sort((a, b) =>
+                pickupSortTime(b) - pickupSortTime(a)
+              );
+
+            renderHistory();
+          },
+          error => {
+            console.error("領取紀錄監聽失敗：", error);
+            historyState = "error";
+            renderHistory();
+          }
+        )
+      );
+
+      // 保留原有緊急醫療警示條件。
+      const alarm = $("alarmAudio");
+      const notifiedMedicalIds = new Set();
+
+      unsubscribeListeners.push(
+        onSnapshot(
+          query(
+            collection(db, "medical"),
+            where("status", "==", "processing")
+          ),
+          snapshot => {
+            const activeIds = new Set(
+              snapshot.docs.map(item => item.id)
+            );
+
+            for (const id of notifiedMedicalIds) {
+              if (!activeIds.has(id)) {
+                notifiedMedicalIds.delete(id);
+              }
+            }
+
+            if (snapshot.empty) {
+              alarm.pause();
+              alarm.currentTime = 0;
+              return;
+            }
+
+            const newAlerts = snapshot.docs.filter(
+              item => !notifiedMedicalIds.has(item.id)
+            );
+
+            if (!newAlerts.length) return;
+
+            alarm.play().catch(() => {});
+
+            for (const item of newAlerts) {
+              notifiedMedicalIds.add(item.id);
+
+              const data = item.data();
+
+              if (
+                confirm(
+                  `🚨 【緊急求助】\n\n` +
+                  `房號：${data.room || "未提供"}\n` +
+                  `姓名：${data.name || "未提供"}\n\n` +
+                  `立即前往處理？`
+                )
+              ) {
+                window.location.href =
+                  "./admin-medical.html";
+                break;
+              }
+            }
+          },
+          error => {
+            console.error("醫療警示監聽失敗：", error);
+          }
+        )
+      );
+    }
+
+    // 手機選單
+    const sidebar = $("adminSidebar");
+    const sidebarOverlay = $("sidebarOverlay");
+    const sidebarOpen = $("sidebarOpen");
+    const sidebarClose = $("sidebarClose");
+    const adminContent = $("adminContent");
+
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    let menuOpen = false;
+
+    function syncSidebar() {
+      const mobile = !desktop.matches;
+      const opened = mobile && menuOpen;
+
+      sidebar.classList.toggle("is-open", opened);
+      sidebarOverlay.classList.toggle("is-open", opened);
+
+      document.body.style.overflow = opened ? "hidden" : "";
+
+      sidebar.inert = mobile && !menuOpen;
+      adminContent.inert = opened;
+
+      sidebarOpen.setAttribute(
+        "aria-expanded",
+        String(opened)
+      );
+    }
+
+    function closeSidebar(restoreFocus = true) {
+      const wasOpen = menuOpen;
+
+      menuOpen = false;
+      syncSidebar();
+
+      if (
+        restoreFocus &&
+        wasOpen &&
+        !desktop.matches
+      ) {
+        sidebarOpen.focus();
+      }
+    }
+
+    sidebarOpen.addEventListener("click", () => {
+      menuOpen = true;
+      syncSidebar();
+      sidebarClose.focus();
+    });
+
+    sidebarClose.addEventListener("click", () => {
+      closeSidebar();
+    });
+
+    sidebarOverlay.addEventListener("click", () => {
+      closeSidebar();
+    });
+
+    document.querySelectorAll(".admin-nav a")
+      .forEach(link => {
+        link.addEventListener("click", () => {
+          closeSidebar(false);
+        });
+      });
+
+    desktop.addEventListener("change", () => {
+      closeSidebar(false);
+    });
+
+    document.addEventListener("keydown", event => {
+      if (!menuOpen || desktop.matches) return;
+
+      if (event.key === "Escape") {
+        closeSidebar();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const focusable = Array.from(
+        sidebar.querySelectorAll(
+          'a[href], button:not([disabled])'
+        )
+      ).filter(element => element.getClientRects().length);
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (!first || !last) return;
+
+      if (
+        event.shiftKey &&
+        document.activeElement === first
+      ) {
+        event.preventDefault();
+        last.focus();
+      } else if (
+        !event.shiftKey &&
+        document.activeElement === last
+      ) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
+    // 登出
+    $("logoutBtn").addEventListener("click", async () => {
+      if (saving) {
+        alert("包裹正在登記中，請稍候再登出");
+        return;
+      }
+
+      authorized = false;
+      syncFormControls();
+
+      stopUserLookup();
+
+      unsubscribeListeners.forEach(unsubscribe => {
+        unsubscribe();
+      });
+
       try {
         await signOut(auth);
+      } catch (error) {
+        console.error("Firebase 登出失敗：", error);
       } finally {
         localStorage.clear();
-        window.location.href = './login.html';
+        window.location.href = "./login.html";
       }
-    };
+    });
 
-    lucide.createIcons();
+    // 初始化
+    syncSidebar();
+    fillRegisterTime();
+
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
+
+    /*
+      沿用既有的前端角色判斷。
+      實際資料權限仍需由 Firebase Authentication
+      與 Firestore Security Rules 驗證，
+      不可只依賴 localStorage。
+    */
+    if (localStorage.getItem("userRole") !== "admin") {
+      syncFormControls();
+      window.location.replace("./login.html");
+    } else {
+      authorized = true;
+      syncFormControls();
+      startListeners();
+    }
   </script>
 </body>
 </html>

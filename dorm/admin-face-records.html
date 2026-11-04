@@ -3,1959 +3,3067 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+
   <title>人臉辨識 - 智慧宿舍</title>
 
+  <link rel="icon" type="image/png" href="./favicon.png?v=2">
 
   <script src="https://cdn.tailwindcss.com"></script>
+
   <link
     rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap"
   >
+
   <script src="https://unpkg.com/lucide@latest"></script>
 
-
   <style>
+    :root {
+      --sidebar: #111827;
+      --header: #172554;
+      --primary: #1A237E;
+      --text: #172033;
+      --muted: #475569;
+      --border: #DCE3ED;
+      --surface: #F8FAFC;
+      --accent: #FFB300;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: "Noto Sans TC", system-ui, sans-serif;
+      margin: 0;
+      background: #FFFFFF;
+      color: var(--text);
+      font-family:
+        "Noto Sans TC", system-ui, -apple-system,
+        BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button,
+    a,
+    input,
+    label {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      touch-action: manipulation;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    :focus-visible {
+      outline: 3px solid #6478CE;
+      outline-offset: 3px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* 側邊欄 */
+    #adminSidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      width: 256px;
+      max-width: 90vw;
+      border-right: 1px solid #253047;
+      background: var(--sidebar);
+      color: #FFFFFF;
+      transition: transform 220ms ease;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 94px;
+      padding: 20px 18px;
+      border-bottom: 1px solid #283347;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 42px;
+      height: 42px;
+      border: 1px solid #35415A;
+      border-radius: 12px;
+      background: #FFFFFF;
+    }
+
+    .brand-logo img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+
+    .admin-nav {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 18px 12px;
+    }
+
+    .admin-nav a {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 47px;
+      margin-bottom: 5px;
+      padding: 12px 14px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: #CBD5E1;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .admin-nav a svg {
+      flex-shrink: 0;
+    }
+
+    .admin-nav a:hover {
+      border-color: #36435C;
+      background: #1E293B;
+      color: #FFFFFF;
+    }
+
+    .admin-nav a[aria-current="page"] {
+      border-color: #46557A;
+      background: #283759;
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    .admin-nav a[aria-current="page"]::before {
+      content: "";
+      position: absolute;
+      left: -1px;
+      top: 12px;
+      bottom: 12px;
+      width: 3px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .admin-nav .medical-link {
+      color: #FDA4AF;
+    }
+
+    .sidebar-footer {
+      padding: 16px 12px;
+      border-top: 1px solid #283347;
+    }
+
+    #logoutBtn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: #CBD5E1;
+      text-align: left;
+    }
+
+    #logoutBtn:hover {
+      background: #39202B;
+      color: #FDA4AF;
+    }
+
+    /* 主內容 */
+    .admin-content {
+      min-width: 0;
+      min-height: 100vh;
+      margin-left: 256px;
+    }
+
+    .admin-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 126px;
+      padding: 22px 30px;
+      border-bottom: 1px solid #243667;
+      background: var(--header);
+      color: #FFFFFF;
+    }
+
+    .header-main {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .header-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border: 1px solid #455786;
+      border-radius: 11px;
+      background: #273B6B;
+      color: #FFCB55;
+    }
+
+    .admin-header h1 {
+      margin: 0;
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .header-status {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .connection-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #E2E8F0;
+      font-size: 12px;
+    }
+
+    .workspace {
+      width: 100%;
+      max-width: 1700px;
+      margin: 0 auto;
+      padding: 26px 30px 36px;
+    }
+
+    /* 共用卡片 */
+    .panel {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: #FFFFFF;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.035);
+    }
+
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 17px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .panel-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border: 1px solid #D8DFF5;
+      border-radius: 10px;
+      background: #EEF1FF;
+      color: var(--primary);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .panel-body {
+      padding: 22px;
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: 7px;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .input {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid #C7D2E1;
+      border-radius: 9px;
+      background: #FFFFFF;
+      color: var(--text);
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26, 35, 126, 0.1);
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 43px;
+      padding: 10px 15px;
+      border: 1px solid #D5DEEA;
+      border-radius: 9px;
+      background: #FFFFFF;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .button:hover:not(:disabled) {
+      background: #F1F5F9;
+    }
+
+    .button-primary {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .button-primary:hover:not(:disabled) {
+      background: #11185E;
+    }
+
+    .button-dark {
+      border-color: #334155;
+      background: #334155;
+      color: #FFFFFF;
+    }
+
+    .button-dark:hover:not(:disabled) {
+      background: #1E293B;
+    }
+
+    .button-danger {
+      border-color: #E5BAC4;
+      color: #A12D44;
+    }
+
+    .button-danger:hover:not(:disabled) {
+      background: #FFF1F4;
+    }
+
+    .button-small {
+      min-height: 32px;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-button {
+      min-height: 39px;
+      padding: 8px 14px;
+      border: 1px solid #536797;
+      border-radius: 9px;
+      background: #273B6B;
+      color: #E2E8F0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .tab-button[aria-selected="true"] {
+      border-color: #FFFFFF;
+      background: #FFFFFF;
+      color: var(--primary);
+    }
+
+    /* 統計卡片 */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .stat-card {
+      position: relative;
+      min-width: 0;
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: #FFFFFF;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.035);
+    }
+
+    .stat-card::before {
+      content: "";
+      position: absolute;
+      inset: 20px auto 20px 0;
+      width: 3px;
+      background: var(--card-color);
+    }
+
+    .stat-total {
+      --card-color: #1A237E;
+      --card-bg: #EEF1FF;
+      --card-border: #D8DFF5;
+    }
+
+    .stat-granted {
+      --card-color: #176B4B;
+      --card-bg: #EDF8F2;
+      --card-border: #CBE8D8;
+    }
+
+    .stat-other {
+      --card-color: #A12D44;
+      --card-bg: #FFF1F4;
+      --card-border: #ECC8D1;
+    }
+
+    .stat-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      background: var(--card-bg);
+      color: var(--card-color);
+    }
+
+    .stat-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .stat-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .stat-value {
+      color: var(--card-color);
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-hint {
+      padding-bottom: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .filters {
+      display: flex;
+      align-items: flex-end;
+      gap: 18px;
+      padding: 20px;
+    }
+
+    .filter-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .filter-select {
+      width: 190px;
+      flex-shrink: 0;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    .admin-table {
+      width: 100%;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .admin-table thead {
+      background: #F8FAFC;
+      color: #475569;
+    }
+
+    .admin-table th {
+      padding: 15px 20px;
+      text-align: left;
+      font-weight: 700;
+    }
+
+    .admin-table td {
+      padding: 15px 20px;
+    }
+
+    .admin-table tbody tr + tr {
+      border-top: 1px solid #E8EDF4;
+    }
+
+    .admin-table tbody tr:hover {
+      background: #FAFBFF;
+    }
+
+    .badge {
+      display: inline-flex;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .badge-green {
+      background: #D1FAE5;
+      color: #047857;
+    }
+
+    .badge-red {
+      background: #FEE2E2;
+      color: #B91C1C;
+    }
+
+    .badge-amber {
+      background: #FEF3C7;
+      color: #B45309;
+    }
+
+    .badge-blue {
+      background: #DBEAFE;
+      color: #1D4ED8;
+    }
+
+    .badge-gray {
+      background: #F1F5F9;
+      color: #475569;
+    }
+
+    .message {
+      margin-top: 12px;
+      font-size: 13px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .tone-neutral {
+      color: #64748B;
+    }
+
+    .tone-ok {
+      color: #047857;
+    }
+
+    .tone-error {
+      color: #B91C1C;
+    }
+
+    .pi-check {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-bottom: 14px;
+      font-size: 12px;
+    }
+
+    #piAddress {
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: #F1F5F9;
+      color: #64748B;
+      font-size: 11px;
+    }
+
+    .progress-track {
+      height: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #EEF2F7;
+    }
+
+    #progressBar {
+      width: 0;
+      height: 100%;
+      background: var(--primary);
+      transition: width 180ms ease;
+    }
+
+    .mobile-menu-button {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border: 1px solid #455786;
+      border-radius: 10px;
+      background: #273B6B;
+      color: #FFFFFF;
+    }
+
+    #sidebarOverlay {
+      display: none;
+    }
+
+    @media (max-width: 1279px) {
+      .stat-title {
+        font-size: 20px;
+      }
+    }
+
+    @media (max-width: 1023px) {
+      #adminSidebar {
+        transform: translateX(-100%);
+      }
+
+      #adminSidebar.is-open {
+        transform: translateX(0);
+      }
+
+      #sidebarOverlay.is-open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        background: rgba(15, 23, 42, 0.5);
+      }
+
+      .admin-content {
+        margin-left: 0;
+      }
+
+      .mobile-menu-button {
+        display: inline-flex;
+      }
+
+      .admin-header {
+        padding: 18px 20px;
+      }
+
+      .workspace {
+        padding: 20px;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .admin-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .header-status {
+        align-items: flex-start;
+        width: 100%;
+        padding-left: 54px;
+      }
+
+      .overview-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+      }
+
+      .stat-card {
+        padding: 18px 20px;
+      }
+
+      .filters {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .filter-select {
+        width: 100%;
+      }
+
+      .pi-check {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 639px) {
+      .admin-header {
+        padding: 16px;
+      }
+
+      .admin-header h1 {
+        font-size: 22px;
+      }
+
+      .header-main {
+        gap: 10px;
+      }
+
+      .header-status {
+        padding-left: 50px;
+      }
+
+      .workspace {
+        padding: 16px;
+      }
+
+      .panel-heading {
+        padding: 15px 16px;
+      }
+
+      .panel-body,
+      .filters {
+        padding: 17px 16px;
+      }
+
+      .panel-title {
+        font-size: 18px;
+      }
+
+      .input {
+        font-size: 16px;
+      }
+
+      .stat-value {
+        font-size: 32px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
     }
   </style>
 </head>
 
+<body>
+  <div class="min-h-screen">
+    <div id="sidebarOverlay"></div>
 
-<body class="bg-slate-100 text-slate-900">
-<div class="min-h-screen">
-
-
-  <!-- 側邊選單 -->
-  <aside
-    class="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col
-           overflow-y-auto bg-slate-950 p-6 text-white shadow-xl md:flex"
-  >
-    <div class="mb-8 flex items-center gap-3 border-b border-slate-800 pb-5">
-      <div
-        class="flex h-10 w-10 shrink-0 items-center justify-center
-               rounded-xl bg-gradient-to-tr from-blue-500 to-cyan-400"
-      >
-        <i data-lucide="shield-check" class="h-5 w-5"></i>
-      </div>
-
-
-      <div>
-        <p class="text-[11px] uppercase tracking-[0.22em] text-slate-400">
-          Smart Dormitory
-        </p>
-        <p class="text-lg font-bold">管理端後台</p>
-      </div>
-    </div>
-
-
-    <nav class="flex-1 space-y-1 text-sm">
-      <a href="./admin-dashboard.html"
-         class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white">
-        <i data-lucide="layout-dashboard" class="h-4 w-4"></i>
-        數據概覽
-      </a>
-
-
-      <a href="./admin-students.html"
-         class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white">
-        <i data-lucide="users" class="h-4 w-4"></i>
-        學生名單管理
-      </a>
-
-
-      <a href="./admin-face-records.html"
-         aria-current="page"
-         class="flex items-center gap-3 rounded-xl bg-slate-800 px-4 py-3 font-semibold text-white ring-1 ring-slate-700">
-        <i data-lucide="scan-face" class="h-4 w-4"></i>
-        人臉辨識
-      </a>
-
-
-      <a href="./admin-package.html"
-         class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white">
-        <i data-lucide="package" class="h-4 w-4"></i>
-        包裹入庫登記
-      </a>
-
-
-      <a href="./admin-visitor.html"
-         class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white">
-        <i data-lucide="user-plus" class="h-4 w-4"></i>
-        訪客申請審核
-      </a>
-
-
-      <a href="./admin-maintenance.html"
-         class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white">
-        <i data-lucide="wrench" class="h-4 w-4"></i>
-        設備報修處理
-      </a>
-
-
-      <a href="./admin-medical.html"
-         class="flex items-center gap-3 rounded-xl px-4 py-3 text-red-400 hover:bg-red-900/40">
-        <i data-lucide="ambulance" class="h-4 w-4"></i>
-        緊急醫療監控
-      </a>
-    </nav>
-
-
-    <button id="logoutBtn" type="button"
-      class="mt-6 flex items-center gap-3 border-t border-slate-800 px-4 pt-4 text-xs text-slate-500 hover:text-red-400">
-      <i data-lucide="log-out" class="h-4 w-4"></i>
-      安全登出
-    </button>
-  </aside>
-
-
-  <main class="p-5 md:ml-64 lg:p-8">
-
-
-    <!-- 小螢幕導覽 -->
-    <div class="mb-4 flex justify-between md:hidden">
-      <a href="./admin-dashboard.html" class="text-sm text-blue-600">
-        ← 返回管理首頁
-      </a>
-      <button id="mobileLogoutBtn" class="text-sm text-slate-500">
-        登出
-      </button>
-    </div>
-
-
-    <!-- 標題列：左側標題，右側狀態與分頁按鍵 -->
-    <header
-      class="mb-5 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-      <div>
-        <h1 class="flex items-center gap-3 text-2xl font-bold">
-          <i data-lucide="scan-face" class="h-7 w-7 text-blue-600"></i>
-          人臉辨識
-        </h1>
-
-
-        <p id="dateDisplay" class="mt-1 text-sm text-slate-500"></p>
-      </div>
-
-
-      <div class="ml-auto flex flex-col items-end gap-2">
-        <div class="flex items-center gap-2 text-sm">
-          <span id="connectionDot"
-            class="h-2 w-2 shrink-0 rounded-full bg-amber-400"></span>
-          <span id="connectionText" role="status"
-            class="text-right text-slate-500">
-            正在確認登入狀態…
-          </span>
-        </div>
-
-
-        <div id="tabBar" role="tablist" aria-label="人臉辨識功能"
-             class="hidden gap-2">
-          <button id="tabRecords" type="button"
-            role="tab" aria-selected="true"
-            aria-controls="recordsPanel"
-            class="rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white">
-            紀錄查詢
-          </button>
-
-
-          <button id="tabEnroll" type="button"
-            role="tab" aria-selected="false"
-            aria-controls="enrollPanel"
-            class="rounded-xl bg-white px-4 py-2 text-sm font-bold text-slate-500">
-            照片註冊
-          </button>
-        </div>
-      </div>
-    </header>
-
-
-    <!-- Firebase 管理員驗證 -->
-    <section id="authPanel"
-      class="hidden max-w-lg rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
-
-
-      <h2 class="mb-2 text-lg font-bold">管理員安全驗證</h2>
-      <p class="mb-6 text-sm text-slate-500">
-        請使用具有 admin 權限的 Firebase 帳號。
-      </p>
-
-
-      <form id="adminLoginForm" class="space-y-5">
-        <div>
-          <label for="adminEmail"
-            class="mb-2 block text-sm text-slate-600">
-            管理員 Email
-          </label>
-          <input id="adminEmail" type="email" required
-            autocomplete="username"
-            class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-500">
-        </div>
-
-
-        <div>
-          <label for="adminPassword"
-            class="mb-2 block text-sm text-slate-600">
-            密碼
-          </label>
-          <input id="adminPassword" type="password" required
-            autocomplete="current-password"
-            class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-500">
-        </div>
-
-
-        <p id="authError" role="alert"
-          class="hidden rounded-xl bg-red-50 p-3 text-sm text-red-600"></p>
-
-
-        <button id="adminLoginBtn" type="submit"
-          class="w-full rounded-xl bg-blue-600 px-4 py-3 font-bold text-white hover:bg-blue-700 disabled:opacity-50">
-          驗證並進入
-        </button>
-      </form>
-    </section>
-
-
-    <!-- 驗證後內容 -->
-    <div id="workspace" class="hidden">
-
-
-      <!-- ==================== 紀錄查詢 ==================== -->
-      <div id="recordsPanel" role="tabpanel" aria-labelledby="tabRecords">
-
-
-        <section class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <div class="rounded-2xl border border-slate-200 bg-white p-6">
-            <p class="text-sm text-slate-500">已載入紀錄</p>
-            <p id="totalCount" class="mt-2 text-3xl font-bold">—</p>
+    <!-- 側邊欄 -->
+    <aside id="adminSidebar" aria-label="管理端主要選單">
+      <div class="sidebar-brand">
+        <a
+          href="./admin-dashboard.html"
+          class="flex min-w-0 items-center gap-3"
+        >
+          <div class="brand-logo">
+            <img src="./favicon.png" alt="智慧宿舍 Logo">
           </div>
 
-
-          <div class="rounded-2xl border border-emerald-100 bg-white p-6">
-            <p class="text-sm text-slate-500">辨識通過</p>
-            <p id="grantedCount"
-              class="mt-2 text-3xl font-bold text-emerald-600">—</p>
-          </div>
-
-
-          <div class="rounded-2xl border border-red-100 bg-white p-6">
-            <p class="text-sm text-slate-500">未通過／處理異常</p>
-            <p id="otherCount"
-              class="mt-2 text-3xl font-bold text-red-500">—</p>
-          </div>
-        </section>
-
-
-        <section
-          class="mt-5 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 xl:flex-row xl:items-end">
-
-
-          <div class="flex-1">
-            <label for="searchInput"
-              class="mb-2 block text-sm text-slate-600">
-              搜尋學號、姓名、房號
-            </label>
-            <input id="searchInput" type="search"
-              placeholder="輸入學號、姓名、房號"
-              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 outline-none focus:border-blue-500">
-          </div>
-
-
-          <div>
-            <label for="statusFilter"
-              class="mb-2 block text-sm text-slate-600">
-              辨識結果
-            </label>
-            <select id="statusFilter"
-              class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 xl:w-44">
-              <option value="all">全部結果</option>
-              <option value="granted">辨識通過</option>
-              <option value="denied">辨識未通過</option>
-              <option value="error">處理異常</option>
-            </select>
-          </div>
-        </section>
-
-
-        <p id="usersNotice" role="status"
-          class="mt-3 hidden text-xs leading-relaxed text-amber-600"></p>
-
-
-        <section
-          class="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-          <div class="flex items-center justify-between border-b p-5">
-            <h2 class="font-semibold">最新識別紀錄</h2>
-            <span id="visibleCount" class="text-xs text-slate-500">0 筆</span>
-          </div>
-
-
-          <div class="overflow-x-auto">
-            <table
-              class="w-full min-w-[900px] table-fixed whitespace-nowrap text-left text-sm">
-              <colgroup>
-                <col class="w-1/6">
-                <col class="w-1/6">
-                <col class="w-1/6">
-                <col class="w-1/6">
-                <col class="w-1/6">
-                <col class="w-1/6">
-              </colgroup>
-              <thead class="bg-slate-50 text-slate-500">
-                <tr>
-                  <th class="px-5 py-4 text-left font-medium">辨識時間</th>
-                  <th class="px-5 py-4 text-left font-medium">辨識結果</th>
-                  <th class="px-5 py-4 text-left font-medium">姓名</th>
-                  <th class="px-5 py-4 text-left font-medium">房號</th>
-                  <th class="px-5 py-4 text-left font-medium">床號</th>
-                  <th class="px-5 py-4 text-left font-medium">學號</th>
-                </tr>
-              </thead>
-              <tbody id="recordsBody"
-                class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </section>
-      </div>
-
-
-      <!-- ==================== 照片註冊 ==================== -->
-      <div id="enrollPanel" role="tabpanel"
-           aria-labelledby="tabEnroll" class="hidden">
-
-
-        <!-- 辨識主機檢查 -->
-        <div id="piCheckBox"
-          class="mb-3 flex flex-wrap items-center justify-end gap-2 text-xs text-slate-400">
-          <code id="piAddress" class="hidden text-[11px] lg:inline"></code>
-          <span id="piStatus" role="status"
-            class="max-w-[320px] truncate text-slate-400">尚未檢查主機</span>
-          <button id="checkPiBtn" type="button"
-            class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs text-slate-400 hover:bg-slate-50 hover:text-slate-600 disabled:opacity-50">
-            檢查辨識主機
-          </button>
-        </div>
-
-
-        <section
-          class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-
-
-          <div>
-            <h2 class="text-lg font-bold">批次照片註冊</h2>
-            <p class="mt-2 text-sm leading-relaxed text-slate-500">
-              照片請以「學號.jpg」命名，每位學生選擇一張。
-              已註冊學號會跳過，不會透過本頁覆蓋原資料。
+          <div class="min-w-0">
+            <p class="text-[10px] uppercase tracking-[0.15em] text-slate-300">
+              Smart Dormitory
+            </p>
+            <p class="whitespace-nowrap text-lg font-bold">
+              管理端後台
             </p>
           </div>
+        </a>
 
-
-          <div class="mt-6 flex flex-wrap items-center gap-3">
-            <label
-              class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-slate-800 px-4 py-3 text-sm font-bold text-white">
-              <i data-lucide="images" class="h-4 w-4"></i>
-              選擇照片
-              <input id="photos" type="file" accept=".jpg,.jpeg"
-                multiple class="hidden">
-            </label>
-
-
-            <button id="startEnrollBtn" type="button" disabled
-              class="rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
-              確認批次註冊
-            </button>
-
-
-            <button id="downloadBtn" type="button" disabled
-              class="rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50">
-              下載結果 CSV
-            </button>
-
-
-            <button id="clearBtn" type="button" disabled
-              class="rounded-xl px-4 py-3 text-sm text-slate-500 hover:bg-slate-100 disabled:opacity-50">
-              清空清單
-            </button>
-          </div>
-
-
-          <p class="mt-3 text-xs text-slate-400">
-            範例：411220413.jpg、411220414.jpg。
-            請勿同時從其他頁面註冊、追加樣本或修改同一位學生的人臉。
-          </p>
-
-
-          <p id="enrollSummary"
-            class="mt-5 text-sm font-medium text-slate-600">
-            尚未選擇照片。
-          </p>
-
-
-          <div class="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
-            <div id="progressBar"
-              class="h-full w-0 bg-blue-600 transition-all"></div>
-          </div>
-
-
-          <p id="enrollMessage" role="status"
-            class="mt-3 whitespace-pre-wrap text-sm text-slate-500"></p>
-        </section>
-
-
-        <section
-          class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-          <div class="border-b p-5">
-            <h2 class="font-semibold">照片註冊清單</h2>
-          </div>
-
-
-          <div class="overflow-x-auto">
-            <table class="w-full min-w-[650px] text-left text-sm">
-              <thead class="bg-slate-50 text-slate-500">
-                <tr>
-                  <th class="px-5 py-4 font-medium">照片檔名</th>
-                  <th class="px-5 py-4 font-medium">學號</th>
-                  <th class="px-5 py-4 font-medium">狀態</th>
-                  <th class="px-5 py-4 font-medium">說明</th>
-                </tr>
-              </thead>
-              <tbody id="enrollBody"
-                class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </section>
-
-
-        <!-- 註冊狀態查詢 -->
-        <section
-          class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-          <div
-            class="flex flex-wrap items-center justify-between gap-3 border-b p-5">
-            <div>
-              <h2 class="font-semibold">註冊狀態查詢</h2>
-              <p id="statusSummary" class="mt-1 text-xs text-slate-500">
-                尚未查詢。
-              </p>
-            </div>
-
-
-            <button id="statusRefreshBtn" type="button"
-              class="rounded-xl border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50">
-              重新查詢
-            </button>
-          </div>
-
-
-          <div class="flex flex-col gap-4 border-b p-5 xl:flex-row xl:items-end">
-            <div class="flex-1">
-              <label for="statusSearch"
-                class="mb-2 block text-sm text-slate-600">
-                搜尋學號、姓名、房號或床號
-              </label>
-              <input id="statusSearch" type="search"
-                placeholder="輸入學號、姓名、房號或床號"
-                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 outline-none focus:border-blue-500">
-            </div>
-
-
-            <div>
-              <label for="statusListFilter"
-                class="mb-2 block text-sm text-slate-600">
-                註冊狀態
-              </label>
-              <select id="statusListFilter"
-                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 xl:w-44">
-                <option value="all">全部</option>
-                <option value="enrolled">已註冊</option>
-                <option value="none">未註冊</option>
-                <option value="other">查詢失敗／尚未查詢</option>
-              </select>
-            </div>
-          </div>
-
-
-          <p id="statusListMessage" role="status"
-            class="hidden px-5 pt-3 text-xs"></p>
-
-
-          <p class="px-5 pt-3 text-xs text-slate-400">
-            按「刪除」只會移除樹莓派上的人臉資料並先自動備份，
-            不影響學生帳號與辨識紀錄；刪除後該學號需重新註冊才能刷臉進門。
-          </p>
-
-
-          <div class="mt-3 overflow-x-auto">
-            <table
-              class="w-full min-w-[900px] table-fixed whitespace-nowrap text-left text-sm">
-              <colgroup>
-                <col class="w-1/6">
-                <col class="w-1/6">
-                <col class="w-1/6">
-                <col class="w-1/6">
-                <col class="w-1/6">
-                <col class="w-1/6">
-              </colgroup>
-              <thead class="bg-slate-50 text-slate-500">
-                <tr>
-                  <th class="px-5 py-4 text-left font-medium">學號</th>
-                  <th class="px-5 py-4 text-left font-medium">姓名</th>
-                  <th class="px-5 py-4 text-left font-medium">操作</th>
-                  <th class="px-5 py-4 text-left font-medium">房號</th>
-                  <th class="px-5 py-4 text-left font-medium">床號</th>
-                  <th class="px-5 py-4 text-left font-medium">註冊狀態</th>
-                </tr>
-              </thead>
-              <tbody id="statusListBody"
-                class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </section>
+        <button
+          id="sidebarClose"
+          type="button"
+          class="mobile-menu-button"
+          aria-label="關閉選單"
+        >
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
       </div>
+
+      <nav class="admin-nav">
+        <a href="./admin-dashboard.html">
+          <i data-lucide="layout-dashboard" class="h-4 w-4"></i>
+          <span>數據概覽</span>
+        </a>
+
+        <a href="./admin-students.html">
+          <i data-lucide="users" class="h-4 w-4"></i>
+          <span>學生名單管理</span>
+        </a>
+
+        <a href="./admin-face-records.html" aria-current="page">
+          <i data-lucide="scan-face" class="h-4 w-4"></i>
+          <span>人臉辨識</span>
+        </a>
+
+        <a href="./admin-package.html">
+          <i data-lucide="package" class="h-4 w-4"></i>
+          <span>包裹入庫登記</span>
+        </a>
+
+        <a href="./admin-visitor.html">
+          <i data-lucide="user-plus" class="h-4 w-4"></i>
+          <span>訪客申請審核</span>
+        </a>
+
+        <a href="./admin-maintenance.html">
+          <i data-lucide="wrench" class="h-4 w-4"></i>
+          <span>設備報修處理</span>
+        </a>
+
+        <a href="./admin-medical.html" class="medical-link">
+          <i data-lucide="ambulance" class="h-4 w-4"></i>
+          <span>緊急醫療監控</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="logoutBtn" type="button">
+          <i data-lucide="log-out" class="h-4 w-4"></i>
+          <span>安全登出</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 主內容 -->
+    <div id="adminContent" class="admin-content">
+      <header class="admin-header">
+        <div class="header-main">
+          <button
+            id="sidebarOpen"
+            type="button"
+            class="mobile-menu-button"
+            aria-label="開啟選單"
+            aria-controls="adminSidebar"
+            aria-expanded="false"
+          >
+            <i data-lucide="menu" class="h-5 w-5"></i>
+          </button>
+
+          <div class="min-w-0">
+            <p class="text-[10px] uppercase tracking-[0.2em] text-slate-300 sm:text-xs">
+              Face Recognition
+            </p>
+
+            <div class="mt-2 flex items-center gap-3">
+              <div class="header-icon">
+                <i data-lucide="scan-face" class="h-5 w-5"></i>
+              </div>
+              <h1>人臉辨識</h1>
+            </div>
+
+            <p
+              id="dateDisplay"
+              class="mt-2 text-xs text-slate-200 sm:text-sm"
+            ></p>
+          </div>
+        </div>
+
+        <div class="header-status">
+          <div class="connection-status">
+            <span
+              id="connectionDot"
+              class="h-2 w-2 shrink-0 rounded-full bg-amber-400"
+              aria-hidden="true"
+            ></span>
+
+            <span
+              id="connectionText"
+              role="status"
+              aria-live="polite"
+            >
+              正在確認登入狀態…
+            </span>
+          </div>
+
+          <div
+            id="tabBar"
+            class="tab-bar"
+            role="tablist"
+            aria-label="人臉辨識功能"
+            hidden
+          >
+            <button
+              id="tabRecords"
+              type="button"
+              class="tab-button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="recordsPanel"
+            >
+              紀錄查詢
+            </button>
+
+            <button
+              id="tabEnroll"
+              type="button"
+              class="tab-button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="enrollPanel"
+              tabindex="-1"
+            >
+              照片註冊
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="workspace">
+
+        <!-- 管理員驗證 -->
+        <section id="authPanel" class="panel hidden max-w-[540px]">
+          <div class="panel-heading">
+            <div class="title-group">
+              <div class="panel-icon">
+                <i data-lucide="shield-check" class="h-5 w-5"></i>
+              </div>
+              <h2 class="panel-title">管理員安全驗證</h2>
+            </div>
+          </div>
+
+          <div class="panel-body">
+            <p class="mb-5 text-sm leading-7 text-slate-500">
+              請使用 Firebase 管理員帳號登入。
+              本頁會確認帳號是否具有 admin 管理員權限。
+            </p>
+
+            <form id="adminLoginForm" class="space-y-5">
+              <div>
+                <label for="adminEmail" class="field-label">
+                  管理員 Email
+                </label>
+                <input
+                  id="adminEmail"
+                  type="email"
+                  class="input"
+                  autocomplete="username"
+                  required
+                >
+              </div>
+
+              <div>
+                <label for="adminPassword" class="field-label">
+                  密碼
+                </label>
+                <input
+                  id="adminPassword"
+                  type="password"
+                  class="input"
+                  autocomplete="current-password"
+                  required
+                >
+              </div>
+
+              <p
+                id="authError"
+                role="alert"
+                class="hidden rounded-xl bg-red-50 p-3 text-sm text-red-700"
+              ></p>
+
+              <button
+                id="adminLoginBtn"
+                type="submit"
+                class="button button-primary w-full"
+              >
+                驗證並進入
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <div id="workspace" class="hidden">
+
+          <!-- 紀錄查詢 -->
+          <div
+            id="recordsPanel"
+            role="tabpanel"
+            aria-labelledby="tabRecords"
+          >
+            <section class="overview-grid" aria-label="辨識紀錄統計">
+              <div class="stat-card stat-total">
+                <div class="stat-heading">
+                  <div class="stat-icon">
+                    <i data-lucide="clipboard-list" class="h-5 w-5"></i>
+                  </div>
+                  <h2 class="stat-title">已載入紀錄</h2>
+                </div>
+
+                <div class="stat-bottom">
+                  <p id="totalCount" class="stat-value">—</p>
+                  <span id="recordLimitHint" class="stat-hint"></span>
+                </div>
+              </div>
+
+              <div class="stat-card stat-granted">
+                <div class="stat-heading">
+                  <div class="stat-icon">
+                    <i data-lucide="circle-check" class="h-5 w-5"></i>
+                  </div>
+                  <h2 class="stat-title">辨識通過</h2>
+                </div>
+
+                <div class="stat-bottom">
+                  <p id="grantedCount" class="stat-value">—</p>
+                  <span class="stat-hint">已載入紀錄中</span>
+                </div>
+              </div>
+
+              <div class="stat-card stat-other">
+                <div class="stat-heading">
+                  <div class="stat-icon">
+                    <i data-lucide="shield-alert" class="h-5 w-5"></i>
+                  </div>
+                  <h2 class="stat-title">未通過／處理異常</h2>
+                </div>
+
+                <div class="stat-bottom">
+                  <p id="otherCount" class="stat-value">—</p>
+                  <span class="stat-hint">已載入紀錄中</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel filters mt-5">
+              <div class="filter-main">
+                <label for="searchInput" class="field-label">
+                  搜尋學號、姓名、房號或床號
+                </label>
+                <input
+                  id="searchInput"
+                  type="search"
+                  class="input"
+                  placeholder="輸入學號、姓名、房號或床號"
+                >
+              </div>
+
+              <div class="filter-select">
+                <label for="statusFilter" class="field-label">
+                  辨識結果
+                </label>
+                <select id="statusFilter" class="input">
+                  <option value="all">全部結果</option>
+                  <option value="granted">辨識通過</option>
+                  <option value="denied">辨識未通過</option>
+                  <option value="error">處理異常</option>
+                </select>
+              </div>
+            </section>
+
+            <p
+              id="usersNotice"
+              class="message tone-error"
+              role="status"
+              hidden
+            ></p>
+
+            <section class="panel mt-5">
+              <div class="panel-heading">
+                <div class="title-group">
+                  <div class="panel-icon">
+                    <i data-lucide="history" class="h-5 w-5"></i>
+                  </div>
+                  <h2 class="panel-title">最新識別紀錄</h2>
+                </div>
+
+                <span id="visibleCount" class="text-xs text-slate-500">
+                  0 筆
+                </span>
+              </div>
+
+              <div class="table-scroll">
+                <table class="admin-table min-w-[1000px] table-fixed whitespace-nowrap">
+                  <colgroup>
+                    <col style="width:24%">
+                    <col style="width:18%">
+                    <col style="width:16%">
+                    <col style="width:12%">
+                    <col style="width:10%">
+                    <col style="width:20%">
+                  </colgroup>
+
+                  <thead>
+                    <tr>
+                      <th>辨識時間</th>
+                      <th>辨識結果</th>
+                      <th>姓名</th>
+                      <th>房號</th>
+                      <th>床號</th>
+                      <th>學號</th>
+                    </tr>
+                  </thead>
+
+                  <tbody id="recordsBody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <!-- 照片註冊 -->
+          <div
+            id="enrollPanel"
+            role="tabpanel"
+            aria-labelledby="tabEnroll"
+            class="hidden"
+          >
+            <div class="pi-check">
+              <code id="piAddress"></code>
+
+              <span
+                id="piStatus"
+                class="tone-neutral max-w-[340px] truncate"
+                role="status"
+              >
+                尚未檢查主機
+              </span>
+
+              <button
+                id="checkPiBtn"
+                type="button"
+                class="button button-small"
+              >
+                <i data-lucide="wifi" class="h-4 w-4"></i>
+                檢查辨識主機
+              </button>
+            </div>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <div class="title-group">
+                  <div class="panel-icon">
+                    <i data-lucide="images" class="h-5 w-5"></i>
+                  </div>
+                  <h2 class="panel-title">批次照片註冊</h2>
+                </div>
+              </div>
+
+              <div class="panel-body">
+                <p class="text-sm leading-7 text-slate-500">
+                  照片請以「學號.jpg」命名，每位學生選擇一張。
+                  已註冊學號會跳過，不會透過本頁覆蓋原資料。
+                </p>
+
+                <div class="mt-5 flex flex-wrap items-center gap-3">
+                  <button
+                    id="choosePhotosBtn"
+                    type="button"
+                    class="button button-dark"
+                  >
+                    <i data-lucide="images" class="h-4 w-4"></i>
+                    選擇照片
+                  </button>
+
+                  <input
+                    id="photos"
+                    type="file"
+                    accept=".jpg,.jpeg"
+                    multiple
+                    hidden
+                  >
+
+                  <button
+                    id="startEnrollBtn"
+                    type="button"
+                    class="button button-primary"
+                    disabled
+                  >
+                    確認批次註冊
+                  </button>
+
+                  <button
+                    id="downloadBtn"
+                    type="button"
+                    class="button"
+                    disabled
+                  >
+                    <i data-lucide="download" class="h-4 w-4"></i>
+                    下載結果 CSV
+                  </button>
+
+                  <button
+                    id="clearBtn"
+                    type="button"
+                    class="button"
+                    disabled
+                  >
+                    清空清單
+                  </button>
+                </div>
+
+                <p class="mt-3 text-xs leading-6 text-slate-400">
+                  範例：411220413.jpg、411220414.jpg。
+                  請勿同時從其他頁面註冊、追加樣本或修改同一位學生的人臉。
+                </p>
+
+                <p
+                  id="enrollSummary"
+                  class="mt-5 text-sm font-medium text-slate-600"
+                >
+                  尚未選擇照片。
+                </p>
+
+                <div
+                  id="enrollProgress"
+                  class="progress-track mt-3"
+                  role="progressbar"
+                  aria-label="照片註冊進度"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="0"
+                >
+                  <div id="progressBar"></div>
+                </div>
+
+                <p
+                  id="enrollMessage"
+                  class="message tone-neutral"
+                  role="status"
+                ></p>
+              </div>
+            </section>
+
+            <section class="panel mt-6">
+              <div class="panel-heading">
+                <div class="title-group">
+                  <div class="panel-icon">
+                    <i data-lucide="list-checks" class="h-5 w-5"></i>
+                  </div>
+                  <h2 class="panel-title">照片註冊清單</h2>
+                </div>
+              </div>
+
+              <div class="table-scroll">
+                <table class="admin-table min-w-[750px]">
+                  <thead>
+                    <tr>
+                      <th>照片檔名</th>
+                      <th>學號</th>
+                      <th>狀態</th>
+                      <th>說明</th>
+                    </tr>
+                  </thead>
+                  <tbody id="enrollBody"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="panel mt-6">
+              <div class="panel-heading">
+                <div>
+                  <div class="title-group">
+                    <div class="panel-icon">
+                      <i data-lucide="user-check" class="h-5 w-5"></i>
+                    </div>
+                    <h2 class="panel-title">註冊狀態查詢</h2>
+                  </div>
+
+                  <p
+                    id="statusSummary"
+                    class="mt-2 text-xs text-slate-500"
+                  >
+                    尚未查詢。
+                  </p>
+                </div>
+
+                <button
+                  id="statusRefreshBtn"
+                  type="button"
+                  class="button"
+                >
+                  <i data-lucide="refresh-cw" class="h-4 w-4"></i>
+                  重新查詢
+                </button>
+              </div>
+
+              <div class="filters border-b border-slate-200">
+                <div class="filter-main">
+                  <label for="statusSearch" class="field-label">
+                    搜尋學號、姓名、房號或床號
+                  </label>
+                  <input
+                    id="statusSearch"
+                    type="search"
+                    class="input"
+                    placeholder="輸入學號、姓名、房號或床號"
+                  >
+                </div>
+
+                <div class="filter-select">
+                  <label for="statusListFilter" class="field-label">
+                    註冊狀態
+                  </label>
+                  <select id="statusListFilter" class="input">
+                    <option value="all">全部</option>
+                    <option value="enrolled">已註冊</option>
+                    <option value="none">未註冊</option>
+                    <option value="other">查詢失敗／尚未查詢</option>
+                  </select>
+                </div>
+              </div>
+
+              <p
+                id="statusListMessage"
+                class="message px-5"
+                role="status"
+                hidden
+              ></p>
+
+              <p class="px-5 pt-3 text-xs leading-6 text-slate-400">
+                刪除操作會呼叫辨識主機移除該學號的人臉資料。
+                依原有後端設計，刪除前會先備份；不影響學生帳號與辨識紀錄。
+                刪除後需重新註冊才能刷臉進門。
+              </p>
+
+              <div class="table-scroll mt-3">
+                <table class="admin-table min-w-[900px] table-fixed whitespace-nowrap">
+                  <colgroup>
+                    <col class="w-1/6">
+                    <col class="w-1/6">
+                    <col class="w-1/6">
+                    <col class="w-1/6">
+                    <col class="w-1/6">
+                    <col class="w-1/6">
+                  </colgroup>
+
+                  <thead>
+                    <tr>
+                      <th>學號</th>
+                      <th>姓名</th>
+                      <th>操作</th>
+                      <th>房號</th>
+                      <th>床號</th>
+                      <th>註冊狀態</th>
+                    </tr>
+                  </thead>
+
+                  <tbody id="statusListBody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
     </div>
-  </main>
-</div>
-
-
-<script type="module">
-import {
-  initializeApp
-} from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
-
-
-import {
-  getAuth,
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  signOut
-} from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
-
-
-import {
-  getFirestore,
-  collection,
-  query,
-  orderBy,
-  limit,
-  onSnapshot
-} from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
-
-
-const firebaseConfig = {
-  apiKey: "AIzaSyAs6t5RsKjIr0mJEI6gnk579AIcG-_FJ_I",
-  authDomain: "smartdorm-3ab79.firebaseapp.com",
-  projectId: "smartdorm-3ab79",
-  storageBucket: "smartdorm-3ab79.firebasestorage.app",
-  messagingSenderId: "240227925869",
-  appId: "1:240227925869:web:5a71f95a2f18bef1972464"
-};
-
-
-const PI_URL = "http://192.168.0.9:5000";
-const STATUS_CONCURRENCY = 4;
-const $ = id => document.getElementById(id);
-
-
-if (localStorage.getItem("userRole") !== "admin") {
-  window.location.replace("./login.html");
-  throw new Error("Admin dashboard login required");
-}
-
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-
-
-let adminVerified = false;
-let authVersion = 0;
-let records = [];
-let usersMap = new Map();
-let usersLoaded = false;
-let students = [];
-let enrollStatus = new Map();
-let statusController = null;
-let statusRunId = 0;
-let statusLoading = false;
-let unsubscribeRecords = null;
-let unsubscribeUsers = null;
-let entries = [];
-let running = false;
-let deleting = false;
-let uploadController = null;
-let activeTab = "records";
-
-
-$("piAddress").textContent = PI_URL;
-
-
-$("dateDisplay").textContent = new Date().toLocaleDateString("zh-TW", {
-  timeZone: "Asia/Taipei",
-  year: "numeric",
-  month: "long",
-  day: "numeric",
-  weekday: "long"
-});
-
-
-function icons() {
-  window.lucide?.createIcons();
-}
-
-
-function setConnection(text, color) {
-  $("connectionText").textContent = text;
-  $("connectionDot").className =
-    `h-2 w-2 shrink-0 rounded-full ${color}`;
-}
-
-
-function setTabBarVisible(visible) {
-  $("tabBar").classList.toggle("hidden", !visible);
-  $("tabBar").classList.toggle("flex", visible);
-}
-
-
-function stopRecordsListener() {
-  if (unsubscribeRecords) {
-    unsubscribeRecords();
-    unsubscribeRecords = null;
-  }
-
-
-  if (unsubscribeUsers) {
-    unsubscribeUsers();
-    unsubscribeUsers = null;
-  }
-}
-
-
-function abortStatusQueries() {
-  statusRunId += 1;
-  statusController?.abort();
-  statusController = null;
-  statusLoading = false;
-}
-
-
-function resetRecordDisplay() {
-  records = [];
-  $("totalCount").textContent = "—";
-  $("grantedCount").textContent = "—";
-  $("otherCount").textContent = "—";
-  $("visibleCount").textContent = "0 筆";
-  $("recordsBody").replaceChildren();
-}
-
-
-function showAuthPanel(message = "") {
-  adminVerified = false;
-  uploadController?.abort();
-  abortStatusQueries();
-  stopRecordsListener();
-  resetRecordDisplay();
-
-
-  usersMap = new Map();
-  usersLoaded = false;
-  students = [];
-  enrollStatus = new Map();
-  $("usersNotice").classList.add("hidden");
-  renderEnrollStatus();
-
-
-  setTabBarVisible(false);
-  $("workspace").classList.add("hidden");
-  $("authPanel").classList.remove("hidden");
-  $("authError").textContent = message;
-  $("authError").classList.toggle("hidden", !message);
-
-
-  setConnection("需要管理員驗證", "bg-amber-400");
-  updateEnrollButtons();
-}
-
-
-function authErrorMessage(error) {
-  const messages = {
-    "auth/invalid-email": "Email 格式不正確。",
-    "auth/invalid-credential": "Email 或密碼錯誤。",
-    "auth/wrong-password": "Email 或密碼錯誤。",
-    "auth/user-not-found": "Email 或密碼錯誤。",
-    "auth/too-many-requests": "嘗試次數過多，請稍後再試。",
-    "auth/network-request-failed": "網路連線失敗。"
-  };
-
-
-  return messages[error.code] || error.message || "驗證失敗。";
-}
-
-
-function switchTab(tab) {
-  activeTab = tab;
-
-
-  for (const [name, buttonId, panelId] of [
-    ["records", "tabRecords", "recordsPanel"],
-    ["enroll", "tabEnroll", "enrollPanel"]
-  ]) {
-    const selected = tab === name;
-
-
-    $(buttonId).className = selected
-      ? "rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white"
-      : "rounded-xl bg-white px-4 py-2 text-sm font-bold text-slate-500";
-
-
-    $(buttonId).setAttribute("aria-selected", String(selected));
-    $(panelId).classList.toggle("hidden", !selected);
-  }
-
-
-  if (tab === "enroll" && adminVerified) refreshEnrollStatus();
-}
-
-
-$("tabRecords").addEventListener("click", () => switchTab("records"));
-$("tabEnroll").addEventListener("click", () => switchTab("enroll"));
-
-
-// ==================== 紀錄查詢 ====================
-
-
-function showRecordMessage(message) {
-  const tr = document.createElement("tr");
-  const td = document.createElement("td");
-
-
-  td.colSpan = 6;
-  td.className = "px-5 py-12 text-center text-slate-500";
-  td.textContent = message;
-
-
-  tr.appendChild(td);
-  $("recordsBody").replaceChildren(tr);
-}
-
-
-function resultType(record) {
-  if (record.ok !== true) return "error";
-  if (record.granted === true) return "granted";
-  if (record.granted === false) return "denied";
-  return "error";
-}
-
-
-function formatTime(value) {
-  if (!value || typeof value.toDate !== "function") return "—";
-
-
-  const date = value.toDate();
-  if (Number.isNaN(date.getTime())) return "—";
-
-
-  return date.toLocaleString("zh-TW", {
-    timeZone: "Asia/Taipei",
-    hour12: false
-  });
-}
-
-
-function addCell(row, text, classes = "px-5 py-4 text-left text-slate-600") {
-  const td = document.createElement("td");
-  td.className = classes;
-  td.textContent = String(text);
-  row.appendChild(td);
-  return td;
-}
-
-
-// 以辨識身分（學號）對應 users 資料庫的姓名、房號、床號
-function studentInfo(record) {
-  const sid = String(record.match ?? "").trim();
-
-
-  if (!sid) {
-    return { sid: "", name: "—", room: "—", bed: "—" };
-  }
-
-
-  const user = usersMap.get(sid);
-
-
-  if (!user) {
-    return {
-      sid,
-      name: usersLoaded ? "查無學生資料" : "—",
-      room: "—",
-      bed: "—"
+  </div>
+
+  <script type="module">
+    import {
+      initializeApp
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
+
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+
+    import {
+      getFirestore,
+      collection,
+      query,
+      orderBy,
+      limit,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+    // =====================================================
+    // 集中設定
+    // =====================================================
+    const APP_CONFIG = {
+      firebase: {
+        apiKey: "AIzaSyAs6t5RsKjIr0mJEI6gnk579AIcG-_FJ_I",
+        authDomain: "smartdorm-3ab79.firebaseapp.com",
+        projectId: "smartdorm-3ab79",
+        storageBucket: "smartdorm-3ab79.firebasestorage.app",
+        messagingSenderId: "240227925869",
+        appId: "1:240227925869:web:5a71f95a2f18bef1972464"
+      },
+
+      auth: {
+        requiredClaim: "admin",
+        loginPage: "./login.html"
+      },
+
+      firestore: {
+        usersCollection: "users",
+        recordsCollection: "face_records",
+        recordLimit: 100
+      },
+
+      pi: {
+        baseUrl: "http://192.168.0.9:5000",
+
+        endpoints: {
+          status: "/enroll/status",
+          enroll: "/enroll",
+          delete: "/enroll/delete"
+        },
+
+        timeouts: {
+          check: 10000,
+          status: 10000,
+          beforeEnroll: 15000,
+          enroll: 60000,
+          delete: 30000
+        },
+
+        statusConcurrency: 4,
+
+        // 僅當 app.py 已實作 Firebase ID Token 驗證時改為 true。
+        // 開啟後會附加 Authorization: Bearer <ID Token>。
+        sendFirebaseToken: false
+      }
     };
-  }
 
+    const $ = id => document.getElementById(id);
 
-  return {
-    sid,
-    name: user.name || "—",
-    room: user.room || "—",
-    bed: user.bed || "—"
-  };
-}
+    const app = initializeApp(APP_CONFIG.firebase);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
+    let adminVerified = false;
+    let verifiedUid = "";
+    let authVersion = 0;
+    let loggingOut = false;
 
-function renderRecords() {
-  const keyword = $("searchInput").value.trim().toLowerCase();
-  const selectedStatus = $("statusFilter").value;
+    let records = [];
+    let recordsLoading = false;
+    let recordsError = "";
 
+    let usersMap = new Map();
+    let usersLoaded = false;
+    let usersError = "";
+    let students = [];
 
-  const filtered = records.filter(record => {
-    const info = studentInfo(record);
+    let unsubscribeRecords = null;
+    let unsubscribeUsers = null;
+    let listenerVersion = 0;
 
+    let entries = [];
+    let running = false;
+    let deleting = false;
+    let activeTab = "records";
 
-    const searchable = [info.sid, info.name, info.room, info.bed]
-      .join(" ")
-      .toLowerCase();
+    let enrollStatus = new Map();
+    let statusController = null;
+    let statusRunId = 0;
+    let statusLoading = false;
 
+    const activeApiControllers = new Set();
 
-    return searchable.includes(keyword) &&
-      (selectedStatus === "all" ||
-       resultType(record) === selectedStatus);
-  });
+    $("piAddress").textContent = APP_CONFIG.pi.baseUrl;
+    $("recordLimitHint").textContent =
+      `最新 ${APP_CONFIG.firestore.recordLimit} 筆內`;
 
-
-  $("visibleCount").textContent = `${filtered.length} 筆`;
-
-
-  if (!filtered.length) {
-    showRecordMessage(
-      records.length
-        ? "沒有符合篩選條件的紀錄。"
-        : "目前沒有識別紀錄。"
-    );
-    return;
-  }
-
-
-  const statuses = {
-    granted: ["辨識通過", "bg-emerald-100 text-emerald-700"],
-    denied: ["辨識未通過", "bg-red-100 text-red-700"],
-    error: ["處理異常", "bg-amber-100 text-amber-700"]
-  };
-
-
-  const fragment = document.createDocumentFragment();
-
-
-  for (const record of filtered) {
-    const info = studentInfo(record);
-    const row = document.createElement("tr");
-    row.className = "hover:bg-slate-50";
-
-
-    addCell(row, formatTime(record.createdAt));
-
-
-    const statusCell = addCell(row, "");
-    const [label, classes] = statuses[resultType(record)];
-    const badge = document.createElement("span");
-
-
-    badge.textContent = label;
-    badge.className =
-      `rounded-full px-3 py-1 text-xs font-medium ${classes}`;
-
-
-    statusCell.appendChild(badge);
-
-
-    addCell(row, info.name);
-    addCell(row, info.room);
-    addCell(row, info.bed);
-    addCell(row, info.sid || "未識別");
-
-
-    fragment.appendChild(row);
-  }
-
-
-  $("recordsBody").replaceChildren(fragment);
-}
-
-
-function startUsersListener() {
-  if (unsubscribeUsers) {
-    unsubscribeUsers();
-    unsubscribeUsers = null;
-  }
-
-
-  usersLoaded = false;
-
-
-  unsubscribeUsers = onSnapshot(
-    collection(db, "users"),
-    snapshot => {
-      const next = new Map();
-      const nextStudents = [];
-
-
-      snapshot.forEach(docSnap => {
-        const user = docSnap.data();
-
-
-        // 只取顯示需要的欄位，不保留密碼等其他資料
-        const info = {
-          name: String(user.name ?? "").trim(),
-          room: String(user.room ?? "").trim(),
-          bed: String(user.bed ?? "").trim()
-        };
-
-
-        const studentId = String(user.studentId ?? "").trim();
-        if (studentId) next.set(studentId, info);
-        next.set(docSnap.id, info);
-
-
-        if (user.role === "student") {
-          nextStudents.push({
-            sid: studentId || docSnap.id,
-            ...info
-          });
-        }
-      });
-
-
-      nextStudents.sort((a, b) =>
-        a.room.localeCompare(b.room, "zh-Hant", { numeric: true }) ||
-        a.bed.localeCompare(b.bed, "zh-Hant", { numeric: true }) ||
-        a.sid.localeCompare(b.sid)
-      );
-
-
-      usersMap = next;
-      usersLoaded = true;
-      students = nextStudents;
-
-
-      $("usersNotice").classList.add("hidden");
-      renderRecords();
-      renderEnrollStatus();
-
-
-      if (activeTab === "enroll") refreshEnrollStatus();
-    },
-    error => {
-      console.error(error);
-      usersMap = new Map();
-      usersLoaded = false;
-      students = [];
-
-
-      $("usersNotice").textContent =
-        `無法讀取學生資料（${error.code || "unknown"}），` +
-        "姓名、房號、床號暫以「—」顯示，請確認 Firestore 規則。";
-      $("usersNotice").classList.remove("hidden");
-
-
-      renderRecords();
-      renderEnrollStatus();
+    // =====================================================
+    // 共用函式
+    // =====================================================
+    function icons() {
+      window.lucide?.createIcons();
     }
-  );
-}
 
-
-function startRecordsListener() {
-  stopRecordsListener();
-  showRecordMessage("正在載入…");
-  startUsersListener();
-
-
-  const recordsQuery = query(
-    collection(db, "face_records"),
-    orderBy("createdAt", "desc"),
-    limit(100)
-  );
-
-
-  unsubscribeRecords = onSnapshot(
-    recordsQuery,
-    { includeMetadataChanges: true },
-    snapshot => {
-      records = snapshot.docs.map(docSnap => ({
-        ...docSnap.data(),
-        id: docSnap.id
-      }));
-
-
-      const granted = records.filter(
-        record => resultType(record) === "granted"
-      ).length;
-
-
-      $("totalCount").textContent = String(records.length);
-      $("grantedCount").textContent = String(granted);
-      $("otherCount").textContent = String(records.length - granted);
-
-
-      setConnection(
-        snapshot.metadata.fromCache
-          ? "目前顯示快取，等待伺服器同步"
-          : "管理員已驗證，識別紀錄已同步",
-        snapshot.metadata.fromCache
-          ? "bg-amber-400"
-          : "bg-emerald-400"
-      );
-
-
-      renderRecords();
-    },
-    error => {
-      console.error(error);
-      resetRecordDisplay();
-      setConnection("管理員已驗證，但紀錄讀取失敗", "bg-red-500");
-      showRecordMessage(
-        `無法讀取紀錄（${error.code || "unknown"}），請確認 Firestore 規則。`
-      );
+    function updateDateDisplay() {
+      $("dateDisplay").textContent =
+        new Date().toLocaleDateString("zh-TW", {
+          timeZone: "Asia/Taipei",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          weekday: "long"
+        });
     }
-  );
-}
 
+    function setConnection(text, tone = "loading") {
+      const colors = {
+        loading: "bg-amber-400",
+        ok: "bg-emerald-400",
+        error: "bg-red-400"
+      };
 
-$("searchInput").addEventListener("input", renderRecords);
-$("statusFilter").addEventListener("change", renderRecords);
+      $("connectionText").textContent = text;
+      $("connectionDot").className =
+        `h-2 w-2 shrink-0 rounded-full ${colors[tone] || colors.loading}`;
+    }
 
+    function setMessage(id, text, tone = "neutral") {
+      const element = $(id);
+      element.textContent = text;
+      element.classList.remove("tone-neutral", "tone-ok", "tone-error");
+      element.classList.add(`tone-${tone}`);
+      element.hidden = !text;
+    }
 
-// ==================== 照片註冊 ====================
+    function addCell(row, text, className = "text-slate-600") {
+      const td = document.createElement("td");
+      td.textContent = String(text ?? "");
+      td.className = className;
+      row.appendChild(td);
+      return td;
+    }
 
+    function emptyTable(bodyId, colSpan, message) {
+      const row = document.createElement("tr");
+      const cell = addCell(row, message, "text-center text-slate-500");
+      cell.colSpan = colSpan;
+      cell.style.padding = "44px 20px";
+      $(bodyId).replaceChildren(row);
+    }
 
-async function requestJson(
-  path,
-  options = {},
-  timeoutMs = 60000,
-  controller = new AbortController()
-) {
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+    function createBadge(label, tone) {
+      const badge = document.createElement("span");
+      badge.className = `badge badge-${tone}`;
+      badge.textContent = label;
+      return badge;
+    }
 
+    function isVerifiedSession() {
+      return adminVerified &&
+        !!auth.currentUser &&
+        auth.currentUser.uid === verifiedUid;
+    }
 
-  try {
-    const response = await fetch(PI_URL + path, {
-      ...options,
-      signal: controller.signal,
-      cache: "no-store"
+    function errorMessage(error) {
+      const messages = {
+        "auth/invalid-email": "Email 格式不正確。",
+        "auth/invalid-credential": "Email 或密碼錯誤。",
+        "auth/wrong-password": "Email 或密碼錯誤。",
+        "auth/user-not-found": "Email 或密碼錯誤。",
+        "auth/too-many-requests": "嘗試次數過多，請稍後再試。",
+        "auth/network-request-failed": "網路連線失敗。",
+        "auth/user-disabled": "此帳號已停用。"
+      };
+
+      return messages[error?.code] ||
+        error?.message ||
+        "操作失敗。";
+    }
+
+    // =====================================================
+    // 手機側邊欄
+    // =====================================================
+    const sidebar = $("adminSidebar");
+    const overlay = $("sidebarOverlay");
+    const openButton = $("sidebarOpen");
+    const closeButton = $("sidebarClose");
+    const content = $("adminContent");
+    const desktop = window.matchMedia("(min-width: 1024px)");
+
+    let menuOpen = false;
+
+    function syncSidebar() {
+      const mobile = !desktop.matches;
+      const opened = mobile && menuOpen;
+
+      sidebar.classList.toggle("is-open", opened);
+      overlay.classList.toggle("is-open", opened);
+      document.body.style.overflow = opened ? "hidden" : "";
+
+      sidebar.inert = mobile && !menuOpen;
+      content.inert = opened;
+      openButton.setAttribute("aria-expanded", String(opened));
+    }
+
+    function closeSidebar(restoreFocus = true) {
+      const wasOpen = menuOpen;
+      menuOpen = false;
+      syncSidebar();
+
+      if (restoreFocus && wasOpen && !desktop.matches) {
+        openButton.focus();
+      }
+    }
+
+    openButton.addEventListener("click", () => {
+      menuOpen = true;
+      syncSidebar();
+      closeButton.focus();
     });
 
-
-    const text = await response.text();
-    let data;
-
-
-    try {
-      data = JSON.parse(text);
-    } catch {
-      throw new Error(
-        `主機未回傳 JSON（HTTP ${response.status}），請確認 app.py。`
-      );
-    }
-
-
-    return { response, data };
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-
-function setPiStatus(text, tone = "neutral") {
-  const tones = {
-    neutral: "text-slate-400",
-    ok: "text-emerald-600",
-    error: "text-red-500"
-  };
-
-
-  $("piStatus").textContent = text;
-  $("piStatus").title = text;
-  $("piStatus").className =
-    `max-w-[320px] truncate ${tones[tone] || tones.neutral}`;
-}
-
-
-function updateEnrollButtons() {
-  const busy = running || deleting;
-
-
-  $("photos").disabled = busy || !adminVerified;
-  $("startEnrollBtn").disabled =
-    busy || !adminVerified ||
-    !entries.some(entry => entry.status === "待處理");
-
-
-  $("downloadBtn").disabled = busy || !entries.length;
-  $("clearBtn").disabled = busy || !entries.length;
-  $("checkPiBtn").disabled = busy || !adminVerified;
-  $("statusRefreshBtn").disabled =
-    busy || statusLoading || !adminVerified;
-}
-
-
-function renderEnroll() {
-  const fragment = document.createDocumentFragment();
-
-
-  if (!entries.length) {
-    const row = document.createElement("tr");
-    const td = addCell(row, "尚未選擇照片。");
-    td.colSpan = 4;
-    td.className = "px-5 py-12 text-center text-slate-400";
-    fragment.appendChild(row);
-  }
-
-
-  const colors = {
-    "成功": "text-emerald-600",
-    "失敗": "text-red-600",
-    "結果待確認": "text-red-600",
-    "檔名錯誤": "text-red-600",
-    "重複學號": "text-amber-600",
-    "已註冊，跳過": "text-amber-600",
-    "待處理": "text-slate-500",
-    "查詢中": "text-blue-600",
-    "上傳中": "text-blue-600"
-  };
-
-
-  for (const entry of entries) {
-    const row = document.createElement("tr");
-    row.className = "hover:bg-slate-50";
-
-
-    addCell(row, entry.file.name, "break-all px-5 py-4 text-slate-600");
-    addCell(row, entry.sid || "—", "px-5 py-4 font-mono text-blue-600");
-    addCell(
-      row,
-      entry.status,
-      `whitespace-nowrap px-5 py-4 font-medium ${colors[entry.status] || ""}`
-    );
-    addCell(row, entry.detail, "px-5 py-4 text-slate-500");
-
-
-    fragment.appendChild(row);
-  }
-
-
-  $("enrollBody").replaceChildren(fragment);
-
-
-  const count = status =>
-    entries.filter(entry => entry.status === status).length;
-
-
-  $("enrollSummary").textContent = entries.length
-    ? `共 ${entries.length} 張｜成功 ${count("成功")}｜已註冊跳過 ${count("已註冊，跳過")}｜失敗 ${count("失敗")}｜待確認 ${count("結果待確認")}`
-    : "尚未選擇照片。";
-
-
-  const completed = entries.filter(entry =>
-    !["待處理", "查詢中", "上傳中"].includes(entry.status)
-  ).length;
-
-
-  $("progressBar").style.width =
-    `${entries.length ? completed / entries.length * 100 : 0}%`;
-
-
-  updateEnrollButtons();
-}
-
-
-$("photos").addEventListener("change", event => {
-  if (running || deleting || !adminVerified) return;
-
-
-  const seen = new Set();
-
-
-  entries = Array.from(event.target.files || []).map(file => {
-    const match = /^([0-9]{1,32})\.jpe?g$/i.exec(file.name);
-    const sid = match ? match[1] : "";
-    let status = "待處理";
-    let detail = "";
-
-
-    if (!match) {
-      status = "檔名錯誤";
-      detail = "請使用純數字學號.jpg，例如 411220413.jpg。";
-    } else if (seen.has(sid)) {
-      status = "重複學號";
-      detail = "本次已選取相同學號，每位學生只處理一張。";
-    } else if (!file.size) {
-      status = "失敗";
-      detail = "照片檔案是空的。";
-    } else {
-      seen.add(sid);
-    }
-
-
-    return { file, sid, status, detail };
-  });
-
-
-  $("enrollMessage").textContent = "";
-  renderEnroll();
-});
-
-
-$("clearBtn").addEventListener("click", () => {
-  if (running || deleting) return;
-
-
-  entries = [];
-  $("photos").value = "";
-  $("enrollMessage").textContent = "";
-  renderEnroll();
-});
-
-
-function describeEnrollError(data) {
-  if (data.error === "need exactly one face") {
-    return `照片需剛好一張人臉，目前偵測到 ${data.faces ?? "未知"} 張。`;
-  }
-
-
-  if (data.error === "cannot decode image") {
-    return "無法讀取照片，請換一張有效的 JPG/JPEG。";
-  }
-
-
-  return data.error || "請查看樹莓派服務紀錄。";
-}
-
-
-$("checkPiBtn").addEventListener("click", async () => {
-  if (!adminVerified) return;
-
-
-  $("checkPiBtn").disabled = true;
-  setPiStatus("正在檢查…", "neutral");
-
-
-  try {
-    const { response, data } = await requestJson(
-      "/enroll/status?name=CONNECTION_CHECK_ONLY",
-      {},
-      10000
-    );
-
-
-    if (!response.ok || data.ok !== true ||
-        typeof data.enrolled !== "boolean") {
-      throw new Error(data.error || `HTTP ${response.status}`);
-    }
-
-
-    setPiStatus("主機連線正常", "ok");
-  } catch (error) {
-    setPiStatus(
-      `連線失敗：請檢查實驗室網路、服務及 CORS（${error.message}）`,
-      "error"
-    );
-  } finally {
-    updateEnrollButtons();
-  }
-});
-
-
-// ==================== 註冊狀態查詢 ====================
-
-
-const statusViews = {
-  enrolled: ["已註冊", "bg-emerald-100 text-emerald-700"],
-  none: ["未註冊", "bg-slate-100 text-slate-600"],
-  loading: ["查詢中", "bg-blue-100 text-blue-700"],
-  error: ["查詢失敗", "bg-red-100 text-red-700"],
-  unknown: ["尚未查詢", "bg-amber-100 text-amber-700"]
-};
-
-
-function showStatusListMessage(text, tone = "neutral") {
-  const tones = {
-    neutral: "text-slate-500",
-    ok: "text-emerald-600",
-    error: "text-red-600"
-  };
-
-
-  const element = $("statusListMessage");
-  element.textContent = text;
-  element.className = `px-5 pt-3 text-xs ${tones[tone] || tones.neutral}`;
-  element.classList.toggle("hidden", !text);
-}
-
-
-function renderEnrollStatus() {
-  const keyword = $("statusSearch").value.trim().toLowerCase();
-  const selected = $("statusListFilter").value;
-
-
-  const rows = students.map(student => ({
-    ...student,
-    status: enrollStatus.get(student.sid) || { state: "unknown" }
-  }));
-
-
-  const count = state =>
-    rows.filter(row => row.status.state === state).length;
-
-
-  const enrolledCount = count("enrolled");
-  const noneCount = count("none");
-  const otherCount = rows.length - enrolledCount - noneCount;
-
-
-  $("statusSummary").textContent = rows.length
-    ? `共 ${rows.length} 位｜已註冊 ${enrolledCount}｜未註冊 ${noneCount}｜查詢中／失敗 ${otherCount}`
-    : "尚無學生資料。";
-
-
-  const filtered = rows.filter(row => {
-    const searchable = [row.sid, row.name, row.room, row.bed]
-      .join(" ")
-      .toLowerCase();
-
-
-    if (!searchable.includes(keyword)) return false;
-
-
-    if (selected === "all") return true;
-    if (selected === "other") {
-      return row.status.state !== "enrolled" &&
-        row.status.state !== "none";
-    }
-
-
-    return row.status.state === selected;
-  });
-
-
-  if (!filtered.length) {
-    const tr = document.createElement("tr");
-    const td = document.createElement("td");
-
-
-    td.colSpan = 6;
-    td.className = "px-5 py-12 text-center text-slate-400";
-    td.textContent = !usersLoaded
-      ? "正在載入學生名單…"
-      : rows.length
-        ? "沒有符合條件的學生。"
-        : "目前沒有學生資料。";
-
-
-    tr.appendChild(td);
-    $("statusListBody").replaceChildren(tr);
-    return;
-  }
-
-
-  const fragment = document.createDocumentFragment();
-
-
-  for (const row of filtered) {
-    const tr = document.createElement("tr");
-    tr.className = "hover:bg-slate-50";
-
-
-    addCell(tr, row.sid, "px-5 py-4 text-left font-mono text-blue-600");
-    addCell(tr, row.name || "—");
-
-
-    // 操作欄緊接在姓名後：只有已註冊的學生才有刪除鍵
-    const actionCell = addCell(tr, "", "px-5 py-4 text-left");
-
-
-    if (row.status.state === "enrolled") {
-      const button = document.createElement("button");
-
-
-      button.type = "button";
-      button.textContent = "刪除";
-      button.className =
-        "rounded-lg border border-red-200 px-3 py-1 text-xs font-medium " +
-        "text-red-600 hover:bg-red-50 " +
-        "disabled:cursor-not-allowed disabled:opacity-40";
-      button.disabled =
-        running || deleting || statusLoading || !adminVerified;
-      button.setAttribute(
-        "aria-label",
-        `刪除學號 ${row.sid} 的人臉資料`
-      );
-      button.addEventListener("click", () => deleteFace(row));
-
-
-      actionCell.appendChild(button);
-    } else {
-      actionCell.textContent = "—";
-    }
-
-
-    addCell(tr, row.room || "—");
-    addCell(tr, row.bed || "—");
-
-
-    const stateCell = addCell(tr, "");
-    const [label, classes] =
-      statusViews[row.status.state] || statusViews.unknown;
-    const badge = document.createElement("span");
-
-
-    badge.textContent = label;
-    badge.className =
-      `rounded-full px-3 py-1 text-xs font-medium ${classes}`;
-    stateCell.appendChild(badge);
-
-
-    fragment.appendChild(tr);
-  }
-
-
-  $("statusListBody").replaceChildren(fragment);
-}
-
-
-async function refreshEnrollStatus(force = false) {
-  if (!adminVerified || running || deleting || !students.length) return;
-
-
-  const targets = students.filter(student => {
-    if (force) return true;
-
-
-    const current = enrollStatus.get(student.sid);
-    return !current || current.state === "error";
-  });
-
-
-  if (!targets.length) return;
-
-
-  statusController?.abort();
-  const runController = new AbortController();
-  statusController = runController;
-  const runId = ++statusRunId;
-
-
-  for (const student of targets) {
-    enrollStatus.set(student.sid, { state: "loading" });
-  }
-
-
-  statusLoading = true;
-  showStatusListMessage("");
-  renderEnrollStatus();
-  updateEnrollButtons();
-
-
-  let failed = 0;
-  let nextIndex = 0;
-
-
-  async function worker() {
-    while (nextIndex < targets.length) {
-      if (runController.signal.aborted) return;
-
-
-      const student = targets[nextIndex++];
-      const requestController = new AbortController();
-      const abortRequest = () => requestController.abort();
-
-
-      runController.signal.addEventListener("abort", abortRequest, {
-        once: true
-      });
-
-
-      try {
-        const { response, data } = await requestJson(
-          "/enroll/status?name=" + encodeURIComponent(student.sid),
-          {},
-          10000,
-          requestController
-        );
-
-
-        if (runId !== statusRunId) return;
-
-
-        if (!response.ok || data.ok !== true ||
-            typeof data.enrolled !== "boolean") {
-          throw new Error(data.error || `HTTP ${response.status}`);
+    closeButton.addEventListener("click", () => closeSidebar());
+    overlay.addEventListener("click", () => closeSidebar());
+
+    desktop.addEventListener("change", () => closeSidebar(false));
+
+    document.querySelectorAll(".admin-nav a").forEach(link => {
+      link.addEventListener("click", event => {
+        if (
+          (running || deleting) &&
+          !confirm("作業仍在處理，離開可能無法取得最後結果，確定離開？")
+        ) {
+          event.preventDefault();
+          return;
         }
 
+        closeSidebar(false);
+      });
+    });
 
-        enrollStatus.set(student.sid, {
-          state: data.enrolled ? "enrolled" : "none"
-        });
-      } catch (error) {
-        if (runId !== statusRunId) return;
+    document.addEventListener("keydown", event => {
+      if (!menuOpen || desktop.matches) return;
 
-
-        failed += 1;
-        enrollStatus.set(student.sid, { state: "error" });
-      } finally {
-        runController.signal.removeEventListener("abort", abortRequest);
+      if (event.key === "Escape") {
+        closeSidebar();
+        return;
       }
 
+      if (event.key !== "Tab") return;
 
-      if (runId === statusRunId) renderEnrollStatus();
+      const elements = Array.from(
+        sidebar.querySelectorAll("a[href], button:not([disabled])")
+      ).filter(element => element.getClientRects().length);
+
+      const first = elements[0];
+      const last = elements[elements.length - 1];
+
+      if (!first || !last) return;
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
+    // =====================================================
+    // 分頁
+    // =====================================================
+    function switchTab(tab, focus = false) {
+      activeTab = tab;
+
+      for (const [name, buttonId, panelId] of [
+        ["records", "tabRecords", "recordsPanel"],
+        ["enroll", "tabEnroll", "enrollPanel"]
+      ]) {
+        const selected = name === tab;
+        const button = $(buttonId);
+
+        button.setAttribute("aria-selected", String(selected));
+        button.tabIndex = selected ? 0 : -1;
+        $(panelId).classList.toggle("hidden", !selected);
+
+        if (selected && focus) button.focus();
+      }
+
+      if (tab === "enroll" && isVerifiedSession()) {
+        refreshEnrollStatus();
+      }
     }
-  }
 
+    $("tabRecords").addEventListener("click", () => switchTab("records"));
+    $("tabEnroll").addEventListener("click", () => switchTab("enroll"));
 
-  await Promise.all(
-    Array.from(
-      { length: Math.min(STATUS_CONCURRENCY, targets.length) },
-      worker
-    )
-  );
+    $("tabBar").addEventListener("keydown", event => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
+        return;
+      }
 
+      event.preventDefault();
 
-  if (runId !== statusRunId) return;
-
-
-  statusLoading = false;
-  statusController = null;
-
-
-  if (failed === targets.length) {
-    showStatusListMessage(
-      "辨識主機連線失敗，無法查詢註冊狀態。請確認電腦與樹莓派在同一個網路。",
-      "error"
-    );
-  } else if (failed) {
-    showStatusListMessage(
-      `${failed} 位學生查詢失敗，可按「重新查詢」再試一次。`,
-      "error"
-    );
-  } else {
-    showStatusListMessage(
-      "已更新：" + new Date().toLocaleTimeString("zh-TW", {
-        timeZone: "Asia/Taipei",
-        hour12: false
-      }),
-      "ok"
-    );
-  }
-
-
-  renderEnrollStatus();
-  updateEnrollButtons();
-}
-
-
-// 刪除單一學號的人臉資料（樹莓派端會先自動備份）
-async function deleteFace(row) {
-  if (!adminVerified || running || deleting || statusLoading) return;
-
-
-  if (!confirm(
-    `確定要刪除學號 ${row.sid}（${row.name || "—"}）的人臉資料嗎？\n\n` +
-    "刪除後此學號將無法刷臉進門，需重新註冊。\n" +
-    "系統會先自動備份；不影響學生帳號與辨識紀錄。"
-  )) return;
-
-
-  let recheck = false;
-
-
-  deleting = true;
-  showStatusListMessage(`正在刪除學號 ${row.sid} 的人臉資料…`);
-  renderEnrollStatus();
-  updateEnrollButtons();
-
-
-  try {
-    uploadController = new AbortController();
-
-
-    const form = new FormData();
-    form.append("name", row.sid);
-
-
-    const { response, data } = await requestJson(
-      "/enroll/delete",
-      { method: "POST", body: form },
-      30000,
-      uploadController
-    );
-
-
-    if (response.ok && data.ok === true) {
-      enrollStatus.set(row.sid, { state: "none" });
-
-
-      showStatusListMessage(
-        `已刪除學號 ${row.sid}（${row.name || "—"}）的人臉資料，舊資料已備份。`,
-        "ok"
+      switchTab(
+        event.key === "Home"
+          ? "records"
+          : event.key === "End"
+            ? "enroll"
+            : activeTab === "records"
+              ? "enroll"
+              : "records",
+        true
       );
-    } else if (
-      response.status === 404 ||
-      data.error === "not_enrolled"
+    });
+
+    // =====================================================
+    // 樹莓派 API：集中建立網址、逾時、取消與回應檢查
+    // =====================================================
+    function buildPiUrl(endpoint, params = {}) {
+      const base = APP_CONFIG.pi.baseUrl.replace(/\/+$/, "");
+      const url = new URL(base + endpoint);
+
+      Object.entries(params).forEach(([key, value]) => {
+        url.searchParams.set(key, String(value));
+      });
+
+      return url.href;
+    }
+
+    function abortAllApiRequests() {
+      activeApiControllers.forEach(controller => controller.abort());
+      activeApiControllers.clear();
+    }
+
+    async function piRequest(
+      endpoint,
+      {
+        method = "GET",
+        params = {},
+        body = undefined,
+        timeoutMs = APP_CONFIG.pi.timeouts.status,
+        signal = undefined
+      } = {}
     ) {
-      enrollStatus.set(row.sid, { state: "none" });
-
-
-      showStatusListMessage(
-        `學號 ${row.sid} 已不存在人臉資料，未做任何變更。`,
-        "neutral"
-      );
-    } else if (data.error === "backup_failed") {
-      showStatusListMessage(
-        "備份失敗，已取消刪除，資料未變更。請查看樹莓派服務紀錄。",
-        "error"
-      );
-    } else {
-      showStatusListMessage(
-        "刪除失敗：" + (data.error || `HTTP ${response.status}`),
-        "error"
-      );
-    }
-  } catch (error) {
-    // 沒有明確回應：清除舊狀態，稍後自動重新查詢確認
-    enrollStatus.delete(row.sid);
-    recheck = true;
-
-
-    showStatusListMessage(
-      "未取得明確回應，結果待確認，正在重新查詢該學號…",
-      "error"
-    );
-  } finally {
-    uploadController = null;
-    deleting = false;
-    renderEnrollStatus();
-    updateEnrollButtons();
-  }
-
-
-  if (recheck) refreshEnrollStatus();
-}
-
-
-$("statusRefreshBtn").addEventListener("click", () => {
-  refreshEnrollStatus(true);
-});
-
-
-$("statusSearch").addEventListener("input", renderEnrollStatus);
-$("statusListFilter").addEventListener("change", renderEnrollStatus);
-
-
-$("startEnrollBtn").addEventListener("click", async () => {
-  if (running || deleting || !adminVerified) return;
-
-
-  const pending = entries.filter(entry => entry.status === "待處理");
-  if (!pending.length) return;
-
-
-  if (!confirm(
-    `即將處理 ${pending.length} 張照片。\n` +
-    "已註冊學號會跳過，請勿同時從其他頁面修改人臉。"
-  )) return;
-
-
-  abortStatusQueries();
-  running = true;
-  let stopped = false;
-  $("enrollMessage").textContent = "正在處理，請勿關閉頁面。";
-  renderEnrollStatus();
-  updateEnrollButtons();
-
-
-  try {
-    for (const entry of pending) {
-      if (!adminVerified) {
-        stopped = true;
-        break;
+      if (!isVerifiedSession()) {
+        throw new Error("請先完成 Firebase 管理員驗證。");
       }
 
+      const requestUid = verifiedUid;
+      const controller = new AbortController();
+      let timedOut = false;
 
-      entry.status = "查詢中";
-      renderEnroll();
+      const abortFromParent = () => controller.abort();
 
+      if (signal?.aborted) {
+        controller.abort();
+      } else {
+        signal?.addEventListener("abort", abortFromParent, { once: true });
+      }
+
+      activeApiControllers.add(controller);
+
+      const timer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, timeoutMs);
 
       try {
-        uploadController = new AbortController();
+        const headers = new Headers();
 
+        if (APP_CONFIG.pi.sendFirebaseToken) {
+          const user = auth.currentUser;
 
-        const { response, data } = await requestJson(
-          "/enroll/status?name=" + encodeURIComponent(entry.sid),
-          {},
-          15000,
-          uploadController
-        );
+          if (!user || user.uid !== requestUid) {
+            throw new Error("登入狀態已變更，請重新驗證。");
+          }
 
+          const token = await user.getIdToken();
+          headers.set("Authorization", `Bearer ${token}`);
+        }
 
-        if (!response.ok || data.ok !== true ||
-            typeof data.enrolled !== "boolean") {
+        if (
+          !isVerifiedSession() ||
+          verifiedUid !== requestUid
+        ) {
+          throw new Error("登入狀態已變更，已取消呼叫。");
+        }
+
+        const response = await fetch(buildPiUrl(endpoint, params), {
+          method,
+          headers,
+          body,
+          signal: controller.signal,
+          cache: "no-store"
+        });
+
+        const text = await response.text();
+        let data;
+
+        try {
+          data = JSON.parse(text);
+        } catch {
           throw new Error(
-            data.error || "請確認後端已新增 /enroll/status。"
+            `主機未回傳有效 JSON（HTTP ${response.status}），請確認 app.py 與 API 路徑。`
           );
         }
 
-
-        if (data.enrolled) {
-          entry.status = "已註冊，跳過";
-          entry.detail = "保留原資料，未重複註冊。";
-          renderEnroll();
-          continue;
+        if (!data || typeof data !== "object" || Array.isArray(data)) {
+          throw new Error("主機回應格式不正確。");
         }
+
+        return { response, data };
       } catch (error) {
-        entry.status = "失敗";
-        entry.detail = "查詢狀態失敗：" + error.message;
-        $("enrollMessage").textContent =
-          "狀態查詢失敗，已停止後續處理。";
-        stopped = true;
-        break;
+        if (timedOut) {
+          throw new Error("辨識主機回應逾時。");
+        }
+
+        if (controller.signal.aborted) {
+          const abortError = new Error("操作已取消。");
+          abortError.name = "AbortError";
+          throw abortError;
+        }
+
+        throw error;
+      } finally {
+        clearTimeout(timer);
+        activeApiControllers.delete(controller);
+        signal?.removeEventListener("abort", abortFromParent);
+      }
+    }
+
+    async function queryFaceStatus(
+      sid,
+      timeoutMs = APP_CONFIG.pi.timeouts.status,
+      signal
+    ) {
+      const { response, data } = await piRequest(
+        APP_CONFIG.pi.endpoints.status,
+        {
+          params: { name: sid },
+          timeoutMs,
+          signal
+        }
+      );
+
+      if (
+        !response.ok ||
+        data.ok !== true ||
+        typeof data.enrolled !== "boolean"
+      ) {
+        throw new Error(data.error || `HTTP ${response.status}`);
       }
 
+      return data.enrolled;
+    }
 
-      if (!adminVerified) {
-        entry.status = "待處理";
-        stopped = true;
-        break;
+    function setPiStatus(text, tone = "neutral") {
+      const element = $("piStatus");
+      element.textContent = text;
+      element.title = text;
+      element.className =
+        `max-w-[340px] truncate tone-${tone}`;
+    }
+
+    // =====================================================
+    // 紀錄查詢
+    // =====================================================
+    function resultType(record) {
+      if (record.ok !== true) return "error";
+      if (record.granted === true) return "granted";
+      if (record.granted === false) return "denied";
+      return "error";
+    }
+
+    function formatTime(value) {
+      if (!value || typeof value.toDate !== "function") return "—";
+
+      const date = value.toDate();
+      if (Number.isNaN(date.getTime())) return "—";
+
+      return date.toLocaleString("zh-TW", {
+        timeZone: "Asia/Taipei",
+        hour12: false
+      });
+    }
+
+    function studentInfo(record) {
+      const sid = String(record.match ?? "").trim();
+      const user = usersMap.get(sid);
+
+      return {
+        sid,
+        name: user?.name ||
+          (sid && usersLoaded ? "查無學生資料" : "—"),
+        room: user?.room || "—",
+        bed: user?.bed || "—"
+      };
+    }
+
+    function renderRecords() {
+      $("visibleCount").textContent = "0 筆";
+
+      if (recordsLoading) {
+        emptyTable("recordsBody", 6, "正在載入識別紀錄…");
+        return;
       }
 
+      if (recordsError) {
+        emptyTable("recordsBody", 6, recordsError);
+        return;
+      }
 
-      entry.status = "上傳中";
+      const keyword = $("searchInput").value.trim().toLowerCase();
+      const selected = $("statusFilter").value;
+
+      const filtered = records.filter(record => {
+        const info = studentInfo(record);
+
+        const searchable = [
+          info.sid, info.name, info.room, info.bed
+        ].join(" ").toLowerCase();
+
+        return searchable.includes(keyword) &&
+          (selected === "all" || resultType(record) === selected);
+      });
+
+      $("visibleCount").textContent = `${filtered.length} 筆`;
+
+      if (!filtered.length) {
+        emptyTable(
+          "recordsBody",
+          6,
+          records.length
+            ? "沒有符合篩選條件的紀錄。"
+            : "目前沒有識別紀錄。"
+        );
+        return;
+      }
+
+      const views = {
+        granted: ["辨識通過", "green"],
+        denied: ["辨識未通過", "red"],
+        error: ["處理異常", "amber"]
+      };
+
+      const fragment = document.createDocumentFragment();
+
+      filtered.forEach(record => {
+        const info = studentInfo(record);
+        const row = document.createElement("tr");
+
+        addCell(row, formatTime(record.createdAt));
+
+        const statusCell = addCell(row, "");
+        statusCell.appendChild(createBadge(...views[resultType(record)]));
+
+        addCell(row, info.name);
+        addCell(row, info.room);
+        addCell(row, info.bed);
+        addCell(row, info.sid || "未識別");
+
+        fragment.appendChild(row);
+      });
+
+      $("recordsBody").replaceChildren(fragment);
+    }
+
+    function stopRecordsListener() {
+      listenerVersion += 1;
+
+      unsubscribeRecords?.();
+      unsubscribeUsers?.();
+
+      unsubscribeRecords = null;
+      unsubscribeUsers = null;
+    }
+
+    function startRecordsListener() {
+      if (!isVerifiedSession()) return;
+
+      stopRecordsListener();
+
+      const version = listenerVersion;
+      const valid = () =>
+        version === listenerVersion && isVerifiedSession();
+
+      recordsLoading = true;
+      recordsError = "";
+      usersLoaded = false;
+      usersError = "";
+
+      renderRecords();
+      renderEnrollStatus();
+
+      unsubscribeUsers = onSnapshot(
+        collection(db, APP_CONFIG.firestore.usersCollection),
+        snapshot => {
+          if (!valid()) return;
+
+          const nextMap = new Map();
+          const nextStudents = new Map();
+
+          snapshot.forEach(docSnap => {
+            const data = docSnap.data();
+
+            const info = {
+              name: String(data.name ?? "").trim(),
+              room: String(data.room ?? "").trim(),
+              bed: String(data.bed ?? "").trim()
+            };
+
+            const sid = String(data.studentId ?? "").trim();
+
+            if (sid) nextMap.set(sid, info);
+            nextMap.set(docSnap.id, info);
+
+            if (data.role === "student") {
+              const key = sid || docSnap.id;
+              nextStudents.set(key, { sid: key, ...info });
+            }
+          });
+
+          usersMap = nextMap;
+          students = [...nextStudents.values()].sort((a, b) =>
+            a.room.localeCompare(b.room, "zh-Hant", { numeric: true }) ||
+            a.bed.localeCompare(b.bed, "zh-Hant", { numeric: true }) ||
+            a.sid.localeCompare(b.sid)
+          );
+
+          usersLoaded = true;
+          usersError = "";
+
+          setMessage("usersNotice", "");
+          renderRecords();
+          renderEnrollStatus();
+
+          if (activeTab === "enroll") refreshEnrollStatus();
+        },
+        error => {
+          if (!valid()) return;
+
+          console.error("學生資料讀取失敗：", error);
+
+          usersMap = new Map();
+          students = [];
+          usersLoaded = false;
+          usersError =
+            `無法讀取學生資料（${error.code || "unknown"}），請確認 Firestore 權限。`;
+
+          abortStatusQueries();
+          setMessage("usersNotice", usersError, "error");
+
+          renderRecords();
+          renderEnrollStatus();
+          updateButtons();
+        }
+      );
+
+      const recordsQuery = query(
+        collection(db, APP_CONFIG.firestore.recordsCollection),
+        orderBy("createdAt", "desc"),
+        limit(APP_CONFIG.firestore.recordLimit)
+      );
+
+      unsubscribeRecords = onSnapshot(
+        recordsQuery,
+        { includeMetadataChanges: true },
+        snapshot => {
+          if (!valid()) return;
+
+          records = snapshot.docs.map(docSnap => ({
+            ...docSnap.data(),
+            id: docSnap.id
+          }));
+
+          recordsLoading = false;
+          recordsError = "";
+
+          const granted = records.filter(
+            record => resultType(record) === "granted"
+          ).length;
+
+          $("totalCount").textContent = records.length;
+          $("grantedCount").textContent = granted;
+          $("otherCount").textContent = records.length - granted;
+
+          setConnection(
+            snapshot.metadata.fromCache
+              ? "管理員已驗證，目前顯示快取紀錄"
+              : "管理員已驗證，識別紀錄已同步",
+            snapshot.metadata.fromCache ? "loading" : "ok"
+          );
+
+          renderRecords();
+        },
+        error => {
+          if (!valid()) return;
+
+          console.error("辨識紀錄讀取失敗：", error);
+
+          records = [];
+          recordsLoading = false;
+          recordsError =
+            `無法讀取紀錄（${error.code || "unknown"}），請確認 Firestore 規則。`;
+
+          ["totalCount", "grantedCount", "otherCount"].forEach(id => {
+            $(id).textContent = "—";
+          });
+
+          setConnection("管理員已驗證，但紀錄讀取失敗", "error");
+          renderRecords();
+        }
+      );
+    }
+
+    $("searchInput").addEventListener("input", renderRecords);
+    $("statusFilter").addEventListener("change", renderRecords);
+
+    // =====================================================
+    // 照片清單與按鈕狀態
+    // =====================================================
+    function updateButtons() {
+      const verified = isVerifiedSession();
+      const busy = running || deleting || loggingOut;
+
+      $("choosePhotosBtn").disabled = busy || !verified;
+      $("photos").disabled = busy || !verified;
+
+      $("startEnrollBtn").disabled =
+        busy || !verified ||
+        !entries.some(entry => entry.status === "待處理");
+
+      $("downloadBtn").disabled = busy || !entries.length;
+      $("clearBtn").disabled = busy || !entries.length;
+      $("checkPiBtn").disabled = busy || !verified;
+
+      $("statusRefreshBtn").disabled =
+        busy || !verified || statusLoading || !students.length;
+
+      $("logoutBtn").disabled = loggingOut;
+    }
+
+    function renderEnroll() {
+      const fragment = document.createDocumentFragment();
+
+      const tones = {
+        "成功": "text-emerald-700",
+        "失敗": "text-red-700",
+        "結果待確認": "text-red-700",
+        "檔名錯誤": "text-red-700",
+        "重複學號": "text-amber-700",
+        "已註冊，跳過": "text-amber-700",
+        "待處理": "text-slate-500",
+        "查詢中": "text-blue-700",
+        "上傳中": "text-blue-700"
+      };
+
+      if (!entries.length) {
+        emptyTable("enrollBody", 4, "尚未選擇照片。");
+      } else {
+        entries.forEach(entry => {
+          const row = document.createElement("tr");
+
+          addCell(row, entry.file.name, "break-all text-slate-600");
+          addCell(row, entry.sid || "—", "font-mono text-indigo-800");
+          addCell(
+            row,
+            entry.status,
+            `whitespace-nowrap font-medium ${tones[entry.status] || ""}`
+          );
+          addCell(row, entry.detail, "text-slate-500");
+
+          fragment.appendChild(row);
+        });
+
+        $("enrollBody").replaceChildren(fragment);
+      }
+
+      const count = status =>
+        entries.filter(entry => entry.status === status).length;
+
+      $("enrollSummary").textContent = entries.length
+        ? `共 ${entries.length} 張｜成功 ${count("成功")}｜已註冊跳過 ${count("已註冊，跳過")}｜失敗 ${count("失敗")}｜待確認 ${count("結果待確認")}`
+        : "尚未選擇照片。";
+
+      const completed = entries.filter(entry =>
+        !["待處理", "查詢中", "上傳中"].includes(entry.status)
+      ).length;
+
+      const progress = entries.length
+        ? completed / entries.length * 100
+        : 0;
+
+      $("progressBar").style.width = `${progress}%`;
+      $("enrollProgress").setAttribute(
+        "aria-valuenow",
+        String(Math.round(progress))
+      );
+
+      updateButtons();
+    }
+
+    $("choosePhotosBtn").addEventListener("click", () => {
+      if (running || deleting || !isVerifiedSession()) return;
+      $("photos").click();
+    });
+
+    $("photos").addEventListener("change", event => {
+      if (running || deleting || !isVerifiedSession()) return;
+
+      const seen = new Set();
+
+      entries = Array.from(event.target.files || []).map(file => {
+        const match = /^([0-9]{1,32})\.jpe?g$/i.exec(file.name);
+        const sid = match?.[1] || "";
+
+        let status = "待處理";
+        let detail = "";
+
+        if (!match) {
+          status = "檔名錯誤";
+          detail = "請使用純數字學號.jpg，例如 411220413.jpg。";
+        } else if (seen.has(sid)) {
+          status = "重複學號";
+          detail = "本次已選取相同學號，每位學生只處理一張。";
+        } else if (!file.size) {
+          status = "失敗";
+          detail = "照片檔案是空的。";
+        } else {
+          seen.add(sid);
+        }
+
+        return { file, sid, status, detail };
+      });
+
+      setMessage("enrollMessage", "");
       renderEnroll();
+    });
 
+    $("clearBtn").addEventListener("click", () => {
+      if (running || deleting) return;
 
-      const form = new FormData();
-      form.append("name", entry.sid);
-      form.append("image", entry.file, entry.sid + ".jpg");
+      entries = [];
+      $("photos").value = "";
+      setMessage("enrollMessage", "");
+      renderEnroll();
+    });
 
+    $("checkPiBtn").addEventListener("click", async () => {
+      if (!isVerifiedSession() || running || deleting) return;
+
+      const version = authVersion;
+      $("checkPiBtn").disabled = true;
+      setPiStatus("正在檢查…");
 
       try {
-        uploadController = new AbortController();
-
-
-        const { response, data } = await requestJson(
-          "/enroll",
-          { method: "POST", body: form },
-          60000,
-          uploadController
+        await queryFaceStatus(
+          "CONNECTION_CHECK_ONLY",
+          APP_CONFIG.pi.timeouts.check
         );
 
-
-        if (response.ok && data.ok === true) {
-          entry.status = "成功";
-          entry.detail = "註冊完成。";
-        } else if (
-          response.status === 409 ||
-          data.error === "already_enrolled"
-        ) {
-          entry.status = "已註冊，跳過";
-          entry.detail = "後端拒絕重複註冊。";
-        } else {
-          entry.status = "失敗";
-          entry.detail = describeEnrollError(data);
+        if (version === authVersion && isVerifiedSession()) {
+          setPiStatus("主機連線正常", "ok");
         }
       } catch (error) {
-        entry.status = "結果待確認";
-        entry.detail =
-          "未取得明確回應，可能已寫入。請先查狀態，不要直接重傳。";
-        $("enrollMessage").textContent =
-          "上傳回應異常，已停止後續處理。請下載結果並查看樹莓派紀錄。";
-        stopped = true;
-        break;
+        if (version === authVersion) {
+          setPiStatus(`連線失敗：${errorMessage(error)}`, "error");
+        }
+      } finally {
+        updateButtons();
+      }
+    });
+
+    // =====================================================
+    // 註冊狀態查詢
+    // =====================================================
+    const statusViews = {
+      enrolled: ["已註冊", "green"],
+      none: ["未註冊", "gray"],
+      loading: ["查詢中", "blue"],
+      error: ["查詢失敗", "red"],
+      unknown: ["尚未查詢", "amber"]
+    };
+
+    function abortStatusQueries() {
+      statusRunId += 1;
+      statusController?.abort();
+      statusController = null;
+      statusLoading = false;
+
+      for (const [sid, status] of enrollStatus) {
+        if (status.state === "loading") {
+          enrollStatus.delete(sid);
+        }
+      }
+    }
+
+    function renderEnrollStatus() {
+      const rows = students.map(student => ({
+        ...student,
+        status: enrollStatus.get(student.sid) || { state: "unknown" }
+      }));
+
+      const enrolled = rows.filter(
+        row => row.status.state === "enrolled"
+      ).length;
+
+      const none = rows.filter(
+        row => row.status.state === "none"
+      ).length;
+
+      $("statusSummary").textContent = rows.length
+        ? `共 ${rows.length} 位｜已註冊 ${enrolled}｜未註冊 ${none}｜其他 ${rows.length - enrolled - none}`
+        : usersError
+          ? "學生名單讀取失敗。"
+          : usersLoaded
+            ? "尚無學生資料。"
+            : "等待學生名單。";
+
+      const keyword = $("statusSearch").value.trim().toLowerCase();
+      const selected = $("statusListFilter").value;
+
+      const filtered = rows.filter(row => {
+        const searchable = [
+          row.sid, row.name, row.room, row.bed
+        ].join(" ").toLowerCase();
+
+        if (!searchable.includes(keyword)) return false;
+        if (selected === "all") return true;
+
+        if (selected === "other") {
+          return !["enrolled", "none"].includes(row.status.state);
+        }
+
+        return row.status.state === selected;
+      });
+
+      if (!filtered.length) {
+        emptyTable(
+          "statusListBody",
+          6,
+          usersError ||
+          (
+            !usersLoaded
+              ? "等待載入學生名單…"
+              : rows.length
+                ? "沒有符合條件的學生。"
+                : "目前沒有學生資料。"
+          )
+        );
+        return;
       }
 
+      const fragment = document.createDocumentFragment();
 
-      renderEnroll();
-      await new Promise(resolve => setTimeout(resolve, 500));
+      filtered.forEach(row => {
+        const tr = document.createElement("tr");
+
+        addCell(tr, row.sid, "font-mono text-indigo-800");
+        addCell(tr, row.name || "—");
+
+        const actionCell = addCell(tr, "");
+
+        if (row.status.state === "enrolled") {
+          const button = document.createElement("button");
+
+          button.type = "button";
+          button.textContent = "刪除";
+          button.className = "button button-danger button-small";
+
+          button.disabled =
+            running || deleting || statusLoading ||
+            loggingOut || !isVerifiedSession();
+
+          button.setAttribute(
+            "aria-label",
+            `刪除學號 ${row.sid} 的人臉資料`
+          );
+
+          button.addEventListener("click", () => deleteFace(row));
+          actionCell.appendChild(button);
+        } else {
+          actionCell.textContent = "—";
+        }
+
+        addCell(tr, row.room || "—");
+        addCell(tr, row.bed || "—");
+
+        addCell(tr, "").appendChild(
+          createBadge(
+            ...(statusViews[row.status.state] || statusViews.unknown)
+          )
+        );
+
+        fragment.appendChild(tr);
+      });
+
+      $("statusListBody").replaceChildren(fragment);
     }
-  } finally {
-    uploadController = null;
-    running = false;
 
+    async function refreshEnrollStatus(force = false) {
+      if (
+        !isVerifiedSession() ||
+        running ||
+        deleting ||
+        statusLoading ||
+        !students.length
+      ) {
+        return;
+      }
 
-    if (!stopped) {
-      $("enrollMessage").textContent =
-        "處理完成。請查看各筆結果，並下載 CSV 留存。";
+      const targets = students.filter(student => {
+        if (force) return true;
+
+        const current = enrollStatus.get(student.sid);
+        return !current || ["error", "unknown"].includes(current.state);
+      });
+
+      if (!targets.length) return;
+
+      const controller = new AbortController();
+      statusController = controller;
+      const runId = ++statusRunId;
+
+      statusLoading = true;
+
+      targets.forEach(student => {
+        enrollStatus.set(student.sid, { state: "loading" });
+      });
+
+      setMessage("statusListMessage", "");
+      renderEnrollStatus();
+      updateButtons();
+
+      let nextIndex = 0;
+      let failed = 0;
+
+      async function worker() {
+        while (nextIndex < targets.length) {
+          if (controller.signal.aborted || runId !== statusRunId) {
+            return;
+          }
+
+          const student = targets[nextIndex++];
+
+          try {
+            const enrolled = await queryFaceStatus(
+              student.sid,
+              APP_CONFIG.pi.timeouts.status,
+              controller.signal
+            );
+
+            if (runId !== statusRunId) return;
+
+            enrollStatus.set(student.sid, {
+              state: enrolled ? "enrolled" : "none"
+            });
+          } catch (error) {
+            if (runId !== statusRunId) return;
+
+            failed += 1;
+            enrollStatus.set(student.sid, { state: "error" });
+          }
+
+          if (runId === statusRunId) renderEnrollStatus();
+        }
+      }
+
+      await Promise.all(
+        Array.from(
+          {
+            length: Math.min(
+              APP_CONFIG.pi.statusConcurrency,
+              targets.length
+            )
+          },
+          worker
+        )
+      );
+
+      if (runId !== statusRunId) return;
+
+      statusLoading = false;
+      statusController = null;
+
+      if (failed === targets.length) {
+        setMessage(
+          "statusListMessage",
+          "無法取得辨識主機狀態。請確認網路、主機服務與 API 設定。",
+          "error"
+        );
+      } else if (failed) {
+        setMessage(
+          "statusListMessage",
+          `${failed} 位學生查詢失敗，可按「重新查詢」再試一次。`,
+          "error"
+        );
+      } else {
+        setMessage(
+          "statusListMessage",
+          "已更新：" + new Date().toLocaleTimeString("zh-TW", {
+            timeZone: "Asia/Taipei",
+            hour12: false
+          }),
+          "ok"
+        );
+      }
+
+      renderEnrollStatus();
+      updateButtons();
     }
 
+    $("statusRefreshBtn").addEventListener("click", () => {
+      refreshEnrollStatus(true);
+    });
 
-    // 本次處理過的學號，清掉舊狀態後重新查詢
-    for (const entry of entries) {
-      if (["成功", "已註冊，跳過", "結果待確認"].includes(entry.status)) {
-        enrollStatus.delete(entry.sid);
+    $("statusSearch").addEventListener("input", renderEnrollStatus);
+    $("statusListFilter").addEventListener("change", renderEnrollStatus);
+
+    // =====================================================
+    // 刪除人臉資料
+    // =====================================================
+    async function deleteFace(row) {
+      if (
+        !isVerifiedSession() ||
+        running ||
+        deleting ||
+        statusLoading
+      ) {
+        return;
+      }
+
+      if (!confirm(
+        `確定刪除學號 ${row.sid}（${row.name || "—"}）的人臉資料？\n\n` +
+        "刪除後需重新註冊才能刷臉進門。\n" +
+        "依原有後端設計，主機會先備份；不影響學生帳號與辨識紀錄。"
+      )) {
+        return;
+      }
+
+      const version = authVersion;
+      let recheck = false;
+
+      deleting = true;
+
+      setMessage(
+        "statusListMessage",
+        `正在刪除學號 ${row.sid} 的人臉資料…`
+      );
+
+      renderEnrollStatus();
+      updateButtons();
+
+      try {
+        const form = new FormData();
+        form.append("name", row.sid);
+
+        const { response, data } = await piRequest(
+          APP_CONFIG.pi.endpoints.delete,
+          {
+            method: "POST",
+            body: form,
+            timeoutMs: APP_CONFIG.pi.timeouts.delete
+          }
+        );
+
+        if (version !== authVersion) return;
+
+        if (response.ok && data.ok === true) {
+          enrollStatus.set(row.sid, { state: "none" });
+
+          setMessage(
+            "statusListMessage",
+            `主機已確認刪除學號 ${row.sid} 的人臉資料。`,
+            "ok"
+          );
+        } else if (data.error === "not_enrolled") {
+          enrollStatus.set(row.sid, { state: "none" });
+
+          setMessage(
+            "statusListMessage",
+            `學號 ${row.sid} 未註冊，未做任何變更。`
+          );
+        } else if (data.error === "backup_failed") {
+          setMessage(
+            "statusListMessage",
+            "主機回報備份失敗，已取消刪除，請查看後端服務紀錄。",
+            "error"
+          );
+        } else {
+          throw new Error(data.error || `HTTP ${response.status}`);
+        }
+      } catch (error) {
+        if (version !== authVersion) return;
+
+        enrollStatus.delete(row.sid);
+        recheck = true;
+
+        setMessage(
+          "statusListMessage",
+          `刪除未取得成功確認：${errorMessage(error)}\n將重新查詢該學號，請勿直接重複操作。`,
+          "error"
+        );
+      } finally {
+        deleting = false;
+        renderEnrollStatus();
+        updateButtons();
+      }
+
+      if (recheck && isVerifiedSession()) {
+        refreshEnrollStatus();
       }
     }
 
+    // =====================================================
+    // 批次註冊
+    // =====================================================
+    function describeEnrollError(data) {
+      if (data.error === "need exactly one face") {
+        return `照片需剛好一張人臉，目前偵測到 ${data.faces ?? "未知"} 張。`;
+      }
 
+      if (data.error === "cannot decode image") {
+        return "無法讀取照片，請換一張有效的 JPG/JPEG。";
+      }
+
+      return data.error || "註冊失敗，請查看辨識主機紀錄。";
+    }
+
+    $("startEnrollBtn").addEventListener("click", async () => {
+      if (!isVerifiedSession() || running || deleting) return;
+
+      const pending = entries.filter(
+        entry => entry.status === "待處理"
+      );
+
+      if (!pending.length) return;
+
+      if (!confirm(
+        `即將處理 ${pending.length} 張照片。\n` +
+        "已註冊學號會跳過，請勿同時從其他頁面修改人臉。"
+      )) {
+        return;
+      }
+
+      const version = authVersion;
+      const sessionValid = () =>
+        version === authVersion && isVerifiedSession();
+
+      abortStatusQueries();
+      running = true;
+
+      let stopped = false;
+
+      setMessage("enrollMessage", "正在處理，請勿關閉頁面。");
+      renderEnrollStatus();
+      updateButtons();
+
+      try {
+        for (const entry of pending) {
+          if (!sessionValid()) {
+            stopped = true;
+            break;
+          }
+
+          entry.status = "查詢中";
+          renderEnroll();
+
+          try {
+            const enrolled = await queryFaceStatus(
+              entry.sid,
+              APP_CONFIG.pi.timeouts.beforeEnroll
+            );
+
+            if (!sessionValid()) {
+              entry.status = "待處理";
+              stopped = true;
+              break;
+            }
+
+            if (enrolled) {
+              entry.status = "已註冊，跳過";
+              entry.detail = "保留原資料，未重複註冊。";
+              renderEnroll();
+              continue;
+            }
+          } catch (error) {
+            entry.status = "失敗";
+            entry.detail = "查詢狀態失敗：" + errorMessage(error);
+
+            if (sessionValid()) {
+              setMessage(
+                "enrollMessage",
+                "狀態查詢失敗，已停止後續處理。",
+                "error"
+              );
+            }
+
+            stopped = true;
+            break;
+          }
+
+          if (!sessionValid()) {
+            entry.status = "待處理";
+            stopped = true;
+            break;
+          }
+
+          entry.status = "上傳中";
+          renderEnroll();
+
+          const form = new FormData();
+          form.append("name", entry.sid);
+          form.append("image", entry.file, entry.sid + ".jpg");
+
+          try {
+            const { response, data } = await piRequest(
+              APP_CONFIG.pi.endpoints.enroll,
+              {
+                method: "POST",
+                body: form,
+                timeoutMs: APP_CONFIG.pi.timeouts.enroll
+              }
+            );
+
+            if (response.ok && data.ok === true) {
+              entry.status = "成功";
+              entry.detail = "註冊完成。";
+            } else if (
+              response.status === 409 ||
+              data.error === "already_enrolled"
+            ) {
+              entry.status = "已註冊，跳過";
+              entry.detail = "後端拒絕重複註冊。";
+            } else {
+              entry.status = "失敗";
+              entry.detail = describeEnrollError(data);
+            }
+          } catch (error) {
+            entry.status = "結果待確認";
+            entry.detail =
+              "未取得明確回應，可能已寫入。請先查詢註冊狀態，不要直接重傳。";
+
+            if (sessionValid()) {
+              setMessage(
+                "enrollMessage",
+                "上傳回應異常，已停止後續處理。請下載結果並查看主機紀錄。",
+                "error"
+              );
+            }
+
+            stopped = true;
+            break;
+          }
+
+          renderEnroll();
+          await new Promise(resolve => setTimeout(resolve, 500));
+        }
+      } finally {
+        running = false;
+
+        for (const entry of entries) {
+          if (
+            ["成功", "已註冊，跳過", "結果待確認"].includes(entry.status)
+          ) {
+            enrollStatus.delete(entry.sid);
+          }
+        }
+
+        if (sessionValid() && !stopped) {
+          setMessage(
+            "enrollMessage",
+            "處理完成。請查看各筆結果，並下載 CSV 留存。",
+            "ok"
+          );
+        }
+
+        renderEnroll();
+        renderEnrollStatus();
+
+        if (sessionValid()) refreshEnrollStatus();
+      }
+    });
+
+    // =====================================================
+    // CSV 匯出
+    // =====================================================
+    $("downloadBtn").addEventListener("click", () => {
+      if (running || deleting || !entries.length) return;
+
+      function csvCell(value) {
+        let text = String(value ?? "");
+
+        if (/^[=+\-@\t\r]/.test(text)) {
+          text = "'" + text;
+        }
+
+        return '"' + text.replaceAll('"', '""') + '"';
+      }
+
+      const rows = [
+        ["照片檔名", "學號", "狀態", "說明"],
+        ...entries.map(entry => [
+          entry.file.name,
+          entry.sid,
+          entry.status,
+          entry.detail
+        ])
+      ];
+
+      const csv = "\uFEFF" +
+        rows.map(row => row.map(csvCell).join(",")).join("\r\n");
+
+      const url = URL.createObjectURL(
+        new Blob([csv], { type: "text/csv;charset=utf-8;" })
+      );
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "人臉照片註冊結果.csv";
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    // =====================================================
+    // Firebase 管理員驗證
+    // 不將 localStorage 的角色值視為授權依據
+    // =====================================================
+    function resetProtectedData() {
+      stopRecordsListener();
+      abortStatusQueries();
+      abortAllApiRequests();
+
+      records = [];
+      recordsLoading = false;
+      recordsError = "";
+
+      usersMap = new Map();
+      usersLoaded = false;
+      usersError = "";
+      students = [];
+      enrollStatus = new Map();
+
+      ["totalCount", "grantedCount", "otherCount"].forEach(id => {
+        $(id).textContent = "—";
+      });
+
+      $("visibleCount").textContent = "0 筆";
+
+      setMessage("usersNotice", "");
+      setMessage("statusListMessage", "");
+
+      renderRecords();
+      renderEnrollStatus();
+      updateButtons();
+    }
+
+    function showAuthPanel(message = "") {
+      adminVerified = false;
+      verifiedUid = "";
+
+      resetProtectedData();
+
+      $("workspace").classList.add("hidden");
+      $("authPanel").classList.remove("hidden");
+      $("tabBar").hidden = true;
+
+      $("authError").textContent = message;
+      $("authError").classList.toggle("hidden", !message);
+
+      setConnection(
+        message ? "管理員驗證未通過" : "需要管理員驗證",
+        message ? "error" : "loading"
+      );
+    }
+
+    $("adminLoginForm").addEventListener("submit", async event => {
+      event.preventDefault();
+
+      $("authError").classList.add("hidden");
+      $("adminLoginBtn").disabled = true;
+      $("adminLoginBtn").textContent = "登入中…";
+
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          $("adminEmail").value.trim(),
+          $("adminPassword").value
+        );
+
+        $("adminPassword").value = "";
+      } catch (error) {
+        $("authError").textContent = errorMessage(error);
+        $("authError").classList.remove("hidden");
+      } finally {
+        $("adminLoginBtn").disabled = false;
+        $("adminLoginBtn").textContent = "驗證並進入";
+      }
+    });
+
+    onAuthStateChanged(auth, async user => {
+      const version = ++authVersion;
+      const previousUid = verifiedUid;
+
+      showAuthPanel();
+
+      if (!user || (previousUid && previousUid !== user.uid)) {
+        entries = [];
+        $("photos").value = "";
+        renderEnroll();
+      }
+
+      if (!user) return;
+
+      setConnection("正在確認 Firebase 管理員權限…");
+
+      try {
+        const tokenResult = await user.getIdTokenResult(true);
+
+        if (
+          version !== authVersion ||
+          auth.currentUser?.uid !== user.uid
+        ) {
+          return;
+        }
+
+        const isAdmin =
+          tokenResult.claims[APP_CONFIG.auth.requiredClaim] === true;
+
+        if (!isAdmin) {
+          showAuthPanel(
+            "此 Firebase 帳號沒有 admin 管理員權限，請使用已授權帳號登入。"
+          );
+          return;
+        }
+
+        adminVerified = true;
+        verifiedUid = user.uid;
+
+        $("authPanel").classList.add("hidden");
+        $("workspace").classList.remove("hidden");
+        $("tabBar").hidden = false;
+
+        setConnection("管理員已驗證，正在讀取資料…");
+
+        switchTab(activeTab);
+        updateButtons();
+        startRecordsListener();
+      } catch (error) {
+        if (version === authVersion) {
+          showAuthPanel(errorMessage(error));
+        }
+      }
+    });
+
+    // =====================================================
+    // 登出與頁面生命週期
+    // =====================================================
+    async function logout() {
+      if (loggingOut) return;
+
+      if (
+        (running || deleting) &&
+        !confirm(
+          "目前作業仍在處理。\n" +
+          "登出可能無法取得最後結果，且不能撤回主機已收到的操作。\n" +
+          "確定登出？"
+        )
+      ) {
+        return;
+      }
+
+      loggingOut = true;
+      closeSidebar(false);
+
+      abortAllApiRequests();
+      abortStatusQueries();
+      stopRecordsListener();
+      updateButtons();
+
+      try {
+        await signOut(auth);
+
+        [
+          "studentId",
+          "currentUser",
+          "isLoggedIn",
+          "userId",
+          "userName",
+          "userRole",
+          "userRoom"
+        ].forEach(key => localStorage.removeItem(key));
+
+        window.location.replace(APP_CONFIG.auth.loginPage);
+      } catch (error) {
+        alert("登出失敗：" + errorMessage(error));
+
+        if (isVerifiedSession()) {
+          startRecordsListener();
+        }
+      } finally {
+        loggingOut = false;
+        updateButtons();
+      }
+    }
+
+    $("logoutBtn").addEventListener("click", logout);
+
+    window.addEventListener("beforeunload", event => {
+      if (loggingOut || (!running && !deleting)) return;
+
+      event.preventDefault();
+      event.returnValue = "";
+    });
+
+    window.addEventListener("pagehide", () => {
+      closeSidebar(false);
+      stopRecordsListener();
+      abortStatusQueries();
+      abortAllApiRequests();
+    });
+
+    window.addEventListener("pageshow", event => {
+      updateDateDisplay();
+
+      if (event.persisted && isVerifiedSession()) {
+        startRecordsListener();
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) updateDateDisplay();
+    });
+
+    // =====================================================
+    // 初始畫面
+    // =====================================================
+    syncSidebar();
+    updateDateDisplay();
     renderEnroll();
     renderEnrollStatus();
-    refreshEnrollStatus();
-  }
-});
-
-
-$("downloadBtn").addEventListener("click", () => {
-  if (running || deleting || !entries.length) return;
-
-
-  function csvCell(value) {
-    let text = String(value ?? "");
-    if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
-    return '"' + text.replaceAll('"', '""') + '"';
-  }
-
-
-  const rows = [
-    ["照片檔名", "學號", "狀態", "說明"],
-    ...entries.map(entry => [
-      entry.file.name,
-      entry.sid,
-      entry.status,
-      entry.detail
-    ])
-  ];
-
-
-  const csv = "\uFEFF" +
-    rows.map(row => row.map(csvCell).join(",")).join("\r\n");
-
-
-  const url = URL.createObjectURL(
-    new Blob([csv], { type: "text/csv;charset=utf-8;" })
-  );
-
-
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "人臉照片註冊結果.csv";
-  link.click();
-
-
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
-
-
-// ==================== 登入與登出 ====================
-
-
-$("adminLoginForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-
-  $("authError").classList.add("hidden");
-  $("adminLoginBtn").disabled = true;
-  $("adminLoginBtn").textContent = "驗證中…";
-
-
-  try {
-    await signInWithEmailAndPassword(
-      auth,
-      $("adminEmail").value.trim(),
-      $("adminPassword").value
-    );
-    $("adminPassword").value = "";
-  } catch (error) {
-    $("authError").textContent = authErrorMessage(error);
-    $("authError").classList.remove("hidden");
-  } finally {
-    $("adminLoginBtn").disabled = false;
-    $("adminLoginBtn").textContent = "驗證並進入";
-  }
-});
-
-
-onAuthStateChanged(auth, async user => {
-  const version = ++authVersion;
-  showAuthPanel();
-
-
-  if (!user) return;
-
-
-  setConnection("正在確認管理員權限…", "bg-amber-400");
-
-
-  try {
-    const tokenResult = await user.getIdTokenResult(true);
-
-
-    if (version !== authVersion ||
-        auth.currentUser?.uid !== user.uid) return;
-
-
-    if (tokenResult.claims.admin !== true) {
-      showAuthPanel("此帳號沒有 admin 管理員權限。");
-      return;
-    }
-
-
-    adminVerified = true;
-    $("authPanel").classList.add("hidden");
-    $("workspace").classList.remove("hidden");
-    setTabBarVisible(true);
-
-
-    switchTab(activeTab);
-    updateEnrollButtons();
-    startRecordsListener();
-  } catch (error) {
-    if (version === authVersion) {
-      showAuthPanel(authErrorMessage(error));
-    }
-  }
-});
-
-
-async function logout() {
-  if ((running || deleting) && !confirm(
-    "照片或刪除作業正在處理。離開可能無法取得最後一筆結果，確定要登出？"
-  )) return;
-
-
-  uploadController?.abort();
-  abortStatusQueries();
-  stopRecordsListener();
-
-
-  try {
-    await signOut(auth);
-    localStorage.removeItem("userRole");
-    window.location.replace("./login.html");
-  } catch (error) {
-    alert("登出失敗：" + error.message);
-  }
-}
-
-
-$("logoutBtn").addEventListener("click", logout);
-$("mobileLogoutBtn").addEventListener("click", logout);
-
-
-window.addEventListener("beforeunload", event => {
-  if (!running && !deleting) return;
-  event.preventDefault();
-  event.returnValue = "";
-});
-
-
-window.addEventListener("pagehide", () => {
-  stopRecordsListener();
-  uploadController?.abort();
-  abortStatusQueries();
-});
-
-
-window.addEventListener("pageshow", event => {
-  if (event.persisted && adminVerified) startRecordsListener();
-});
-
-
-renderEnroll();
-renderEnrollStatus();
-icons();
-</script>
+    updateButtons();
+    icons();
+  </script>
 </body>
 </html>
