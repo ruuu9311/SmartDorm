@@ -3,170 +3,1058 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>登入 - 智慧宿舍管理系統</title>
+  <meta name="theme-color" content="#F3FAFC">
+
+  <title>登入 - 智慧宿舍系統</title>
+
+  <link rel="icon" type="image/png" href="./favicon.png?v=2">
+
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap"
+  >
+
   <script src="https://unpkg.com/lucide@latest"></script>
+
   <style>
-    body { font-family: 'Noto Sans TC', sans-serif; }
-    .glass-panel {
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(226, 232, 240, 0.8);
+    :root {
+      --page-background: #F3FAFC;
+      --primary: #1A237E;
+      --primary-hover: #11185E;
+      --text: #172033;
+      --muted: #526480;
+      --border: #DCE9EF;
+      --input-border: #CBD8E2;
+      --input-background: #FAFCFD;
+      --error: #A12D44;
     }
-    .login-gradient {
-      background: radial-gradient(circle at top right, #1e3a8a, #0f172a);
+
+    * {
+      box-sizing: border-box;
     }
-    @keyframes bounce-slow {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
+
+    [hidden] {
+      display: none !important;
     }
-    .animate-bounce-slow { animation: bounce-slow 3s infinite ease-in-out; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      background:
+        radial-gradient(
+          ellipse at 50% 0%,
+          rgba(224, 247, 250, 0.75),
+          transparent 65%
+        ),
+        var(--page-background);
+      color: var(--text);
+      font-family:
+        "Noto Sans TC",
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+      font-size: 14px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button,
+    a,
+    input {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      touch-action: manipulation;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+
+    :focus-visible {
+      outline: 3px solid #6478CE;
+      outline-offset: 4px;
+    }
+
+    .login-page {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 32px 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      min-width: 0;
+      padding: 36px 34px 26px;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: #FFFFFF;
+      box-shadow:
+        0 16px 48px rgba(26, 35, 126, 0.045),
+        0 3px 10px rgba(26, 35, 126, 0.02);
+    }
+
+    /* Logo 與標題 */
+    .login-heading {
+      margin-bottom: 28px;
+      text-align: center;
+    }
+
+    .logo-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 70px;
+      height: 70px;
+      margin: 0 auto 16px;
+      border: 1px solid #D9EDF1;
+      border-radius: 21px;
+      background: #F1FBFD;
+    }
+
+    .logo-box img {
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+    }
+
+    .login-title {
+      margin: 0;
+      color: var(--primary);
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.5;
+      letter-spacing: 0.02em;
+    }
+
+    /* 身分切換 */
+    .role-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+      padding: 5px;
+      margin-bottom: 26px;
+      border: 1px solid #E5EDF2;
+      border-radius: 13px;
+      background: #F1F6F9;
+    }
+
+    .role-tab {
+      min-width: 0;
+      min-height: 43px;
+      padding: 10px 8px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      transition:
+        background-color 160ms ease,
+        color 160ms ease,
+        box-shadow 160ms ease;
+    }
+
+    .role-tab[aria-selected="true"] {
+      border-color: #E0E9F0;
+      background: #FFFFFF;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(26, 35, 126, 0.045);
+    }
+
+    .role-tab:hover:not(:disabled) {
+      color: var(--primary);
+    }
+
+    /* 表單 */
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 21px;
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: 8px;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .login-input {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      min-height: 50px;
+      padding: 12px 14px;
+      border: 1px solid var(--input-border);
+      border-radius: 12px;
+      background: var(--input-background);
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+      transition:
+        border-color 160ms ease,
+        background-color 160ms ease,
+        box-shadow 160ms ease;
+    }
+
+    .login-input::placeholder {
+      color: #94A3B8;
+      font-size: 14px;
+    }
+
+    .login-input:focus {
+      border-color: var(--primary);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(26, 35, 126, 0.08);
+    }
+
+    .login-input:read-only {
+      color: #64748B;
+    }
+
+    .password-wrapper {
+      position: relative;
+    }
+
+    .password-input {
+      padding-right: 54px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      top: 50%;
+      right: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: #64748B;
+      transform: translateY(-50%);
+    }
+
+    .password-toggle:hover:not(:disabled) {
+      background: #EDF4F8;
+      color: var(--primary);
+    }
+
+    /* 錯誤訊息 */
+    .error-message {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 12px 13px;
+      border: 1px solid #F0CAD3;
+      border-radius: 11px;
+      background: #FFF3F5;
+      color: var(--error);
+      font-size: 13px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .error-icon {
+      flex-shrink: 0;
+      width: 17px;
+      height: 17px;
+      margin-top: 3px;
+    }
+
+    /* 登入按鈕 */
+    .login-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: 100%;
+      min-height: 50px;
+      padding: 13px 16px;
+      border: 1px solid var(--primary);
+      border-radius: 12px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      transition:
+        background-color 160ms ease,
+        border-color 160ms ease;
+    }
+
+    .login-button:hover:not(:disabled) {
+      border-color: var(--primary-hover);
+      background: var(--primary-hover);
+    }
+
+    .loading-spinner {
+      width: 17px;
+      height: 17px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spin 700ms linear infinite;
+    }
+
+    /* 卡片底部 */
+    .login-footer {
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid #EAF0F4;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.9;
+      text-align: center;
+    }
+
+    .service-link {
+      display: inline-block;
+      border-radius: 4px;
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .service-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media (max-width: 479px) {
+      .login-page {
+        padding: 22px 16px;
+      }
+
+      .login-card {
+        padding: 30px 23px 23px;
+        border-radius: 22px;
+      }
+
+      .login-title {
+        font-size: 23px;
+      }
+
+      .login-heading {
+        margin-bottom: 24px;
+      }
+
+      .role-tabs {
+        margin-bottom: 23px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+    /* 隱藏 Edge 內建的顯示密碼圖示，保留自訂眼睛按鈕 */
+    #userPwd::-ms-reveal {
+      display: none;
+    }
   </style>
 </head>
-<body class="login-gradient min-h-screen flex items-center justify-center p-4">
 
-  <div class="max-w-md w-full glass-panel p-8 rounded-[2.5rem] shadow-2xl">
-    <div class="text-center mb-10">
-      <div class="inline-flex bg-blue-600 p-4 rounded-2xl shadow-lg shadow-blue-500/30 mb-4 animate-bounce-slow">
-        <i data-lucide="shield-check" class="text-white w-10 h-10"></i>
-      </div>
-      <h1 class="text-2xl font-black text-slate-800 tracking-tight">智慧宿舍管理系統</h1>
-      <p class="text-slate-400 text-sm mt-2">Dormitory Smart Management System</p>
-    </div>
+<body>
+  <main class="login-page">
+    <section class="login-card" aria-labelledby="loginTitle">
 
-    <form id="loginForm" class="space-y-6">
-      <div>
-        <label class="block text-xs font-bold text-slate-500 mb-2 ml-1 uppercase tracking-widest">帳號 / 學號</label>
-        <div class="relative group">
-          <i data-lucide="user" class="absolute left-4 top-3.5 w-5 h-5 text-slate-400 group-focus-within:text-blue-500 transition-colors"></i>
-          <input type="text" id="userId" placeholder="請輸入學號或管理員帳號" 
-                 class="w-full bg-slate-50 border border-slate-200 p-4 pl-12 rounded-2xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 outline-none transition-all" required>
+      <!-- Logo 與系統名稱 -->
+      <header class="login-heading">
+        <div class="logo-box">
+          <img
+            src="./favicon.png"
+            alt=""
+            width="52"
+            height="52"
+          >
         </div>
+
+        <h1 id="loginTitle" class="login-title">
+          智慧宿舍系統
+        </h1>
+      </header>
+
+      <!-- 共用登入畫面的身分切換 -->
+      <div
+        id="roleTabs"
+        class="role-tabs"
+        role="tablist"
+        aria-label="選擇登入身分"
+      >
+        <button
+          id="studentTab"
+          type="button"
+          class="role-tab"
+          role="tab"
+          aria-selected="true"
+          aria-controls="loginPanel"
+          tabindex="0"
+        >
+          學生登入
+        </button>
+
+        <button
+          id="adminTab"
+          type="button"
+          class="role-tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="loginPanel"
+          tabindex="-1"
+        >
+          管理員登入
+        </button>
       </div>
 
-      <div>
-        <label class="block text-xs font-bold text-slate-500 mb-2 ml-1 uppercase tracking-widest">密碼</label>
-        <div class="relative group">
-          <i data-lucide="lock" class="absolute left-4 top-3.5 w-5 h-5 text-slate-400 group-focus-within:text-blue-500 transition-colors"></i>
-          <input type="password" id="userPwd" placeholder="請輸入密碼" 
-                 class="w-full bg-slate-50 border border-slate-200 p-4 pl-12 rounded-2xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 outline-none transition-all" required>
-        </div>
+      <div
+        id="loginPanel"
+        role="tabpanel"
+        aria-labelledby="studentTab"
+      >
+        <p
+          id="modeDescription"
+          class="sr-only"
+          aria-live="polite"
+        >
+          學生登入，請輸入學號與密碼。
+        </p>
+
+        <form id="loginForm" class="login-form">
+
+          <!-- 帳號 -->
+          <div>
+            <label
+              id="accountLabel"
+              for="userId"
+              class="field-label"
+            >
+              學號
+            </label>
+
+            <input
+              id="userId"
+              name="username"
+              type="text"
+              class="login-input"
+              placeholder="請輸入學號"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              required
+            >
+          </div>
+
+          <!-- 密碼 -->
+          <div>
+            <label for="userPwd" class="field-label">
+              密碼
+            </label>
+
+            <div class="password-wrapper">
+              <input
+                id="userPwd"
+                name="password"
+                type="password"
+                class="login-input password-input"
+                placeholder="請輸入密碼"
+                autocomplete="current-password"
+                required
+              >
+
+              <button
+                id="togglePassword"
+                type="button"
+                class="password-toggle"
+                aria-label="顯示密碼"
+                aria-controls="userPwd"
+                aria-pressed="false"
+              >
+                <i
+                  data-lucide="eye"
+                  class="h-5 w-5"
+                  aria-hidden="true"
+                ></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- 錯誤訊息 -->
+          <div
+            id="errMsg"
+            class="error-message"
+            role="alert"
+            hidden
+          >
+            <i
+              data-lucide="circle-alert"
+              class="error-icon"
+              aria-hidden="true"
+            ></i>
+
+            <span id="errText"></span>
+          </div>
+
+          <!-- 登入 -->
+          <button
+            id="loginBtn"
+            type="submit"
+            class="login-button"
+          >
+            <span
+              id="loginSpinner"
+              class="loading-spinner"
+              aria-hidden="true"
+              hidden
+            ></span>
+
+            <span id="loginBtnText">登入學生系統</span>
+          </button>
+
+          <p
+            id="loginStatus"
+            class="sr-only"
+            role="status"
+            aria-live="polite"
+          ></p>
+        </form>
       </div>
 
-      <div id="errMsg" class="bg-red-50 text-red-600 text-xs font-bold p-4 rounded-xl text-center hidden flex items-center justify-center gap-2 border border-red-100">
-        <i data-lucide="alert-circle" class="w-4 h-4"></i>
-        <span id="errText"></span>
-      </div>
-
-      <button type="submit" id="loginBtn" class="w-full bg-blue-600 text-white p-4 rounded-2xl font-bold hover:bg-blue-700 active:scale-[0.98] transition-all shadow-xl shadow-blue-500/25 flex justify-center items-center gap-2">
-        <span>安全登入系統</span>
-        <i data-lucide="log-in" class="w-5 h-5"></i>
-      </button>
-    </form>
-
-    <div class="mt-10 pt-6 border-t border-slate-100">
-      <div class="flex justify-between items-center text-[10px] font-bold text-slate-400 uppercase tracking-tighter">
-        <div class="flex items-center gap-1">
-          <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
-          FIREBASE CONNECTED
-        </div>
-        <div>V 2.1.1 BUILD (2026)</div>
-      </div>
-    </div>
-  </div>
+      <!-- 協助資訊 -->
+      <footer class="login-footer">
+        <p>登入遇到問題？</p>
+        <a href="tel:0426328001" class="service-link">
+          請聯絡宿舍服務台
+        </a>
+        <p>04-2632-8001 轉 11245</p>
+      </footer>
+    </section>
+  </main>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
-    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+    import {
+      initializeApp
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
 
-    // 一進登入頁先清掉舊的登入資訊，避免身分殘留
-    localStorage.clear();
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
 
-    const firebaseConfig = { 
-      apiKey: "AIzaSyAs6t5RsKjIr0mJEI6gnk579AIcG-_FJ_I", 
-      authDomain: "smartdorm-3ab79.firebaseapp.com", 
-      projectId: "smartdorm-3ab79", 
-      storageBucket: "smartdorm-3ab79.firebasestorage.app", 
-      messagingSenderId: "240227925869", 
-      appId: "1:240227925869:web:5a71f95a2f18bef1972464" 
+    import {
+      getFirestore,
+      doc,
+      getDoc
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+    // =====================================================
+    // 系統設定
+    // =====================================================
+    const APP_CONFIG = {
+      firebase: {
+        apiKey: "AIzaSyAs6t5RsKjIr0mJEI6gnk579AIcG-_FJ_I",
+        authDomain: "smartdorm-3ab79.firebaseapp.com",
+        projectId: "smartdorm-3ab79",
+        storageBucket: "smartdorm-3ab79.firebasestorage.app",
+        messagingSenderId: "240227925869",
+        appId: "1:240227925869:web:5a71f95a2f18bef1972464"
+      },
+
+      usersCollection: "users",
+      adminClaim: "admin",
+
+      pages: {
+        student: "./dashboard.html",
+        admin: "./admin-dashboard.html"
+      },
+
+      cacheKeys: [
+        "studentId",
+        "currentUser",
+        "isLoggedIn",
+        "userId",
+        "userName",
+        "userRole",
+        "userRoom"
+      ]
     };
-    const app = initializeApp(firebaseConfig);
+
+    const app = initializeApp(APP_CONFIG.firebase);
+    const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const loginForm = document.getElementById('loginForm');
-    const errMsg = document.getElementById('errMsg');
-    const errText = document.getElementById('errText');
-    const loginBtn = document.getElementById('loginBtn');
+    const $ = id => document.getElementById(id);
 
-    loginForm.addEventListener('submit', async (e) => {
-      // 阻止預設提交，避免整頁重整
-      e.preventDefault(); 
-      
-      errMsg.classList.add('hidden');
-      loginBtn.disabled = true;
-      const originalContent = loginBtn.innerHTML;
-      loginBtn.innerHTML = '<span class="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></span>';
+    const loginForm = $("loginForm");
+    const accountInput = $("userId");
+    const passwordInput = $("userPwd");
 
-      const id = document.getElementById('userId').value.trim();
-      const pwd = document.getElementById('userPwd').value;
+    let activeRole = "student";
+    let submitting = false;
+
+    // =====================================================
+    // 共用介面
+    // =====================================================
+    function refreshIcons() {
+      window.lucide?.createIcons();
+    }
+
+    function showError(message) {
+      $("errText").textContent = message;
+      $("errMsg").hidden = false;
+
+      accountInput.setAttribute("aria-describedby", "errText");
+      passwordInput.setAttribute("aria-describedby", "errText");
+    }
+
+    function clearError() {
+      $("errMsg").hidden = true;
+      $("errText").textContent = "";
+
+      accountInput.removeAttribute("aria-describedby");
+      passwordInput.removeAttribute("aria-describedby");
+    }
+
+    function defaultButtonText() {
+      return activeRole === "admin"
+        ? "登入管理後台"
+        : "登入學生系統";
+    }
+
+    function setSubmitting(value, text = "登入中…") {
+      submitting = value;
+
+      loginForm.setAttribute("aria-busy", String(value));
+
+      $("studentTab").disabled = value;
+      $("adminTab").disabled = value;
+      $("loginBtn").disabled = value;
+      $("togglePassword").disabled = value;
+
+      accountInput.readOnly = value;
+      passwordInput.readOnly = value;
+
+      $("loginSpinner").hidden = !value;
+      $("loginBtnText").textContent =
+        value ? text : defaultButtonText();
+
+      $("loginStatus").textContent = value ? text : "";
+    }
+
+    function setPasswordVisible(visible) {
+      passwordInput.type = visible ? "text" : "password";
+
+      const button = $("togglePassword");
+      button.setAttribute(
+        "aria-label",
+        visible ? "隱藏密碼" : "顯示密碼"
+      );
+      button.setAttribute("aria-pressed", String(visible));
+
+      button.innerHTML = `
+        <i
+          data-lucide="${visible ? "eye-off" : "eye"}"
+          class="h-5 w-5"
+          aria-hidden="true"
+        ></i>
+      `;
+
+      refreshIcons();
+    }
+
+    // =====================================================
+    // 學生／管理員分頁
+    // =====================================================
+    function switchRole(role, focusTab = false) {
+      if (submitting || !["student", "admin"].includes(role)) {
+        return;
+      }
+
+      const changed = activeRole !== role;
+      activeRole = role;
+
+      const isAdmin = role === "admin";
+
+      for (const [name, id] of [
+        ["student", "studentTab"],
+        ["admin", "adminTab"]
+      ]) {
+        const selected = name === role;
+        const tab = $(id);
+
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+
+        if (selected && focusTab) {
+          tab.focus();
+        }
+      }
+
+      $("loginPanel").setAttribute(
+        "aria-labelledby",
+        isAdmin ? "adminTab" : "studentTab"
+      );
+
+      $("accountLabel").textContent =
+        isAdmin ? "管理員 Email" : "學號";
+
+      accountInput.type = isAdmin ? "email" : "text";
+      accountInput.placeholder =
+        isAdmin ? "請輸入管理員 Email" : "請輸入學號";
+
+      accountInput.setAttribute(
+        "inputmode",
+        isAdmin ? "email" : "text"
+      );
+
+      $("modeDescription").textContent = isAdmin
+        ? "管理員登入，請輸入 Firebase 管理員 Email 與密碼。"
+        : "學生登入，請輸入學號與密碼。";
+
+      $("loginBtnText").textContent = defaultButtonText();
+
+      if (changed) {
+        accountInput.value = "";
+        passwordInput.value = "";
+        setPasswordVisible(false);
+      }
+
+      clearError();
+    }
+
+    $("studentTab").addEventListener("click", () => {
+      switchRole("student");
+    });
+
+    $("adminTab").addEventListener("click", () => {
+      switchRole("admin");
+    });
+
+    $("roleTabs").addEventListener("keydown", event => {
+      if (
+        submitting ||
+        !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+
+      const targetRole = event.key === "Home"
+        ? "student"
+        : event.key === "End"
+          ? "admin"
+          : activeRole === "student"
+            ? "admin"
+            : "student";
+
+      switchRole(targetRole, true);
+    });
+
+    $("togglePassword").addEventListener("click", () => {
+      if (submitting) return;
+
+      const visible = passwordInput.type === "password";
+      setPasswordVisible(visible);
+    });
+
+    accountInput.addEventListener("input", clearError);
+    passwordInput.addEventListener("input", clearError);
+
+    // =====================================================
+    // 登入快取
+    // 僅清除登入相關欄位，不清除通知或其他偏好設定
+    // =====================================================
+    function clearLoginCache() {
+      APP_CONFIG.cacheKeys.forEach(key => {
+        localStorage.removeItem(key);
+      });
+    }
+
+    function saveLoginCache({
+      id,
+      name,
+      room = "",
+      bed = "",
+      className = "",
+      phone = "",
+      role
+    }) {
+      const currentUser = {
+        id,
+        name,
+        room,
+        bed,
+        class: className,
+        role,
+        phone
+      };
+
+      clearLoginCache();
+
+      localStorage.setItem("isLoggedIn", "true");
+      localStorage.setItem("userId", id);
+      localStorage.setItem("userName", name);
+      localStorage.setItem("userRole", role);
+      localStorage.setItem("userRoom", room);
+      localStorage.setItem("currentUser", JSON.stringify(currentUser));
+
+      // 管理員不寫入 studentId，避免被學生頁誤認為學生。
+      if (role === "student") {
+        localStorage.setItem("studentId", id);
+      }
+    }
+
+    // =====================================================
+    // 錯誤訊息
+    // =====================================================
+    function friendlyError(error) {
+      const messages = {
+        "auth/invalid-email": "請輸入有效的管理員 Email。",
+        "auth/invalid-credential": "帳號或密碼不正確，請重新輸入。",
+        "auth/wrong-password": "帳號或密碼不正確，請重新輸入。",
+        "auth/user-not-found": "帳號或密碼不正確，請重新輸入。",
+        "auth/user-disabled": "此帳號已停用，請聯絡系統管理員。",
+        "auth/too-many-requests": "嘗試次數過多，請稍後再試。",
+        "auth/network-request-failed": "目前無法連線，請檢查網路後再試。",
+        "auth/operation-not-allowed": "目前尚未開放此登入方式，請聯絡系統管理員。",
+        "permission-denied": "目前無法讀取帳號資料，請聯絡系統管理員。",
+        "unavailable": "目前無法連線至系統，請稍後再試。"
+      };
+
+      return messages[error?.code] ||
+        error?.message ||
+        "登入失敗，請稍後再試。";
+    }
+
+    // =====================================================
+    // 學生登入
+    // 相容舊版 users/{學號} 文件與前端密碼比對
+    // 此流程不會建立 Firebase Authentication 學生身分
+    // =====================================================
+    async function loginStudent(studentId, password) {
+      if (studentId.includes("/")) {
+        throw new Error("學號格式不正確，請重新輸入。");
+      }
+
+      // 避免沿用同一瀏覽器既有的管理員 Firebase 登入身分。
+      await signOut(auth);
+
+      const userRef = doc(
+        db,
+        APP_CONFIG.usersCollection,
+        studentId
+      );
+
+      const userDoc = await getDoc(userRef);
+
+      if (!userDoc.exists()) {
+        throw new Error("帳號或密碼不正確，請重新輸入。");
+      }
+
+      const data = userDoc.data();
+
+      if (
+        typeof data.password !== "string" ||
+        data.password !== password
+      ) {
+        throw new Error("帳號或密碼不正確，請重新輸入。");
+      }
+
+      const role = String(data.role || "").trim().toLowerCase();
+
+      if (role === "admin") {
+        throw new Error("管理員請切換至「管理員登入」，使用 Firebase Email 登入。");
+      }
+
+      if (role !== "student") {
+        throw new Error("此帳號沒有學生登入權限，請聯絡管理員。");
+      }
+
+      saveLoginCache({
+        id: studentId,
+        name: String(data.name || "學生"),
+        room: String(data.room || ""),
+        bed: String(data.bed || ""),
+        className: String(data.class || ""),
+        phone: String(data.phone || ""),
+        role: "student"
+      });
+
+      return APP_CONFIG.pages.student;
+    }
+
+    // =====================================================
+    // 管理員登入
+    // Firebase Email／密碼登入＋admin 自訂宣告
+    // 不讀取 users 文件中的 password 欄位
+    // =====================================================
+    async function loginAdmin(email, password) {
+      let signedInForAttempt = false;
 
       try {
-        const userRef = doc(db, 'users', id);
-        const userDoc = await getDoc(userRef);
+        const credential = await signInWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
 
-        if (!userDoc.exists()) {
-          throw new Error('找不到此帳號，請確認輸入是否正確');
+        signedInForAttempt = true;
+
+        $("loginBtnText").textContent = "確認管理員權限…";
+        $("loginStatus").textContent = "正在確認管理員權限。";
+
+        const user = credential.user;
+        const tokenResult = await user.getIdTokenResult(true);
+
+        if (
+          tokenResult.claims[APP_CONFIG.adminClaim] !== true
+        ) {
+          throw new Error("此帳號沒有管理員權限，請使用已授權的管理員帳號。");
         }
 
-        const userData = userDoc.data();
-
-        if (userData.password !== pwd) {
-          throw new Error('密碼錯誤，請重新核對');
+        if (auth.currentUser?.uid !== user.uid) {
+          throw new Error("登入狀態已變更，請重新登入。");
         }
 
-        // ✅ 驗證成功：清空舊快取並寫入新權限
-        localStorage.clear();
+        saveLoginCache({
+          id: user.uid,
+          name: user.displayName || "管理員",
+          room: "",
+          role: "admin"
+        });
 
-        // 給 admin 頁面原本使用的 key（保留你的設計）
-        localStorage.setItem('isLoggedIn', 'true');
-        localStorage.setItem('userId', id);
-        localStorage.setItem('userName', userData.name);
-        localStorage.setItem('userRole', userData.role);
-        localStorage.setItem('userRoom', userData.room || '');
-
-        // ✅ 新增：給 app.js 的 requireStudentAuth() 用
-        localStorage.setItem('studentId', id);
-        localStorage.setItem('currentUser', JSON.stringify({
-          id: id,
-          name: userData.name || '',
-          room: userData.room || '',
-          bed: userData.bed || '',
-          class: userData.class || '',
-          role: userData.role || 'student',
-          phone: userData.phone || ''
-        }));
-
-        // 角色分流跳轉（轉小寫增加容錯率）
-        const role = (userData.role || "").toLowerCase();
-        
-        if (role === 'admin') {
-          window.location.replace('./admin-dashboard.html');
-        } else if (role === 'student') {
-          window.location.replace('./dashboard.html');
-        } else {
-          throw new Error('帳號權限異常 (' + role + ')，請聯繫管理員');
+        return APP_CONFIG.pages.admin;
+      } catch (error) {
+        if (signedInForAttempt) {
+          try {
+            await signOut(auth);
+          } catch (signOutError) {
+            console.error("清理管理員登入狀態失敗：", signOutError);
+          }
         }
-      } catch (err) {
-        errText.innerText = err.message;
-        errMsg.classList.remove('hidden');
-        loginBtn.disabled = false;
-        loginBtn.innerHTML = originalContent;
-        lucide.createIcons();
+
+        throw error;
+      }
+    }
+
+    // =====================================================
+    // 共用表單送出
+    // =====================================================
+    loginForm.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      if (submitting) return;
+
+      clearError();
+
+      if (!loginForm.reportValidity()) {
+        return;
+      }
+
+      const account = accountInput.value.trim();
+      const password = passwordInput.value;
+      const role = activeRole;
+
+      if (!account || !password) {
+        showError("請完整輸入帳號與密碼。");
+        return;
+      }
+
+      setSubmitting(true);
+
+      let navigating = false;
+
+      try {
+        // 清除舊的應用程式登入快取，但保留通知設定。
+        clearLoginCache();
+
+        const targetPage = role === "admin"
+          ? await loginAdmin(account, password)
+          : await loginStudent(account, password);
+
+        passwordInput.value = "";
+
+        $("loginBtnText").textContent = "登入成功，正在進入…";
+        $("loginStatus").textContent = "登入成功，正在進入系統。";
+
+        window.location.replace(targetPage);
+        navigating = true;
+      } catch (error) {
+        console.error("登入失敗：", error);
+
+        try {
+          clearLoginCache();
+        } catch (cacheError) {
+          console.error("清除登入快取失敗：", cacheError);
+        }
+
+        showError(friendlyError(error));
+      } finally {
+        if (!navigating) {
+          setSubmitting(false);
+        }
       }
     });
 
-    lucide.createIcons();
+    // =====================================================
+    // 初始畫面
+    // 不自動清空 Local Storage，也不自動跳轉
+    // =====================================================
+    switchRole("student");
+    refreshIcons();
+
+    window.addEventListener("pageshow", event => {
+      if (!event.persisted) return;
+
+      passwordInput.value = "";
+      setSubmitting(false);
+      setPasswordVisible(false);
+      clearError();
+    });
   </script>
 </body>
 </html>
