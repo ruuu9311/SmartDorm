@@ -38,15 +38,9 @@
       margin: 0;
       background: #FFFFFF;
       color: var(--admin-text);
-
       font-family:
-        "Noto Sans TC",
-        system-ui,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif;
-
+        "Noto Sans TC", system-ui, -apple-system,
+        BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: 14px;
       line-height: 1.65;
       -webkit-font-smoothing: antialiased;
@@ -68,6 +62,11 @@
       touch-action: manipulation;
     }
 
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
     :focus-visible {
       outline: 3px solid #6478CE;
       outline-offset: 3px;
@@ -78,19 +77,14 @@
       position: fixed;
       inset: 0 auto 0 0;
       z-index: 40;
-
       display: flex;
       flex-direction: column;
-
       width: 256px;
       max-width: 90vw;
-
       background: var(--admin-sidebar);
       color: #FFFFFF;
-
       border-right: 1px solid #253047;
       box-shadow: 5px 0 18px rgba(15, 23, 42, 0.08);
-
       transition: transform 220ms ease;
     }
 
@@ -99,10 +93,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-
       min-height: 94px;
       padding: 20px 18px;
-
       border-bottom: 1px solid #283347;
     }
 
@@ -111,10 +103,8 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-
       width: 42px;
       height: 42px;
-
       border: 1px solid #35415A;
       border-radius: 12px;
       background: #FFFFFF;
@@ -130,7 +120,6 @@
       flex: 1;
       min-height: 0;
       padding: 18px 12px;
-
       overflow-y: auto;
       scrollbar-width: thin;
       scrollbar-color: #475569 #111827;
@@ -138,22 +127,17 @@
 
     .admin-nav a {
       position: relative;
-
       display: flex;
       align-items: center;
       gap: 12px;
-
       min-height: 47px;
       margin-bottom: 5px;
       padding: 12px 14px;
-
       border: 1px solid transparent;
       border-radius: 10px;
-
       color: #CBD5E1;
       font-size: 14px;
       font-weight: 500;
-
       transition:
         background-color 160ms ease,
         border-color 160ms ease,
@@ -183,7 +167,6 @@
       left: -1px;
       top: 12px;
       bottom: 12px;
-
       width: 3px;
       border-radius: 999px;
       background: var(--admin-accent);
@@ -208,17 +191,16 @@
       display: flex;
       align-items: center;
       gap: 12px;
-
       width: 100%;
       min-height: 44px;
       padding: 10px 14px;
-
       border-radius: 10px;
       color: #CBD5E1;
       font-size: 13px;
       text-align: left;
-
-      transition: background-color 160ms ease, color 160ms ease;
+      transition:
+        background-color 160ms ease,
+        color 160ms ease;
     }
 
     #logoutBtn:hover {
@@ -238,18 +220,14 @@
       position: sticky;
       top: 0;
       z-index: 20;
-
       display: flex;
       align-items: center;
       gap: 14px;
-
       min-height: 126px;
       padding: 22px 30px;
-
       border-bottom: 1px solid #243667;
       background: var(--admin-header);
       color: #FFFFFF;
-
       box-shadow: 0 3px 12px rgba(15, 23, 42, 0.08);
     }
 
@@ -258,10 +236,8 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-
       width: 38px;
       height: 38px;
-
       border: 1px solid #455786;
       border-radius: 11px;
       background: #273B6B;
@@ -284,20 +260,25 @@
       padding: 26px 30px 36px;
     }
 
+    /* 上下排列：待處理在上，審核紀錄在下 */
     .review-layout {
       display: grid;
-      grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr);
+      grid-template-columns: minmax(0, 1fr);
       align-items: start;
       gap: 22px;
+    }
+
+    .history-column {
+      position: static;
+      width: 100%;
+      min-width: 0;
     }
 
     .admin-panel {
       min-width: 0;
       overflow: hidden;
-
       border: 1px solid var(--admin-border);
       border-radius: 15px;
-
       background: #FFFFFF;
       box-shadow: 0 4px 16px rgba(15, 23, 42, 0.035);
     }
@@ -307,13 +288,10 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-
       min-height: 64px;
       padding: 16px 20px;
-
       border-bottom: 1px solid var(--admin-border);
       background: var(--admin-surface);
-
       color: var(--admin-text);
       font-size: 15px;
       font-weight: 700;
@@ -323,28 +301,126 @@
       display: flex;
       align-items: center;
       gap: 9px;
+      min-width: 0;
     }
 
     .panel-heading-title svg {
+      flex-shrink: 0;
       color: var(--admin-primary);
     }
 
-    #pendingCount {
+    #pendingCount,
+    #historyCount {
       flex-shrink: 0;
       padding: 4px 11px;
-
       border: 1px solid #D7E0F0;
       border-radius: 999px;
-
       background: #EAF0FB;
       color: var(--admin-primary);
-
-      font-family: "Noto Sans TC", sans-serif;
       font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* 搜尋與篩選 */
+    .visitor-filter-panel {
+      margin-bottom: 20px;
+      padding: 18px 20px;
+      border: 1px solid var(--admin-border);
+      border-radius: 15px;
+      background: #F8FAFC;
+    }
+
+    .visitor-filter-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 190px auto;
+      align-items: end;
+      gap: 14px;
+    }
+
+    .visitor-filter-field {
+      min-width: 0;
+    }
+
+    .visitor-filter-label {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--admin-text);
+      font-size: 13px;
       font-weight: 700;
     }
 
-    /* 待處理清單 */
+    .visitor-search-wrapper {
+      position: relative;
+    }
+
+    .visitor-search-icon {
+      position: absolute;
+      top: 50%;
+      left: 13px;
+      display: flex;
+      align-items: center;
+      color: #64748B;
+      pointer-events: none;
+      transform: translateY(-50%);
+    }
+
+    .visitor-filter-input,
+    .visitor-filter-select {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid #C7D2E1;
+      border-radius: 9px;
+      background: #FFFFFF;
+      color: var(--admin-text);
+      font-size: 14px;
+    }
+
+    .visitor-filter-input {
+      padding-left: 40px;
+    }
+
+    .visitor-filter-input::placeholder {
+      color: #748297;
+    }
+
+    .visitor-filter-input:focus,
+    .visitor-filter-select:focus {
+      border-color: var(--admin-primary);
+      outline: 3px solid rgba(26, 35, 126, 0.12);
+      outline-offset: 1px;
+    }
+
+    .visitor-filter-reset {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border: 1px solid #CBD5E1;
+      border-radius: 9px;
+      background: #FFFFFF;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .visitor-filter-reset:hover {
+      background: #EEF2F7;
+    }
+
+    .visitor-filter-summary {
+      margin-top: 12px;
+      color: #64748B;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    /* 待處理申請 */
     .pending-item {
       padding: 20px;
       border-bottom: 1px solid #E8EDF4;
@@ -374,38 +450,29 @@
 
     .arrival-badge {
       display: inline-block;
-
       max-width: 100%;
       padding: 4px 9px;
-
       border: 1px solid #D7E0F0;
       border-radius: 7px;
-
       background: #F0F4FC;
       color: #334778;
-
       font-size: 12px;
       font-weight: 500;
-
       overflow-wrap: anywhere;
     }
 
     .pending-name {
       margin-top: 10px;
-
       color: var(--admin-text);
       font-size: 20px;
       font-weight: 700;
-
       overflow-wrap: anywhere;
     }
 
     .pending-host {
       margin-top: 3px;
-
       color: var(--admin-muted);
       font-size: 14px;
-
       overflow-wrap: anywhere;
     }
 
@@ -420,17 +487,13 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-
       min-height: 42px;
       padding: 9px 14px;
-
       border: 1px solid;
       border-radius: 9px;
-
       font-size: 13px;
       font-weight: 700;
       white-space: nowrap;
-
       transition:
         background-color 160ms ease,
         border-color 160ms ease;
@@ -442,7 +505,7 @@
       color: #334155;
     }
 
-    .action-detail:hover {
+    .action-detail:hover:not(:disabled) {
       background: #F1F5F9;
     }
 
@@ -452,7 +515,7 @@
       color: #FFFFFF;
     }
 
-    .action-approve:hover {
+    .action-approve:hover:not(:disabled) {
       border-color: #11185E;
       background: #11185E;
     }
@@ -463,18 +526,16 @@
       color: #A83349;
     }
 
-    .action-reject:hover {
+    .action-reject:hover:not(:disabled) {
       border-color: #D9A7B3;
       background: #FFF1F4;
     }
 
     .reason-box {
       padding: 12px 14px;
-
       border: 1px solid #E3E9F1;
       border-left: 3px solid #BCC9DF;
       border-radius: 9px;
-
       background: #F8FAFC;
     }
 
@@ -492,18 +553,23 @@
       overflow-wrap: anywhere;
     }
 
-    /* 歷史紀錄 */
+    /* 審核紀錄 */
+    #historyList {
+      max-height: 680px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
     .history-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-
-      padding: 16px 18px;
-
+      width: 100%;
+      padding: 16px 20px;
       border-bottom: 1px solid #E8EDF4;
       background: #FFFFFF;
-
+      text-align: left;
       cursor: pointer;
       transition: background-color 160ms ease;
     }
@@ -540,7 +606,6 @@
       display: inline-block;
       padding: 3px 8px;
       border-radius: 999px;
-
       font-size: 12px;
       font-weight: 700;
       white-space: nowrap;
@@ -563,7 +628,7 @@
       text-align: center;
     }
 
-    /* Modal */
+    /* 詳細資料視窗 */
     #visitorModal {
       background: rgba(15, 23, 42, 0.58);
       backdrop-filter: blur(4px);
@@ -574,12 +639,9 @@
       width: 100%;
       max-width: 520px;
       max-height: calc(100dvh - 32px);
-
       overflow-y: auto;
-
       border: 1px solid #DCE3ED;
       border-radius: 18px;
-
       background: #FFFFFF;
       box-shadow: 0 24px 70px rgba(15, 23, 42, 0.25);
     }
@@ -588,14 +650,11 @@
       position: sticky;
       top: 0;
       z-index: 1;
-
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-
       padding: 18px 22px;
-
       border-bottom: 1px solid #DCE3ED;
       background: var(--admin-header);
       color: #FFFFFF;
@@ -605,7 +664,6 @@
       display: flex;
       align-items: center;
       gap: 9px;
-
       font-size: 18px;
       font-weight: 700;
     }
@@ -619,13 +677,10 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-
       width: 36px;
       height: 36px;
-
       border: 1px solid #455786;
       border-radius: 9px;
-
       background: #273B6B;
       color: #FFFFFF;
     }
@@ -650,7 +705,6 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 18px;
-
       padding: 6px 0;
     }
 
@@ -678,18 +732,16 @@
       border-radius: 10px;
     }
 
+    /* 手機選單 */
     .mobile-menu-button {
       display: none;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-
       width: 40px;
       height: 40px;
-
       border: 1px solid #455786;
       border-radius: 10px;
-
       background: #273B6B;
       color: #FFFFFF;
     }
@@ -698,14 +750,7 @@
       display: none;
     }
 
-    @media (min-width: 1024px) {
-      .history-column {
-        position: sticky;
-        top: 148px;
-      }
-    }
-
-    @media (max-width: 1399px) {
+    @media (max-width: 1199px) {
       .pending-top {
         flex-direction: column;
         gap: 12px;
@@ -717,16 +762,6 @@
 
       .pending-actions button {
         flex: 1;
-      }
-    }
-
-    @media (max-width: 1199px) {
-      .review-layout {
-        grid-template-columns: minmax(0, 1fr);
-      }
-
-      .history-column {
-        position: static;
       }
     }
 
@@ -794,6 +829,24 @@
         padding: 14px 16px;
       }
 
+      .visitor-filter-panel {
+        padding: 16px;
+      }
+
+      .visitor-filter-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+      }
+
+      .visitor-filter-input,
+      .visitor-filter-select {
+        font-size: 16px;
+      }
+
+      .visitor-filter-reset {
+        width: 100%;
+      }
+
       .pending-item {
         padding: 16px;
       }
@@ -815,10 +868,15 @@
         padding: 9px 10px;
       }
 
-      .modal-heading {
+      #historyList {
+        max-height: 560px;
+      }
+
+      .history-item {
         padding: 16px;
       }
 
+      .modal-heading,
       .modal-body {
         padding: 16px;
       }
@@ -846,15 +904,15 @@
 </head>
 
 <body>
-  <div class="min-h-screen">
-
+  <div id="adminApp" class="min-h-screen">
     <div id="sidebarOverlay"></div>
 
-    <aside id="adminSidebar">
+    <!-- 側邊選單 -->
+    <aside id="adminSidebar" aria-label="管理端主要選單">
       <div class="sidebar-brand">
         <div class="flex min-w-0 items-center gap-3">
           <div class="brand-logo">
-            <img src="./favicon.png" alt="">
+            <img src="./favicon.png" alt="智慧宿舍 Logo">
           </div>
 
           <div class="min-w-0">
@@ -922,8 +980,8 @@
       </div>
     </aside>
 
+    <!-- 主內容 -->
     <div id="adminContent" class="admin-content">
-
       <header class="admin-header">
         <button
           id="sidebarOpen"
@@ -945,54 +1003,155 @@
             <div class="header-icon">
               <i data-lucide="user-check" class="h-5 w-5"></i>
             </div>
-
             <h1>訪客申請審核</h1>
           </div>
 
           <p class="mt-2 text-xs text-slate-200 sm:text-sm">
-            即時處理學生提出的訪客進入申請
+            即時處理學生提出的訪客進入申請，並查詢完整審核紀錄
           </p>
         </div>
       </header>
 
       <main class="workspace">
-        <div class="review-layout">
+        <!-- 搜尋與狀態篩選 -->
+        <section
+          class="visitor-filter-panel"
+          aria-label="訪客申請搜尋與篩選"
+        >
+          <div class="visitor-filter-grid">
+            <div class="visitor-filter-field">
+              <label
+                for="visitorSearch"
+                class="visitor-filter-label"
+              >
+                搜尋訪客申請
+              </label>
 
+              <div class="visitor-search-wrapper">
+                <span class="visitor-search-icon">
+                  <i
+                    data-lucide="search"
+                    class="h-4 w-4"
+                    aria-hidden="true"
+                  ></i>
+                </span>
+
+                <input
+                  id="visitorSearch"
+                  type="search"
+                  class="visitor-filter-input"
+                  placeholder="搜尋訪客、受訪學生、學號、房號…"
+                  autocomplete="off"
+                  aria-controls="pendingList historyList"
+                >
+              </div>
+            </div>
+
+            <div class="visitor-filter-field">
+              <label
+                for="visitorStatusFilter"
+                class="visitor-filter-label"
+              >
+                審核狀態
+              </label>
+
+              <select
+                id="visitorStatusFilter"
+                class="visitor-filter-select"
+                aria-controls="pendingList historyList"
+              >
+                <option value="all">全部狀態</option>
+                <option value="pending">待審核</option>
+                <option value="approved">已核准</option>
+                <option value="rejected">已拒絕</option>
+              </select>
+            </div>
+
+            <button
+              id="visitorFilterReset"
+              type="button"
+              class="visitor-filter-reset"
+            >
+              <i
+                data-lucide="rotate-ccw"
+                class="h-4 w-4"
+                aria-hidden="true"
+              ></i>
+              清除條件
+            </button>
+          </div>
+
+          <p
+            id="visitorFilterSummary"
+            class="visitor-filter-summary"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            正在同步訪客申請資料…
+          </p>
+        </section>
+
+        <!-- 單欄上下排列 -->
+        <div class="review-layout">
+          <!-- 上方：待處理申請 -->
           <div class="min-w-0">
-            <section class="admin-panel">
+            <section
+              class="admin-panel"
+              aria-labelledby="pendingSectionTitle"
+            >
               <div class="panel-heading">
                 <div class="panel-heading-title">
-                  <i data-lucide="clipboard-list" class="h-4 w-4"></i>
-                  <span>待處理申請</span>
+                  <i
+                    data-lucide="clipboard-list"
+                    class="h-4 w-4"
+                  ></i>
+                  <h2 id="pendingSectionTitle">待處理申請</h2>
                 </div>
 
-                <span id="pendingCount">0 件</span>
+                <span id="pendingCount">— 件</span>
               </div>
 
-              <div id="pendingList">
-                <div class="empty-state">正在同步申請資料...</div>
+              <div id="pendingList" aria-busy="true">
+                <div class="empty-state">
+                  正在同步申請資料…
+                </div>
               </div>
             </section>
           </div>
 
-          <div class="history-column min-w-0">
-            <section class="admin-panel">
+          <!-- 下方：訪客審核紀錄 -->
+          <div class="history-column">
+            <section
+              class="admin-panel"
+              aria-labelledby="historySectionTitle"
+            >
               <div class="panel-heading">
                 <div class="panel-heading-title">
                   <i data-lucide="history" class="h-4 w-4"></i>
-                  <span>最近審核紀錄</span>
+                  <h2 id="historySectionTitle">訪客審核紀錄</h2>
                 </div>
+
+                <span id="historyCount">— 件</span>
               </div>
 
-              <div id="historyList"></div>
+              <div class="border-b border-slate-100 px-5 py-3 text-xs text-slate-500">
+                顯示已核准／已拒絕紀錄，依審核時間由新到舊排列
+              </div>
+
+              <div id="historyList" aria-busy="true">
+                <div class="empty-state">
+                  正在同步審核紀錄…
+                </div>
+              </div>
             </section>
           </div>
-
         </div>
       </main>
     </div>
   </div>
 
+  <!-- 詳細資料視窗 -->
   <div
     id="visitorModal"
     role="dialog"
@@ -1000,7 +1159,7 @@
     aria-labelledby="visitorModalTitle"
     class="fixed inset-0 z-50 hidden flex items-center justify-center p-4"
   >
-    <div class="modal-panel">
+    <div class="modal-panel" tabindex="-1">
       <div class="modal-heading">
         <h2 id="visitorModalTitle">
           <i data-lucide="user" class="h-5 w-5"></i>
@@ -1008,8 +1167,8 @@
         </h2>
 
         <button
+          id="modalCloseBtn"
           type="button"
-          onclick="closeModal()"
           aria-label="關閉"
           class="modal-close"
         >
@@ -1019,6 +1178,13 @@
 
       <div class="modal-body">
         <div id="modalContent" class="space-y-3 text-sm"></div>
+
+        <p
+          id="modalMessage"
+          role="alert"
+          class="mt-4 hidden rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+        ></p>
+
         <div id="modalActions"></div>
       </div>
     </div>
@@ -1048,9 +1214,12 @@
       updateDoc,
       query,
       where,
-      orderBy
+      serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
 
+    // =====================================================
+    // Firebase
+    // =====================================================
     const firebaseConfig = {
       apiKey: "AIzaSyAs6t5RsKjIr0mJEI6gnk579AIcG-_FJ_I",
       authDomain: "smartdorm-3ab79.firebaseapp.com",
@@ -1064,36 +1233,395 @@
     const db = getFirestore(app);
     const auth = getAuth(app);
 
-    // 權限檢查
+    const $ = id => document.getElementById(id);
+
+    // 前端角色檢查；實際資料權限仍須由 Security Rules 控制。
     if (localStorage.getItem("userRole") !== "admin") {
-      window.location.href = "./login.html";
+      window.location.replace("./login.html");
+      throw new Error("需要管理員登入");
     }
 
+    // =====================================================
+    // 頁面狀態
+    // =====================================================
+    let disposed = false;
+    let loggingOut = false;
+
+    let pendingRecords = [];
+    let historyRecords = [];
+
+    let pendingLoading = true;
+    let historyLoading = true;
+
+    let pendingError = "";
+    let historyError = "";
+
+    let currentModalId = null;
+    let modalReturnFocus = null;
+
+    const auditingVisitorIds = new Set();
+    const unsubscribeListeners = [];
+
+    // =====================================================
+    // 共用工具
+    // =====================================================
+    function refreshIcons() {
+      window.lucide?.createIcons();
+    }
+
+    function element(tag, className = "", text) {
+      const node = document.createElement(tag);
+
+      if (className) {
+        node.className = className;
+      }
+
+      if (text !== undefined) {
+        node.textContent = String(text);
+      }
+
+      return node;
+    }
+
+    function emptyState(containerId, message, isError = false) {
+      const node = element("div", "empty-state", message);
+
+      node.style.whiteSpace = "pre-line";
+
+      if (isError) {
+        node.style.color = "#A12D44";
+      }
+
+      $(containerId).replaceChildren(node);
+    }
+
+    function timestampMillis(value) {
+      if (value == null || value === "") return 0;
+
+      if (typeof value.toMillis === "function") {
+        const time = value.toMillis();
+        return Number.isFinite(time) ? time : 0;
+      }
+
+      if (typeof value.toDate === "function") {
+        const time = value.toDate().getTime();
+        return Number.isFinite(time) ? time : 0;
+      }
+
+      if (typeof value.seconds === "number") {
+        const time = value.seconds * 1000;
+        return Number.isFinite(time) ? time : 0;
+      }
+
+      if (value instanceof Date) {
+        const time = value.getTime();
+        return Number.isFinite(time) ? time : 0;
+      }
+
+      if (
+        typeof value === "string" &&
+        /^\d{4}-\d{2}-\d{2}T/.test(value)
+      ) {
+        const time = Date.parse(value);
+        return Number.isFinite(time) ? time : 0;
+      }
+
+      return 0;
+    }
+
+    // 相容舊版 auditTime 中文時間文字。
+    function parseLegacyAuditTime(value) {
+      const timestamp = timestampMillis(value);
+      if (timestamp) return timestamp;
+
+      if (typeof value !== "string") return 0;
+
+      const text = value
+        .replace(/[\u200E\u200F\u202A-\u202E]/g, "")
+        .replace(/[\u00A0\u202F]/g, " ")
+        .trim();
+
+      const match = text.match(
+        /^(\d{4})[/-](\d{1,2})[/-](\d{1,2})[,\s]*(上午|下午)?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i
+      );
+
+      if (!match) return 0;
+
+      const year = Number(match[1]);
+      const month = Number(match[2]);
+      const day = Number(match[3]);
+
+      let hour = Number(match[5]);
+
+      const minute = Number(match[6]);
+      const second = Number(match[7] || 0);
+      const period =
+        match[4] || (match[8] || "").toUpperCase();
+
+      if (period) {
+        if (hour < 1 || hour > 12) return 0;
+
+        if (period === "上午" || period === "AM") {
+          if (hour === 12) hour = 0;
+        } else if (hour !== 12) {
+          hour += 12;
+        }
+      }
+
+      if (
+        month < 1 || month > 12 ||
+        day < 1 || day > 31 ||
+        hour < 0 || hour > 23 ||
+        minute < 0 || minute > 59 ||
+        second < 0 || second > 59
+      ) {
+        return 0;
+      }
+
+      const iso =
+        `${year}-${String(month).padStart(2, "0")}-` +
+        `${String(day).padStart(2, "0")}T` +
+        `${String(hour).padStart(2, "0")}:` +
+        `${String(minute).padStart(2, "0")}:` +
+        `${String(second).padStart(2, "0")}+08:00`;
+
+      const time = Date.parse(iso);
+
+      if (!Number.isFinite(time)) return 0;
+
+      const check = new Date(
+        time + 8 * 60 * 60 * 1000
+      );
+
+      if (
+        check.getUTCFullYear() !== year ||
+        check.getUTCMonth() !== month - 1 ||
+        check.getUTCDate() !== day
+      ) {
+        return 0;
+      }
+
+      return time;
+    }
+
+    // 審核紀錄只依審核時間排序，不以申請時間代替。
+    function auditMillis(record) {
+      return (
+        timestampMillis(record.auditedAt) ||
+        parseLegacyAuditTime(record.auditTime)
+      );
+    }
+
+    function auditTimeText(record) {
+      const time = auditMillis(record);
+
+      if (time) {
+        return new Date(time).toLocaleString("zh-TW", {
+          timeZone: "Asia/Taipei",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        });
+      }
+
+      if (
+        typeof record.auditTime === "string" &&
+        record.auditTime.trim()
+      ) {
+        return record.auditTime;
+      }
+
+      return "未記錄";
+    }
+
+    function applicationMillis(record) {
+      return (
+        timestampMillis(record.createdAt) ||
+        timestampMillis(record.timestamp)
+      );
+    }
+
+    function createActionButton(
+      label,
+      actionClass,
+      handler,
+      disabled = false
+    ) {
+      const button = element(
+        "button",
+        `action-button ${actionClass}`,
+        label
+      );
+
+      button.type = "button";
+      button.disabled = disabled;
+      button.addEventListener("click", handler);
+
+      return button;
+    }
+
+    // =====================================================
+    // 搜尋與狀態篩選
+    // =====================================================
+    function normalizeSearchText(value) {
+      return String(value ?? "")
+        .normalize("NFKC")
+        .toLowerCase()
+        .trim();
+    }
+
+    function visitorMatchesFilters(record) {
+      const selectedStatus =
+        $("visitorStatusFilter").value;
+
+      if (
+        selectedStatus !== "all" &&
+        record.status !== selectedStatus
+      ) {
+        return false;
+      }
+
+      const keyword = normalizeSearchText(
+        $("visitorSearch").value
+      );
+
+      if (!keyword) return true;
+
+      const keywords = keyword
+        .split(/\s+/)
+        .filter(Boolean);
+
+      const statusLabels = {
+        pending: "待審核 待處理",
+        approved: "已核准 已通過",
+        rejected: "已拒絕 已駁回"
+      };
+
+      const searchableText = normalizeSearchText(
+        [
+          record.visitorName,
+          record.hostName,
+          record.studentId,
+          record.hostStudentId,
+          record.room,
+          record.phone,
+          record.date,
+          record.visitTime,
+          record.reason,
+          record.status,
+          statusLabels[record.status] || ""
+        ]
+          .map(value => String(value ?? ""))
+          .join(" ")
+      );
+
+      return keywords.every(word =>
+        searchableText.includes(word)
+      );
+    }
+
+    function getFilteredPendingRecords() {
+      return pendingRecords.filter(visitorMatchesFilters);
+    }
+
+    function getFilteredHistoryRecords() {
+      return historyRecords
+        .filter(visitorMatchesFilters)
+        .sort((a, b) =>
+          auditMillis(b) - auditMillis(a) ||
+          a.id.localeCompare(b.id)
+        );
+    }
+
+    function updateVisitorFilterSummary() {
+      const summary = $("visitorFilterSummary");
+
+      if (pendingLoading || historyLoading) {
+        summary.textContent = "正在同步訪客申請資料…";
+        return;
+      }
+
+      if (pendingError || historyError) {
+        summary.textContent =
+          "部分資料讀取失敗，搜尋與篩選結果可能不完整，請查看下方提示。";
+        return;
+      }
+
+      const pendingCount =
+        getFilteredPendingRecords().length;
+
+      const historyCount =
+        getFilteredHistoryRecords().length;
+
+      const total =
+        pendingRecords.length + historyRecords.length;
+
+      const matched =
+        pendingCount + historyCount;
+
+      const hasKeyword = Boolean(
+        normalizeSearchText($("visitorSearch").value)
+      );
+
+      const hasStatusFilter =
+        $("visitorStatusFilter").value !== "all";
+
+      summary.textContent =
+        hasKeyword || hasStatusFilter
+          ? `符合條件 ${matched} 件／全部 ${total} 件；待審核 ${pendingCount} 件，已審核 ${historyCount} 件。`
+          : `共 ${total} 件申請；待審核 ${pendingCount} 件，已審核 ${historyCount} 件。`;
+    }
+
+    function refreshVisitorFilters() {
+      if (disposed) return;
+
+      renderPending();
+      renderHistory();
+    }
+
+    // =====================================================
     // 手機選單
-    const sidebar = document.getElementById("adminSidebar");
-    const sidebarOverlay = document.getElementById("sidebarOverlay");
-    const sidebarOpen = document.getElementById("sidebarOpen");
-    const sidebarClose = document.getElementById("sidebarClose");
-    const adminContent = document.getElementById("adminContent");
-    const desktop = window.matchMedia("(min-width: 1024px)");
+    // =====================================================
+    const sidebar = $("adminSidebar");
+    const overlay = $("sidebarOverlay");
+    const sidebarOpen = $("sidebarOpen");
+    const sidebarClose = $("sidebarClose");
+    const adminContent = $("adminContent");
+
+    const desktop = window.matchMedia(
+      "(min-width: 1024px)"
+    );
 
     let menuOpen = false;
 
+    function modalIsOpen() {
+      return !$("visitorModal").classList.contains("hidden");
+    }
+
     function syncSidebar() {
       const mobile = !desktop.matches;
+      const opened = mobile && menuOpen;
+      const modalOpened = modalIsOpen();
 
-      sidebar.classList.toggle("is-open", mobile && menuOpen);
-      sidebarOverlay.classList.toggle("is-open", mobile && menuOpen);
+      sidebar.classList.toggle("is-open", opened);
+      overlay.classList.toggle("is-open", opened);
 
       document.body.style.overflow =
-        mobile && menuOpen ? "hidden" : "";
+        opened || modalOpened ? "hidden" : "";
 
-      sidebar.inert = mobile && !menuOpen;
-      adminContent.inert = mobile && menuOpen;
+      sidebar.inert =
+        modalOpened || (mobile && !menuOpen);
+
+      adminContent.inert =
+        modalOpened || opened;
 
       sidebarOpen.setAttribute(
         "aria-expanded",
-        String(mobile && menuOpen)
+        String(opened)
       );
     }
 
@@ -1103,7 +1631,11 @@
       menuOpen = false;
       syncSidebar();
 
-      if (restoreFocus && wasOpen && !desktop.matches) {
+      if (
+        restoreFocus &&
+        wasOpen &&
+        !desktop.matches
+      ) {
         sidebarOpen.focus();
       }
     }
@@ -1114,346 +1646,1189 @@
       sidebarClose.focus();
     });
 
-    sidebarClose.addEventListener("click", () => closeSidebar());
-    sidebarOverlay.addEventListener("click", () => closeSidebar());
+    sidebarClose.addEventListener(
+      "click",
+      () => closeSidebar()
+    );
 
-    document.querySelectorAll(".admin-nav a").forEach(link => {
-      link.addEventListener("click", () => closeSidebar(false));
-    });
+    overlay.addEventListener(
+      "click",
+      () => closeSidebar()
+    );
 
-    desktop.addEventListener("change", () => closeSidebar(false));
+    document.querySelectorAll(".admin-nav a")
+      .forEach(link => {
+        link.addEventListener("click", event => {
+          if (auditingVisitorIds.size) {
+            event.preventDefault();
+            alert("審核正在儲存，請完成後再切換頁面。");
+            return;
+          }
+
+          closeSidebar(false);
+        });
+      });
+
+    desktop.addEventListener(
+      "change",
+      () => closeSidebar(false)
+    );
+
+    function trapFocus(event, container) {
+      const nodes = Array.from(
+        container.querySelectorAll(
+          'a[href], button:not([disabled]), input:not([disabled]), ' +
+          'select:not([disabled]), textarea:not([disabled]), [tabindex="0"]'
+        )
+      ).filter(node => node.getClientRects().length);
+
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+
+      if (!first || !last) return;
+
+      const focusOutside =
+        !container.contains(document.activeElement);
+
+      if (focusOutside) {
+        event.preventDefault();
+
+        if (event.shiftKey) {
+          last.focus();
+        } else {
+          first.focus();
+        }
+
+        return;
+      }
+
+      if (
+        event.shiftKey &&
+        document.activeElement === first
+      ) {
+        event.preventDefault();
+        last.focus();
+      } else if (
+        !event.shiftKey &&
+        document.activeElement === last
+      ) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
 
     document.addEventListener("keydown", event => {
       if (event.key === "Escape") {
-        if (!document.getElementById("visitorModal").classList.contains("hidden")) {
-          window.closeModal();
-        } else {
+        if (modalIsOpen()) {
+          closeModal();
+        } else if (menuOpen && !desktop.matches) {
           closeSidebar();
         }
+
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      if (modalIsOpen()) {
+        trapFocus(event, $("visitorModal"));
+      } else if (menuOpen && !desktop.matches) {
+        trapFocus(event, sidebar);
       }
     });
 
-    syncSidebar();
+    // =====================================================
+    // 待處理申請：顯示在上方
+    // =====================================================
+    function renderPending() {
+      const filteredRecords =
+        getFilteredPendingRecords();
 
-    // 全域緊急醫療監聽
-    const alarm = document.getElementById("alarmAudio");
+      $("pendingList").setAttribute(
+        "aria-busy",
+        String(pendingLoading)
+      );
 
-    onSnapshot(
-      query(
-        collection(db, "medical"),
-        where("status", "==", "processing")
-      ),
-      snap => {
-        if (!snap.empty) {
-          alarm.play().catch(() => {});
+      $("pendingCount").textContent =
+        pendingLoading || pendingError
+          ? "— 件"
+          : filteredRecords.length === pendingRecords.length
+            ? `${pendingRecords.length} 件`
+            : `${filteredRecords.length} / ${pendingRecords.length} 件`;
 
-          const data = snap.docs[0].data();
+      updateVisitorFilterSummary();
 
-          if (
-            confirm(
-              `🚨 【緊急求助】\n\n房號：${data.room}\n姓名：${data.name}\n\n是否立即前往處理？`
+      if (pendingLoading) {
+        emptyState(
+          "pendingList",
+          "正在同步申請資料..."
+        );
+        return;
+      }
+
+      if (pendingError) {
+        emptyState(
+          "pendingList",
+          pendingError,
+          true
+        );
+        return;
+      }
+
+      const selectedStatus =
+        $("visitorStatusFilter").value;
+
+      if (
+        selectedStatus !== "all" &&
+        selectedStatus !== "pending"
+      ) {
+        emptyState(
+          "pendingList",
+          "目前選擇已審核狀態，請查看下方的訪客審核紀錄。"
+        );
+        return;
+      }
+
+      if (!pendingRecords.length) {
+        emptyState(
+          "pendingList",
+          "目前沒有待審核的訪客申請"
+        );
+        return;
+      }
+
+      if (!filteredRecords.length) {
+        emptyState(
+          "pendingList",
+          "查無符合搜尋條件的待審核申請"
+        );
+        return;
+      }
+
+      const fragment =
+        document.createDocumentFragment();
+
+      filteredRecords.forEach(record => {
+        const busy =
+          auditingVisitorIds.has(record.id);
+
+        const item = element(
+          "div",
+          "pending-item"
+        );
+
+        const top = element(
+          "div",
+          "pending-top"
+        );
+
+        const person = element(
+          "div",
+          "pending-person"
+        );
+
+        const arrival = element(
+          "span",
+          "arrival-badge",
+          `預計抵達：${record.date || "—"} ${record.visitTime || ""}`
+        );
+
+        const name = element(
+          "h3",
+          "pending-name",
+          record.visitorName || "未提供姓名"
+        );
+
+        const host = element(
+          "p",
+          "pending-host",
+          `拜訪對象：${record.hostName || "—"}（房號：${record.room || "—"}）`
+        );
+
+        person.append(arrival, name, host);
+
+        const actions = element(
+          "div",
+          "pending-actions"
+        );
+
+        actions.append(
+          createActionButton(
+            "詳細",
+            "action-detail",
+            event => showDetail(
+              record,
+              event.currentTarget
             )
-          ) {
-            window.location.href = "./admin-medical.html";
-          }
+          ),
+
+          createActionButton(
+            busy ? "儲存中..." : "核准",
+            "action-approve",
+            () => auditVisitor(
+              record.id,
+              "approved"
+            ),
+            busy
+          ),
+
+          createActionButton(
+            "拒絕",
+            "action-reject",
+            () => auditVisitor(
+              record.id,
+              "rejected"
+            ),
+            busy
+          )
+        );
+
+        top.append(person, actions);
+
+        const reason = element(
+          "div",
+          "reason-box"
+        );
+
+        const reasonText = element(
+          "p",
+          "",
+          record.reason || "未提供事由"
+        );
+
+        reasonText.style.whiteSpace = "pre-wrap";
+
+        reason.append(
+          element("p", "", "拜訪事由"),
+          reasonText
+        );
+
+        item.append(top, reason);
+        fragment.appendChild(item);
+      });
+
+      $("pendingList").replaceChildren(fragment);
+    }
+
+    // =====================================================
+    // 訪客審核紀錄：顯示在下方
+    // 顯示所有符合條件的紀錄，不限制最近 10 筆
+    // =====================================================
+    function renderHistory() {
+      const sorted =
+        getFilteredHistoryRecords();
+
+      $("historyList").setAttribute(
+        "aria-busy",
+        String(historyLoading)
+      );
+
+      $("historyCount").textContent =
+        historyLoading || historyError
+          ? "— 件"
+          : sorted.length === historyRecords.length
+            ? `${historyRecords.length} 件`
+            : `${sorted.length} / ${historyRecords.length} 件`;
+
+      updateVisitorFilterSummary();
+
+      if (historyLoading) {
+        emptyState(
+          "historyList",
+          "正在同步審核紀錄..."
+        );
+        return;
+      }
+
+      if (historyError) {
+        emptyState(
+          "historyList",
+          historyError,
+          true
+        );
+        return;
+      }
+
+      if (
+        $("visitorStatusFilter").value === "pending"
+      ) {
+        emptyState(
+          "historyList",
+          "目前選擇「待審核」，請查看上方待處理申請區。"
+        );
+        return;
+      }
+
+      if (!historyRecords.length) {
+        emptyState(
+          "historyList",
+          "目前沒有審核紀錄"
+        );
+        return;
+      }
+
+      if (!sorted.length) {
+        emptyState(
+          "historyList",
+          "查無符合搜尋或狀態條件的審核紀錄"
+        );
+        return;
+      }
+
+      const fragment =
+        document.createDocumentFragment();
+
+      sorted.forEach(record => {
+        const approved =
+          record.status === "approved";
+
+        const item = element(
+          "button",
+          "history-item"
+        );
+
+        item.type = "button";
+
+        const person = element(
+          "div",
+          "history-person"
+        );
+
+        person.append(
+          element(
+            "p",
+            "history-name",
+            record.visitorName || "未提供姓名"
+          ),
+
+          element(
+            "p",
+            "history-meta",
+            `對象：${record.hostName || "—"}｜房號：${record.room || "—"}`
+          ),
+
+          element(
+            "p",
+            "history-meta",
+            `預計抵達：${record.date || "—"} ${record.visitTime || ""}`
+          ),
+
+          element(
+            "p",
+            "history-meta",
+            `審核：${auditTimeText(record)}`
+          )
+        );
+
+        const right = element(
+          "div",
+          "flex shrink-0 items-center gap-2"
+        );
+
+        const status = element(
+          "span",
+          "history-status " +
+          (
+            approved
+              ? "history-approved"
+              : "history-rejected"
+          ),
+          approved ? "已核准" : "已拒絕"
+        );
+
+        const arrow = element(
+          "i",
+          "h-4 w-4 text-slate-400"
+        );
+
+        arrow.setAttribute(
+          "data-lucide",
+          "chevron-right"
+        );
+
+        arrow.setAttribute(
+          "aria-hidden",
+          "true"
+        );
+
+        right.append(status, arrow);
+        item.append(person, right);
+
+        item.addEventListener("click", event => {
+          showDetail(
+            record,
+            event.currentTarget
+          );
+        });
+
+        fragment.appendChild(item);
+      });
+
+      $("historyList").replaceChildren(fragment);
+      refreshIcons();
+    }
+
+    // =====================================================
+    // 詳細資料視窗
+    // =====================================================
+    function addModalRow(
+      group,
+      label,
+      value,
+      bold = false
+    ) {
+      const row = element(
+        "div",
+        "modal-row"
+      );
+
+      row.append(
+        element(
+          "span",
+          "modal-label",
+          label
+        ),
+
+        element(
+          "span",
+          `modal-value ${bold ? "font-bold" : "font-medium"}`,
+          value === null || value === undefined || value === ""
+            ? "—"
+            : value
+        )
+      );
+
+      group.appendChild(row);
+    }
+
+    function renderModal(record) {
+      const content = $("modalContent");
+      content.replaceChildren();
+
+      const personal = element(
+        "div",
+        "modal-group"
+      );
+
+      addModalRow(
+        personal,
+        "訪客姓名",
+        record.visitorName,
+        true
+      );
+
+      addModalRow(
+        personal,
+        "聯絡電話",
+        record.phone
+      );
+
+      addModalRow(
+        personal,
+        "身分證末四碼",
+        record.idLast4
+      );
+
+      const visit = element(
+        "div",
+        "modal-group"
+      );
+
+      addModalRow(
+        visit,
+        "拜訪對象",
+        record.hostName
+      );
+
+      const studentId =
+        record.hostStudentId || record.studentId;
+
+      if (studentId) {
+        addModalRow(
+          visit,
+          "學生學號",
+          studentId
+        );
+      }
+
+      addModalRow(
+        visit,
+        "房號",
+        record.room
+      );
+
+      addModalRow(
+        visit,
+        "預計抵達",
+        `${record.date || "—"} ${record.visitTime || ""}`
+      );
+
+      const reason = element(
+        "div",
+        "modal-group"
+      );
+
+      const reasonText = element(
+        "p",
+        "break-words text-slate-800",
+        record.reason || "未提供事由"
+      );
+
+      reasonText.style.whiteSpace = "pre-wrap";
+
+      reason.append(
+        element(
+          "p",
+          "mb-2 text-slate-600",
+          "拜訪事由"
+        ),
+        reasonText
+      );
+
+      const stateRow = element(
+        "div",
+        "modal-row px-1"
+      );
+
+      const statusMap = {
+        pending: [
+          "待審核",
+          "bg-amber-100 text-amber-800"
+        ],
+        approved: [
+          "已核准",
+          "bg-emerald-100 text-emerald-800"
+        ],
+        rejected: [
+          "已拒絕",
+          "bg-red-100 text-red-800"
+        ]
+      };
+
+      const [statusLabel, statusClass] =
+        statusMap[record.status] || [
+          "未知狀態",
+          "bg-slate-100 text-slate-600"
+        ];
+
+      stateRow.append(
+        element(
+          "span",
+          "modal-label",
+          "審核狀態"
+        ),
+
+        element(
+          "span",
+          `rounded-full px-3 py-1 text-xs font-bold ${statusClass}`,
+          statusLabel
+        )
+      );
+
+      content.append(
+        personal,
+        visit,
+        reason,
+        stateRow
+      );
+
+      if (
+        record.status === "approved" ||
+        record.status === "rejected"
+      ) {
+        const timeGroup = element(
+          "div",
+          "px-1"
+        );
+
+        addModalRow(
+          timeGroup,
+          "審核時間",
+          auditTimeText(record)
+        );
+
+        content.appendChild(timeGroup);
+      }
+
+      const actions = $("modalActions");
+      actions.replaceChildren();
+
+      const busy =
+        auditingVisitorIds.has(record.id);
+
+      if (record.status === "pending") {
+        actions.append(
+          createActionButton(
+            busy ? "儲存中..." : "核准",
+            "action-approve",
+            () => auditVisitor(
+              record.id,
+              "approved"
+            ),
+            busy
+          ),
+
+          createActionButton(
+            "拒絕",
+            "action-reject",
+            () => auditVisitor(
+              record.id,
+              "rejected"
+            ),
+            busy
+          )
+        );
+      } else {
+        actions.append(
+          createActionButton(
+            "關閉",
+            "action-detail",
+            closeModal
+          )
+        );
+      }
+    }
+
+    function showDetail(
+      record,
+      trigger = document.activeElement
+    ) {
+      currentModalId = record.id;
+      modalReturnFocus = trigger;
+
+      $("modalMessage").classList.add("hidden");
+      renderModal(record);
+
+      $("visitorModal").classList.remove("hidden");
+      syncSidebar();
+      $("modalCloseBtn").focus();
+    }
+
+    function closeModal() {
+      $("visitorModal").classList.add("hidden");
+      currentModalId = null;
+
+      syncSidebar();
+
+      if (
+        modalReturnFocus instanceof HTMLElement &&
+        modalReturnFocus.isConnected
+      ) {
+        modalReturnFocus.focus();
+      } else {
+        const fallback = document.querySelector(
+          "#pendingList button, #historyList button"
+        );
+
+        if (fallback) {
+          fallback.focus();
+        } else {
+          $("visitorSearch").focus();
+        }
+      }
+
+      modalReturnFocus = null;
+    }
+
+    function syncOpenModal() {
+      if (
+        !currentModalId ||
+        !modalIsOpen()
+      ) {
+        return;
+      }
+
+      const record =
+        pendingRecords.find(
+          item => item.id === currentModalId
+        ) ||
+        historyRecords.find(
+          item => item.id === currentModalId
+        );
+
+      if (record) {
+        renderModal(record);
+      }
+    }
+
+    $("modalCloseBtn").addEventListener(
+      "click",
+      closeModal
+    );
+
+    $("visitorModal").addEventListener(
+      "click",
+      event => {
+        if (event.target === event.currentTarget) {
+          closeModal();
         }
       }
     );
 
-    // 待審核名單
-    onSnapshot(
-      query(
-        collection(db, "visitor"),
-        where("status", "==", "pending")
-      ),
-      snap => {
-        const list = document.getElementById("pendingList");
-
-        document.getElementById("pendingCount").innerText =
-          `${snap.size} 件`;
-
-        const sorted = snap.docs.sort((a, b) => {
-          const ta = a.data().timestamp?.toMillis?.() || 0;
-          const tb = b.data().timestamp?.toMillis?.() || 0;
-
-          return tb - ta;
-        });
-
-        list.innerHTML = sorted.map(d => {
-          const v = d.data();
-
-          return `
-            <div class="pending-item">
-              <div class="pending-top">
-                <div class="pending-person">
-                  <span class="arrival-badge">
-                    預計抵達：${v.date} ${v.visitTime}
-                  </span>
-
-                  <h3 class="pending-name">${v.visitorName}</h3>
-
-                  <p class="pending-host">
-                    拜訪對象：${v.hostName} (房號：${v.room})
-                  </p>
-                </div>
-
-                <div class="pending-actions">
-                  <button
-                    onclick="showDetail({visitorName:'${v.visitorName}',phone:'${v.phone || ""}',idLast4:'${v.idLast4 || ""}',hostName:'${v.hostName}',room:'${v.room}',date:'${v.date}',visitTime:'${v.visitTime}',reason:'${(v.reason || "").replace(/'/g, "")}',status:'${v.status}',auditTime:'${v.auditTime || ""}',id:'${d.id}'})"
-                    class="action-button action-detail"
-                  >
-                    詳細
-                  </button>
-
-                  <button
-                    onclick="auditVisitor('${d.id}', 'approved')"
-                    class="action-button action-approve"
-                  >
-                    核准
-                  </button>
-
-                  <button
-                    onclick="auditVisitor('${d.id}', 'rejected')"
-                    class="action-button action-reject"
-                  >
-                    拒絕
-                  </button>
-                </div>
-              </div>
-
-              <div class="reason-box">
-                <p>拜訪事由</p>
-                <p>${v.reason || "未提供事由"}</p>
-              </div>
-            </div>
-          `;
-        }).join("") || `
-          <div class="empty-state">
-            目前沒有待審核的訪客申請
-          </div>
-        `;
-
-        lucide.createIcons();
-      }
-    );
-
-    // 最近審核紀錄
-    onSnapshot(
-      query(
-        collection(db, "visitor"),
-        where("status", "in", ["approved", "rejected"])
-      ),
-      snap => {
-        const list = document.getElementById("historyList");
-
-        const sortedH = snap.docs.sort((a, b) => {
-          const ta = a.data().timestamp?.toMillis?.() || 0;
-          const tb = b.data().timestamp?.toMillis?.() || 0;
-
-          return tb - ta;
-        });
-
-        list.innerHTML = sortedH.slice(0, 10).map(d => {
-          const v = d.data();
-          const isApprove = v.status === "approved";
-
-          return `
-            <div
-              class="history-item"
-              onclick='showDetail(${JSON.stringify({ ...v, id: d.id })})'
-            >
-              <div class="history-person">
-                <p class="history-name">${v.visitorName}</p>
-
-                <p class="history-meta">
-                  對象：${v.hostName}｜${v.date || ""}
-                </p>
-              </div>
-
-              <div class="flex shrink-0 items-center gap-2">
-                <span class="history-status ${
-                  isApprove
-                    ? "history-approved"
-                    : "history-rejected"
-                }">
-                  ${isApprove ? "已核准" : "已拒絕"}
-                </span>
-
-                <i
-                  data-lucide="chevron-right"
-                  class="h-4 w-4 text-slate-400"
-                ></i>
-              </div>
-            </div>
-          `;
-        }).join("") || `
-          <div class="empty-state">無歷史紀錄</div>
-        `;
-
-        lucide.createIcons();
-      }
-    );
-
+    // =====================================================
     // 審核功能
-    window.auditVisitor = async (id, result) => {
-      const actionText =
-        result === "approved" ? "核准進入" : "拒絕此申請";
+    // =====================================================
+    async function auditVisitor(id, result) {
+      if (
+        disposed ||
+        loggingOut ||
+        !id ||
+        !["approved", "rejected"].includes(result) ||
+        auditingVisitorIds.has(id)
+      ) {
+        return;
+      }
 
-      if (confirm(`確定要 ${actionText} 嗎？`)) {
+      const record = pendingRecords.find(
+        item => item.id === id
+      );
+
+      if (!record || record.status !== "pending") {
+        alert("此申請目前不在待審核清單，請確認最新狀態。");
+        return;
+      }
+
+      const actionText =
+        result === "approved"
+          ? "核准此申請"
+          : "拒絕此申請";
+
+      if (!confirm(`確定要${actionText}嗎？`)) {
+        return;
+      }
+
+      auditingVisitorIds.add(id);
+      $("modalMessage").classList.add("hidden");
+
+      renderPending();
+      syncOpenModal();
+
+      try {
         await updateDoc(
           doc(db, "visitor", id),
           {
             status: result,
-            auditTime: new Date().toLocaleString("zh-TW")
+            auditedAt: serverTimestamp(),
+
+            auditTime: new Date().toLocaleString(
+              "zh-TW",
+              {
+                timeZone: "Asia/Taipei",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hour12: false
+              }
+            )
           }
         );
-      }
-    };
 
-    // 訪客詳細資料
-    window.showDetail = v => {
-      const isApprove = v.status === "approved";
-      const isPending = v.status === "pending";
-
-      document.getElementById("modalContent").innerHTML = `
-        <div class="modal-group">
-          <div class="modal-row">
-            <span class="modal-label">訪客姓名</span>
-            <span class="modal-value font-bold">
-              ${v.visitorName || "-"}
-            </span>
-          </div>
-
-          <div class="modal-row">
-            <span class="modal-label">聯絡電話</span>
-            <span class="modal-value font-medium">
-              ${v.phone || "-"}
-            </span>
-          </div>
-
-          <div class="modal-row">
-            <span class="modal-label">身分證末四碼</span>
-            <span class="modal-value font-medium">
-              ${v.idLast4 || "-"}
-            </span>
-          </div>
-        </div>
-
-        <div class="modal-group">
-          <div class="modal-row">
-            <span class="modal-label">拜訪對象</span>
-            <span class="modal-value font-medium">
-              ${v.hostName || "-"}
-            </span>
-          </div>
-
-          <div class="modal-row">
-            <span class="modal-label">房號</span>
-            <span class="modal-value font-medium">
-              ${v.room || "-"}
-            </span>
-          </div>
-
-          <div class="modal-row">
-            <span class="modal-label">預計抵達</span>
-            <span class="modal-value font-medium">
-              ${v.date || "-"} ${v.visitTime || ""}
-            </span>
-          </div>
-        </div>
-
-        <div class="modal-group">
-          <p class="mb-2 text-slate-600">拜訪事由</p>
-          <p class="break-words text-slate-800">
-            ${v.reason || "未提供事由"}
-          </p>
-        </div>
-
-        <div class="modal-row px-1">
-          <span class="modal-label">審核狀態</span>
-
-          <span class="rounded-full px-3 py-1 text-xs font-bold ${
-            isPending
-              ? "bg-amber-100 text-amber-800"
-              : isApprove
-                ? "bg-emerald-100 text-emerald-800"
-                : "bg-red-100 text-red-800"
-          }">
-            ${isPending ? "待審核" : isApprove ? "已核准" : "已拒絕"}
-          </span>
-        </div>
-
-        ${v.auditTime ? `
-          <div class="modal-row px-1">
-            <span class="modal-label">審核時間</span>
-
-            <span class="modal-value text-xs">
-              ${v.auditTime}
-            </span>
-          </div>
-        ` : ""}
-      `;
-
-      document.getElementById("modalActions").innerHTML =
-        isPending && v.id
-          ? `
-            <button
-              onclick="auditVisitor('${v.id}','approved');closeModal()"
-              class="action-button action-approve"
-            >
-              核准
-            </button>
-
-            <button
-              onclick="auditVisitor('${v.id}','rejected');closeModal()"
-              class="action-button action-reject"
-            >
-              拒絕
-            </button>
-          `
-          : `
-            <button
-              onclick="closeModal()"
-              class="action-button action-detail"
-            >
-              關閉
-            </button>
-          `;
-
-      document.getElementById("visitorModal")
-        .classList.remove("hidden");
-
-      document.body.style.overflow = "hidden";
-
-      lucide.createIcons();
-    };
-
-    window.closeModal = () => {
-      document.getElementById("visitorModal")
-        .classList.add("hidden");
-
-      document.body.style.overflow =
-        menuOpen && !desktop.matches ? "hidden" : "";
-    };
-
-    document.getElementById("visitorModal")
-      .addEventListener("click", event => {
-        if (event.target === event.currentTarget) {
-          window.closeModal();
+        if (!disposed && currentModalId === id) {
+          closeModal();
         }
-      });
+      } catch (error) {
+        console.error(
+          "訪客審核寫入失敗：",
+          error
+        );
 
-    // 登出
-    document.getElementById("logoutBtn").onclick = async () => {
-      try {
-        await signOut(auth);
+        if (disposed) return;
+
+        const message =
+          "審核未成功，請稍後再試。\n" +
+          `錯誤代碼：${error.code || "unknown"}\n` +
+          (error.message || "");
+
+        if (
+          currentModalId === id &&
+          modalIsOpen()
+        ) {
+          $("modalMessage").textContent = message;
+          $("modalMessage").style.whiteSpace = "pre-line";
+          $("modalMessage").classList.remove("hidden");
+        } else {
+          alert(message);
+        }
       } finally {
-        localStorage.clear();
-        window.location.href = "./login.html";
-      }
-    };
+        auditingVisitorIds.delete(id);
 
-    lucide.createIcons();
+        if (!disposed) {
+          renderPending();
+          syncOpenModal();
+        }
+      }
+    }
+
+    window.auditVisitor = auditVisitor;
+    window.showDetail = showDetail;
+    window.closeModal = closeModal;
+
+    // =====================================================
+    // 搜尋與篩選事件
+    // =====================================================
+    $("visitorSearch").addEventListener(
+      "input",
+      refreshVisitorFilters
+    );
+
+    $("visitorStatusFilter").addEventListener(
+      "change",
+      () => {
+        $("historyList").scrollTop = 0;
+        refreshVisitorFilters();
+      }
+    );
+
+    $("visitorFilterReset").addEventListener(
+      "click",
+      () => {
+        $("visitorSearch").value = "";
+        $("visitorStatusFilter").value = "all";
+        $("historyList").scrollTop = 0;
+
+        refreshVisitorFilters();
+        $("visitorSearch").focus();
+      }
+    );
+
+    // =====================================================
+    // 待處理申請監聽
+    // 保留申請時間由新到舊排序
+    // =====================================================
+    unsubscribeListeners.push(
+      onSnapshot(
+        query(
+          collection(db, "visitor"),
+          where("status", "==", "pending")
+        ),
+
+        snapshot => {
+          if (disposed) return;
+
+          pendingLoading = false;
+          pendingError = "";
+
+          pendingRecords = snapshot.docs
+            .map(item => ({
+              ...item.data({
+                serverTimestamps: "estimate"
+              }),
+              id: item.id
+            }))
+            .sort((a, b) =>
+              applicationMillis(b) -
+              applicationMillis(a) ||
+              a.id.localeCompare(b.id)
+            );
+
+          renderPending();
+          syncOpenModal();
+        },
+
+        error => {
+          if (disposed) return;
+
+          console.error(
+            "待處理申請讀取失敗：",
+            error
+          );
+
+          pendingLoading = false;
+
+          pendingError =
+            "無法讀取待處理申請。\n" +
+            `錯誤代碼：${error.code || "unknown"}`;
+
+          renderPending();
+        }
+      )
+    );
+
+    // =====================================================
+    // 完整審核紀錄監聽
+    // =====================================================
+    unsubscribeListeners.push(
+      onSnapshot(
+        query(
+          collection(db, "visitor"),
+          where(
+            "status",
+            "in",
+            ["approved", "rejected"]
+          )
+        ),
+
+        snapshot => {
+          if (disposed) return;
+
+          historyLoading = false;
+          historyError = "";
+
+          historyRecords = snapshot.docs.map(
+            item => ({
+              ...item.data({
+                serverTimestamps: "estimate"
+              }),
+              id: item.id
+            })
+          );
+
+          renderHistory();
+          syncOpenModal();
+        },
+
+        error => {
+          if (disposed) return;
+
+          console.error(
+            "訪客審核紀錄讀取失敗：",
+            error
+          );
+
+          historyLoading = false;
+
+          historyError =
+            "無法讀取訪客審核紀錄。\n" +
+            `錯誤代碼：${error.code || "unknown"}\n` +
+            "請確認管理員登入狀態與 Firestore 權限。";
+
+          renderHistory();
+        }
+      )
+    );
+
+    // =====================================================
+    // 全域緊急醫療提醒
+    // 同一筆案件在本次停留期間只提示一次
+    // =====================================================
+    const alarm = $("alarmAudio");
+    const promptedMedicalIds = new Set();
+
+    let medicalRecords = [];
+    let medicalPromptTimer = null;
+
+    function stopAlarm() {
+      alarm.pause();
+      alarm.currentTime = 0;
+    }
+
+    function scheduleMedicalPrompt() {
+      if (
+        disposed ||
+        medicalPromptTimer !== null ||
+        !medicalRecords.length
+      ) {
+        return;
+      }
+
+      const target = medicalRecords.find(
+        item => !promptedMedicalIds.has(item.id)
+      );
+
+      if (!target) return;
+
+      medicalPromptTimer = setTimeout(() => {
+        medicalPromptTimer = null;
+
+        if (disposed) return;
+
+        if (
+          auditingVisitorIds.size ||
+          modalIsOpen() ||
+          menuOpen
+        ) {
+          scheduleMedicalPrompt();
+          return;
+        }
+
+        const latest = medicalRecords.find(
+          item => item.id === target.id
+        );
+
+        if (!latest) {
+          scheduleMedicalPrompt();
+          return;
+        }
+
+        promptedMedicalIds.add(latest.id);
+
+        const confirmed = confirm(
+          "【緊急求助】\n\n" +
+          `房號：${latest.room || "—"}\n` +
+          `姓名：${latest.name || "—"}\n\n` +
+          "是否立即前往處理？"
+        );
+
+        if (confirmed) {
+          window.location.href = "./admin-medical.html";
+        } else {
+          scheduleMedicalPrompt();
+        }
+      }, 500);
+    }
+
+    unsubscribeListeners.push(
+      onSnapshot(
+        query(
+          collection(db, "medical"),
+          where(
+            "status",
+            "in",
+            ["pending", "processing"]
+          )
+        ),
+
+        snapshot => {
+          if (disposed) return;
+
+          medicalRecords = snapshot.docs.map(
+            item => ({
+              ...item.data(),
+              id: item.id
+            })
+          );
+
+          if (!medicalRecords.length) {
+            stopAlarm();
+
+            if (medicalPromptTimer !== null) {
+              clearTimeout(medicalPromptTimer);
+              medicalPromptTimer = null;
+            }
+
+            return;
+          }
+
+          const hasNew = medicalRecords.some(
+            item => !promptedMedicalIds.has(item.id)
+          );
+
+          if (hasNew) {
+            alarm.play().catch(error => {
+              console.warn(
+                "醫療提醒音效未能播放：",
+                error
+              );
+            });
+
+            scheduleMedicalPrompt();
+          }
+        },
+
+        error => {
+          if (disposed) return;
+
+          console.warn(
+            "醫療提醒讀取失敗：",
+            error
+          );
+
+          // 讀取失敗時保留先前已知的求助資料。
+        }
+      )
+    );
+
+    // =====================================================
+    // 清理與登出
+    // =====================================================
+    function cleanup() {
+      if (disposed) return;
+
+      disposed = true;
+
+      unsubscribeListeners
+        .splice(0)
+        .forEach(unsubscribe => {
+          unsubscribe();
+        });
+
+      if (medicalPromptTimer !== null) {
+        clearTimeout(medicalPromptTimer);
+        medicalPromptTimer = null;
+      }
+
+      stopAlarm();
+    }
+
+    $("logoutBtn").addEventListener(
+      "click",
+      async () => {
+        if (loggingOut) return;
+
+        if (auditingVisitorIds.size) {
+          alert("審核正在儲存，請完成後再登出。");
+          return;
+        }
+
+        loggingOut = true;
+        $("logoutBtn").disabled = true;
+
+        try {
+          await signOut(auth);
+        } catch (error) {
+          console.error(
+            "Firebase 登出失敗：",
+            error
+          );
+
+          alert("登出失敗，請稍後再試。");
+
+          loggingOut = false;
+          $("logoutBtn").disabled = false;
+          return;
+        }
+
+        cleanup();
+
+        [
+          "studentId",
+          "currentUser",
+          "isLoggedIn",
+          "userId",
+          "userName",
+          "userRole",
+          "userRoom"
+        ].forEach(key => {
+          localStorage.removeItem(key);
+        });
+
+        window.location.replace("./login.html");
+      }
+    );
+
+    window.addEventListener(
+      "beforeunload",
+      event => {
+        if (!auditingVisitorIds.size) return;
+
+        event.preventDefault();
+        event.returnValue = "";
+      }
+    );
+
+    window.addEventListener(
+      "pagehide",
+      cleanup
+    );
+
+    window.addEventListener(
+      "pageshow",
+      event => {
+        if (event.persisted) {
+          window.location.reload();
+        }
+      }
+    );
+
+    // =====================================================
+    // 初始畫面
+    // =====================================================
+    syncSidebar();
+    refreshVisitorFilters();
+    refreshIcons();
   </script>
 </body>
 </html>

@@ -170,25 +170,21 @@
       box-shadow: 0 3px 9px rgba(26, 35, 126, 0.035);
     }
 
+    /* 通知：只顯示黃色小圓點 */
     .unread-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      display: inline-block;
       flex-shrink: 0;
 
       margin-left: auto;
-      min-width: 23px;
-      height: 23px;
-      padding: 0 6px;
+      width: 10px;
+      min-width: 10px;
+      height: 10px;
+      padding: 0;
 
-      border-radius: 999px;
+      border-radius: 50%;
       background: var(--penguin);
-      color: var(--ocean);
-
-      font-family: "Noto Sans TC", sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1;
+      box-shadow: 0 0 0 3px rgba(255, 179, 0, 0.12);
+      vertical-align: middle;
     }
 
     .page-header {
@@ -328,7 +324,9 @@
 
     .toggle-track,
     .toggle-knob {
-      transition: background-color 200ms ease, transform 200ms ease;
+      transition:
+        background-color 200ms ease,
+        transform 200ms ease;
     }
 
     .toggle-track[data-on="true"] .toggle-knob {
@@ -567,11 +565,18 @@
 
     const stopNotificationListeners = [];
 
+    let notificationListenerVersion = 0;
+    let visitorNotificationItems = null;
+    let visitorExpiryTimer = null;
+
     let operationMessage = "";
     let operationLevel = "info";
 
     function normalizeAc(value) {
-      if (["off", "auto", "on"].includes(value)) return value;
+      if (["off", "auto", "on"].includes(value)) {
+        return value;
+      }
+
       return value === true ? "on" : "off";
     }
 
@@ -614,9 +619,16 @@
       return `
         <div class="flex items-center gap-2">
           <div class="heading-icon">
-            <i data-lucide="${icon}" class="h-4 w-4" aria-hidden="true"></i>
+            <i
+              data-lucide="${icon}"
+              class="h-4 w-4"
+              aria-hidden="true"
+            ></i>
           </div>
-          <h2 class="section-title text-base sm:text-lg">${title}</h2>
+
+          <h2 class="section-title text-base sm:text-lg">
+            ${title}
+          </h2>
         </div>
       `;
     }
@@ -697,13 +709,42 @@
     ];
 
     const navItems = [
-      { href: "./dashboard.html", icon: "layout-dashboard", label: "首頁 Dashboard" },
-      { href: "./room-control.html", icon: "home", label: "房間控制", active: true },
-      { href: "./energy.html", icon: "zap", label: "能源監控" },
-      { href: "./package.html", icon: "package", label: "包裹管理" },
-      { href: "./maintenance.html", icon: "wrench", label: "維修報修" },
-      { href: "./visitor.html", icon: "users", label: "訪客管理" },
-      { href: "./medical.html", icon: "heart-pulse", label: "緊急通知" }
+      {
+        href: "./dashboard.html",
+        icon: "layout-dashboard",
+        label: "首頁 Dashboard"
+      },
+      {
+        href: "./room-control.html",
+        icon: "home",
+        label: "房間控制",
+        active: true
+      },
+      {
+        href: "./energy.html",
+        icon: "zap",
+        label: "能源監控"
+      },
+      {
+        href: "./package.html",
+        icon: "package",
+        label: "包裹管理"
+      },
+      {
+        href: "./maintenance.html",
+        icon: "wrench",
+        label: "維修報修"
+      },
+      {
+        href: "./visitor.html",
+        icon: "users",
+        label: "訪客管理"
+      },
+      {
+        href: "./medical.html",
+        icon: "heart-pulse",
+        label: "緊急通知"
+      }
     ];
 
     // =====================================================
@@ -716,7 +757,9 @@
           !mqttConnected ||
           !mqttClient.connected
         ) {
-          reject(new Error("MQTT 尚未連線，請等待連線完成"));
+          reject(
+            new Error("MQTT 尚未連線，請等待連線完成")
+          );
           return;
         }
 
@@ -726,7 +769,10 @@
           if (finished) return;
 
           finished = true;
-          reject(new Error(`${deviceName}命令發送逾時`));
+
+          reject(
+            new Error(`${deviceName}命令發送逾時`)
+          );
         }, 10000);
 
         function finish(error) {
@@ -741,6 +787,7 @@
             console.log(
               `[MQTT] ${deviceName}：${topic} → ${payload}`
             );
+
             resolve();
           }
         }
@@ -785,6 +832,7 @@
           "ON",
           "冷氣自動"
         );
+
         return;
       }
 
@@ -881,9 +929,12 @@
     }
 
     function updateAcLiveOnly() {
-      const box = document.getElementById("ac-live-box");
+      const box =
+        document.getElementById("ac-live-box");
 
-      if (box) box.innerHTML = acLiveHtml();
+      if (box) {
+        box.innerHTML = acLiveHtml();
+      }
     }
 
     function invalidateAcLive() {
@@ -898,7 +949,9 @@
       mqttConnected = connected;
       mqttStatusMessage = message;
 
-      if (!connected) invalidateAcLive();
+      if (!connected) {
+        invalidateAcLive();
+      }
 
       updateContent();
     }
@@ -912,15 +965,18 @@
         return;
       }
 
-      mqttClient = window.mqtt.connect(MQTT_URL, {
-        clientId: MQTT_CLIENT_ID,
-        username: "emqx",
-        password: "public",
-        clean: true,
-        reconnectPeriod: 5000,
-        connectTimeout: 10000,
-        keepalive: 60
-      });
+      mqttClient = window.mqtt.connect(
+        MQTT_URL,
+        {
+          clientId: MQTT_CLIENT_ID,
+          username: "emqx",
+          password: "public",
+          clean: true,
+          reconnectPeriod: 5000,
+          connectTimeout: 10000,
+          keepalive: 60
+        }
+      );
 
       mqttClient.on("connect", () => {
         // 重連不自動控制設備。
@@ -932,10 +988,17 @@
         );
 
         mqttClient.subscribe(
-          [AC_TEMP_TOPIC, AC_STATE_TOPIC, AC_INFO_TOPIC],
+          [
+            AC_TEMP_TOPIC,
+            AC_STATE_TOPIC,
+            AC_INFO_TOPIC
+          ],
           error => {
             if (error) {
-              console.error("設備回報訂閱失敗：", error);
+              console.error(
+                "設備回報訂閱失敗：",
+                error
+              );
 
               mqttStatusMessage =
                 "MQTT 已連接，但設備回報訂閱失敗。";
@@ -947,7 +1010,9 @@
       });
 
       mqttClient.on("message", (topic, payload) => {
-        const message = payload.toString().trim();
+        const message =
+          payload.toString().trim();
+
         const now = Date.now();
 
         if (topic === AC_TEMP_TOPIC) {
@@ -961,7 +1026,10 @@
             acLive.tempTime = now;
           }
         } else if (topic === AC_STATE_TOPIC) {
-          if (message === "ON" || message === "OFF") {
+          if (
+            message === "ON" ||
+            message === "OFF"
+          ) {
             acLive.mist = message === "ON";
             acLive.mistTime = now;
           }
@@ -974,7 +1042,10 @@
       });
 
       mqttClient.on("reconnect", () => {
-        setMqttStatus(false, "MQTT 重新連線中...");
+        setMqttStatus(
+          false,
+          "MQTT 重新連線中..."
+        );
       });
 
       mqttClient.on("close", () => {
@@ -985,12 +1056,19 @@
       });
 
       mqttClient.on("offline", () => {
-        setMqttStatus(false, "MQTT 目前離線。");
+        setMqttStatus(
+          false,
+          "MQTT 目前離線。"
+        );
       });
 
       mqttClient.on("error", error => {
         console.error("MQTT 錯誤：", error);
-        setMqttStatus(false, "MQTT 連線錯誤，請確認網路。");
+
+        setMqttStatus(
+          false,
+          "MQTT 連線錯誤，請確認網路。"
+        );
       });
     }
 
@@ -1004,9 +1082,14 @@
       const title = isLight ? "電燈" : "電風扇";
       const icon = isLight ? "lightbulb" : "fan";
 
-      const activeColor = isLight ? "#FFB300" : "#4A9F8D";
-      const activeBackground = isLight ? "#FFF9E8" : "#F0FAF5";
-      const activeBorder = isLight ? "#EED48E" : "#B8DDCD";
+      const activeColor =
+        isLight ? "#FFB300" : "#4A9F8D";
+
+      const activeBackground =
+        isLight ? "#FFF9E8" : "#F0FAF5";
+
+      const activeBorder =
+        isLight ? "#EED48E" : "#B8DDCD";
 
       return `
         <button
@@ -1024,7 +1107,6 @@
           }"
         >
           <span class="flex w-full flex-col items-center gap-3 sm:flex-row sm:justify-between">
-
             <span class="flex min-w-0 flex-col items-center gap-3 text-center sm:flex-row sm:text-left">
               <span
                 class="device-icon ${
@@ -1053,9 +1135,7 @@
                   ${on ? "已設開啟" : "已設關閉"}
                 </span>
 
-                <span class="mt-1 hidden text-xs text-secondary sm:block">
-                  點擊整張卡片切換
-                </span>
+                
               </span>
             </span>
 
@@ -1087,11 +1167,17 @@
               class="device-icon"
               style="background:${mode.background};color:${mode.color};"
             >
-              <i data-lucide="${mode.icon}" class="h-6 w-6" aria-hidden="true"></i>
+              <i
+                data-lucide="${mode.icon}"
+                class="h-6 w-6"
+                aria-hidden="true"
+              ></i>
             </div>
 
             <div>
-              <h3 class="device-title text-base">冷氣</h3>
+              <h3 class="device-title text-base">
+                冷氣
+              </h3>
 
               <span
                 class="device-status"
@@ -1102,7 +1188,11 @@
             </div>
           </div>
 
-          <div class="ac-tabs" role="group" aria-label="冷氣模式">
+          <div
+            class="ac-tabs"
+            role="group"
+            aria-label="冷氣模式"
+          >
             ${acModes.map(item => `
               <button
                 type="button"
@@ -1111,13 +1201,19 @@
                 ${disabled ? "disabled" : ""}
                 class="ac-mode-button"
               >
-                <i data-lucide="${item.icon}" class="h-4 w-4" aria-hidden="true"></i>
+                <i
+                  data-lucide="${item.icon}"
+                  class="h-4 w-4"
+                  aria-hidden="true"
+                ></i>
                 ${item.label}
               </button>
             `).join("")}
           </div>
 
-          <div id="ac-live-box">${acLiveHtml()}</div>
+          <div id="ac-live-box">
+            ${acLiveHtml()}
+          </div>
 
           <p class="mt-3 text-xs leading-6 text-secondary">
             ${mode.desc}
@@ -1145,7 +1241,8 @@
             ${Object.entries(scenes).map(([key, scene]) => {
               const selected = controlsReady &&
                 Object.entries(scene.state).every(
-                  ([device, value]) => controlState[device] === value
+                  ([device, value]) =>
+                    controlState[device] === value
                 );
 
               return `
@@ -1156,16 +1253,21 @@
                   ${disabled ? "disabled" : ""}
                   class="scene-button p-2 sm:p-4"
                   style="border-color:${scene.border};color:${scene.color};${
-                    selected ? `background:${scene.background};` : ""
+                    selected
+                      ? `background:${scene.background};`
+                      : ""
                   }"
                 >
                   <span class="flex flex-col items-center gap-2 text-center xl:flex-row xl:text-left">
-
                     <span
                       class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-10 sm:w-10"
                       style="background:${scene.background};"
                     >
-                      <i data-lucide="${scene.icon}" class="h-5 w-5" aria-hidden="true"></i>
+                      <i
+                        data-lucide="${scene.icon}"
+                        class="h-5 w-5"
+                        aria-hidden="true"
+                      ></i>
                     </span>
 
                     <span class="min-w-0">
@@ -1196,7 +1298,7 @@
                     ? "讀取設定中..."
                     : !mqttConnected
                       ? "等待 MQTT 連線"
-                      : "點擊設備卡片即可切換"
+                      : ""
               }
             </span>
           </div>
@@ -1214,28 +1316,43 @@
         </section>
 
         ${operationMessage ? `
-          <div role="status" aria-live="polite"
-            class="status-box status-${operationLevel} mb-3">
+          <div
+            role="status"
+            aria-live="polite"
+            class="status-box status-${operationLevel} mb-3"
+          >
             ${escapeHtml(operationMessage)}
           </div>
         ` : ""}
 
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
-          <div class="status-box ${mqttConnected ? "status-normal" : "status-warn"}">
+          <div class="status-box ${
+            mqttConnected ? "status-normal" : "status-warn"
+          }">
             <div class="flex items-start gap-2">
               <i
-                data-lucide="${mqttConnected ? "circle-check" : "wifi-off"}"
+                data-lucide="${
+                  mqttConnected ? "circle-check" : "wifi-off"
+                }"
                 class="mt-0.5 h-4 w-4 shrink-0"
               ></i>
 
-              <span>${escapeHtml(mqttStatusMessage)}</span>
+              <span>
+                ${escapeHtml(mqttStatusMessage)}
+              </span>
             </div>
           </div>
 
           <div class="status-box status-${firebaseStatusLevel}">
             <div class="flex items-start gap-2">
-              <i data-lucide="database" class="mt-0.5 h-4 w-4 shrink-0"></i>
-              <span>${escapeHtml(firebaseStatusMessage)}</span>
+              <i
+                data-lucide="database"
+                class="mt-0.5 h-4 w-4 shrink-0"
+              ></i>
+
+              <span>
+                ${escapeHtml(firebaseStatusMessage)}
+              </span>
             </div>
           </div>
         </div>
@@ -1243,19 +1360,22 @@
     }
 
     function updateContent() {
-      const main = document.getElementById("main-content");
+      const main =
+        document.getElementById("main-content");
+
       if (!main) return;
 
       main.innerHTML = renderMainContent();
 
-      document.getElementById("sidebar-name").textContent =
-        userData.name;
+      document.getElementById("sidebar-name")
+        .textContent = userData.name;
 
-      document.getElementById("sidebar-room").textContent =
-        userData.room;
+      document.getElementById("sidebar-room")
+        .textContent = userData.room;
 
-      document.getElementById("header-room").textContent =
-        `${userData.room}｜${userData.sid}`;
+      document.getElementById("header-room")
+        .textContent =
+          `${userData.room}｜${userData.sid}`;
 
       initIcons();
     }
@@ -1266,36 +1386,61 @@
     function renderShell() {
       document.getElementById("page").innerHTML = `
         <div class="flex min-h-screen">
-          <div id="sidebar-overlay"
-            class="hidden fixed inset-0 z-40 bg-black/40 lg:hidden"></div>
+          <div
+            id="sidebar-overlay"
+            class="hidden fixed inset-0 z-40 bg-black/40 lg:hidden"
+          ></div>
 
-          <aside id="sidebar" aria-label="主要選單"
-            class="fixed inset-y-0 left-0 z-50 flex w-64 max-w-[90vw] -translate-x-full flex-col border-r transition-transform duration-300 lg:translate-x-0">
-
+          <aside
+            id="sidebar"
+            aria-label="主要選單"
+            class="fixed inset-y-0 left-0 z-50 flex w-64 max-w-[90vw] -translate-x-full flex-col border-r transition-transform duration-300 lg:translate-x-0"
+          >
             <div class="flex shrink-0 items-center justify-between gap-2 border-b border-[#E7F1F4] px-4 py-5">
-              <a href="./dashboard.html"
-                class="flex min-w-0 items-center gap-2 rounded-xl p-1 transition hover:bg-[#F0FBFD]">
-
-                <img src="./favicon.png" alt="智慧宿舍 Logo"
-                  class="h-10 w-10 shrink-0 rounded-[14px] object-contain">
+              <a
+                href="./dashboard.html"
+                class="flex min-w-0 items-center gap-2 rounded-xl p-1 transition hover:bg-[#F0FBFD]"
+              >
+                <img
+                  src="./favicon.png"
+                  alt="智慧宿舍 Logo"
+                  class="h-10 w-10 shrink-0 rounded-[14px] object-contain"
+                >
 
                 <div class="min-w-0">
-                  <p class="brand-title whitespace-nowrap text-base">智慧宿舍系統</p>
-                  <p class="text-xs text-slate-400">Smart Dorm</p>
+                  <p class="brand-title whitespace-nowrap text-base">
+                    智慧宿舍系統
+                  </p>
+
+                  <p class="text-xs text-slate-400">
+                    Smart Dorm
+                  </p>
                 </div>
               </a>
 
-              <button id="sidebar-close" type="button" aria-label="關閉選單"
-                class="menu-button shrink-0 p-2 lg:hidden">
+              <button
+                id="sidebar-close"
+                type="button"
+                aria-label="關閉選單"
+                class="menu-button shrink-0 p-2 lg:hidden"
+              >
                 <i data-lucide="x" class="h-5 w-5"></i>
               </button>
             </div>
 
             <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto p-4">
               ${navItems.map(item => `
-                <a href="${item.href}" class="sidebar-link"
-                  ${item.active ? 'aria-current="page"' : ""}>
-                  <i data-lucide="${item.icon}" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
+                <a
+                  href="${item.href}"
+                  class="sidebar-link"
+                  ${item.active ? 'aria-current="page"' : ""}
+                >
+                  <i
+                    data-lucide="${item.icon}"
+                    class="h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  ></i>
+
                   <span>${item.label}</span>
                 </a>
               `).join("")}
@@ -1308,43 +1453,67 @@
                 </div>
 
                 <div class="min-w-0 flex-1">
-                  <p id="sidebar-name" class="truncate text-sm">
+                  <p
+                    id="sidebar-name"
+                    class="truncate text-sm"
+                  >
                     ${escapeHtml(userData.name)}
                   </p>
-                  <p id="sidebar-room" class="truncate text-xs text-slate-400">
+
+                  <p
+                    id="sidebar-room"
+                    class="truncate text-xs text-slate-400"
+                  >
                     ${escapeHtml(userData.room)}
                   </p>
                 </div>
               </div>
 
-              <button id="logoutBtn" type="button"
-                class="flex min-h-[42px] w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-secondary transition hover:bg-red-50 hover:text-red-600">
+              <button
+                id="logoutBtn"
+                type="button"
+                class="flex min-h-[42px] w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-secondary transition hover:bg-red-50 hover:text-red-600"
+              >
                 <i data-lucide="log-out" class="h-4 w-4"></i>
                 登出
               </button>
             </div>
           </aside>
 
-          <div id="content-wrapper"
-            class="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-64">
-
+          <div
+            id="content-wrapper"
+            class="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-64"
+          >
             <header class="page-header sticky top-0 z-20 flex items-center gap-3 border-b px-4 py-4 sm:px-6 sm:py-5">
-              <button id="menu-btn" type="button"
-                aria-label="開啟選單" aria-controls="sidebar" aria-expanded="false"
-                class="menu-button -ml-2 shrink-0 p-2 lg:hidden">
+              <button
+                id="menu-btn"
+                type="button"
+                aria-label="開啟選單"
+                aria-controls="sidebar"
+                aria-expanded="false"
+                class="menu-button -ml-2 shrink-0 p-2 lg:hidden"
+              >
                 <i data-lucide="menu" class="h-6 w-6"></i>
               </button>
 
               <div class="min-w-0">
-                <h1 class="page-title text-lg sm:text-xl">房間控制</h1>
-                <p id="header-room" class="mt-0.5 break-words text-sm text-secondary">
+                <h1 class="page-title text-lg sm:text-xl">
+                  房間控制
+                </h1>
+
+                <p
+                  id="header-room"
+                  class="mt-0.5 break-words text-sm text-secondary"
+                >
                   ${escapeHtml(userData.room)}｜${escapeHtml(userData.sid)}
                 </p>
               </div>
             </header>
 
-            <main id="main-content"
-              class="mx-auto w-full max-w-[1500px] p-4 sm:p-6">
+            <main
+              id="main-content"
+              class="mx-auto w-full max-w-[1500px] p-4 sm:p-6"
+            >
               ${renderMainContent()}
             </main>
           </div>
@@ -1353,11 +1522,13 @@
 
       initIcons();
       bindSidebar();
+      features.forEach(paintNotification);
 
-      // 事件委派：重新渲染卡片後，不需要逐顆重綁事件。
+      // 保留設備控制的事件委派。
       document.getElementById("main-content")
         .addEventListener("click", event => {
-          const button = event.target.closest("button");
+          const button =
+            event.target.closest("button");
 
           if (!button || button.disabled) return;
 
@@ -1381,7 +1552,9 @@
       controlsReady = false;
       controlState = { ...defaultControl };
 
-      firebaseStatusMessage = "Firebase 設備設定讀取中...";
+      firebaseStatusMessage =
+        "Firebase 設備設定讀取中...";
+
       firebaseStatusLevel = "info";
 
       updateContent();
@@ -1416,7 +1589,10 @@
       } catch (error) {
         if (version !== roomLoadVersion) return;
 
-        console.error("設備設定讀取失敗：", error);
+        console.error(
+          "設備設定讀取失敗：",
+          error
+        );
 
         firebaseStatusMessage =
           "Firebase 設定讀取失敗，目前顯示預設設定。";
@@ -1433,7 +1609,9 @@
 
     async function saveControlState(roomKey, state) {
       try {
-        firebaseStatusMessage = "Firebase 設備設定儲存中...";
+        firebaseStatusMessage =
+          "Firebase 設備設定儲存中...";
+
         firebaseStatusLevel = "info";
         updateContent();
 
@@ -1455,7 +1633,10 @@
 
         firebaseStatusLevel = "info";
       } catch (error) {
-        console.error("Firebase 儲存失敗：", error);
+        console.error(
+          "Firebase 儲存失敗：",
+          error
+        );
 
         firebaseStatusMessage =
           "Firebase 儲存失敗，設定尚未同步。";
@@ -1522,16 +1703,25 @@
               })
             );
           } catch (error) {
-            console.warn("登入快取儲存失敗：", error);
+            console.warn(
+              "登入快取儲存失敗：",
+              error
+            );
           }
 
           applyUserData(nextUser);
         },
 
         error => {
-          console.error("使用者資料讀取失敗：", error);
+          console.error(
+            "使用者資料讀取失敗：",
+            error
+          );
 
-          if (!controlsBusy && loadedRoomKey === null) {
+          if (
+            !controlsBusy &&
+            loadedRoomKey === null
+          ) {
             loadRoomSettings();
           } else {
             firebaseStatusMessage =
@@ -1569,14 +1759,19 @@
       let changed = false;
 
       try {
-        await action(() => { changed = true; });
+        await action(() => {
+          changed = true;
+        });
 
         operationMessage =
           "命令發送流程已完成，請確認實體設備狀態。";
 
         operationLevel = "info";
       } catch (error) {
-        console.error("設備操作未完整完成：", error);
+        console.error(
+          "設備操作未完整完成：",
+          error
+        );
 
         operationMessage =
           `操作未完整完成：${error.message}。` +
@@ -1586,7 +1781,7 @@
       }
 
       try {
-        // 情境只完成部分設備時，也保存已完成發送流程的設定。
+        // 保留部分成功時儲存已發送設定的行為。
         if (changed) {
           await saveControlState(
             roomKey,
@@ -1643,7 +1838,7 @@
       if (!scene) return;
 
       runOperation(async markChanged => {
-        // 每次套用情境都重新發命令，不依舊設定跳過。
+        // 每次套用情境都重新發送命令。
         await publishLightState(scene.state.light);
         controlState.light = scene.state.light;
         markChanged();
@@ -1659,12 +1854,46 @@
     }
 
     // =====================================================
-    // 未讀通知
+    // 未讀通知：與其他學生頁面共用 v2
+    // 房間控制頁面不清除其他功能的未讀。
     // =====================================================
+    const features = [
+      "package",
+      "maintenance",
+      "visitor",
+      "medical"
+    ];
+
     const notificationMemory = {};
 
     function notificationKey(feature) {
-      return `smartdorm:${feature}-notifications:v1:${studentId}`;
+      return `smartdorm:${feature}-notifications:v2:${studentId}`;
+    }
+
+    function normalizeNotificationState(value) {
+      if (
+        !value ||
+        !value.statuses ||
+        typeof value.statuses !== "object" ||
+        Array.isArray(value.statuses)
+      ) {
+        return null;
+      }
+
+      const unreadIds = Array.isArray(value.unreadIds)
+        ? [...new Set(
+            value.unreadIds.filter(
+              id => typeof id === "string"
+            )
+          )].sort()
+        : [];
+
+      return {
+        initialized: value.initialized === true,
+        statuses: value.statuses,
+        unreadIds,
+        unread: unreadIds.length
+      };
     }
 
     function readNotification(feature) {
@@ -1673,41 +1902,66 @@
           localStorage.getItem(notificationKey(feature)) || "null"
         );
 
-        if (
-          saved &&
-          saved.statuses &&
-          typeof saved.statuses === "object"
-        ) {
-          return {
-            initialized: saved.initialized === true,
-            statuses: saved.statuses,
-            unread: Math.max(
-              0,
-              Math.floor(Number(saved.unread) || 0)
-            )
-          };
-        }
+        const state =
+          normalizeNotificationState(saved);
+
+        if (state) return state;
       } catch (error) {
         console.warn("通知快取讀取失敗：", error);
       }
 
-      return notificationMemory[feature] || {
+      return normalizeNotificationState(
+        notificationMemory[feature]
+      ) || {
         initialized: false,
         statuses: {},
+        unreadIds: [],
         unread: 0
       };
     }
 
-    function normalizeNotificationStatus(value) {
-      const map = {
-        "待處理": "pending",
-        "處理中": "processing",
-        "已完成": "completed",
-        "已取消": "cancelled",
-        canceled: "cancelled"
-      };
+    function normalizeNotificationStatus(feature, value) {
+      const raw = String(value ?? "")
+        .normalize("NFKC")
+        .trim()
+        .toLowerCase();
 
-      return map[value] || String(value || "");
+      if (
+        feature === "maintenance" ||
+        feature === "medical"
+      ) {
+        const map = {
+          pending: "pending",
+          "待處理": "pending",
+          processing: "processing",
+          "處理中": "processing",
+          completed: "completed",
+          "已完成": "completed",
+          cancelled: "cancelled",
+          canceled: "cancelled",
+          "已取消": "cancelled"
+        };
+
+        return map[raw] || raw || "unknown";
+      }
+
+      if (feature === "visitor") {
+        const map = {
+          pending: "pending",
+          "待審核": "pending",
+          "待處理": "pending",
+          approved: "approved",
+          "已核准": "approved",
+          "已通過": "approved",
+          rejected: "rejected",
+          "已拒絕": "rejected",
+          "已駁回": "rejected"
+        };
+
+        return map[raw] || raw || "unknown";
+      }
+
+      return raw || "unknown";
     }
 
     function paintNotification(feature) {
@@ -1717,11 +1971,13 @@
 
       if (!link) return;
 
-      const count = readNotification(feature).unread;
+      const hasUnread =
+        readNotification(feature).unreadIds.length > 0;
 
-      let badge = link.querySelector(".unread-badge");
+      let badge =
+        link.querySelector(".unread-badge");
 
-      if (!count) {
+      if (!hasUnread) {
         badge?.remove();
         return;
       }
@@ -1732,62 +1988,27 @@
         link.appendChild(badge);
       }
 
-      badge.textContent = count > 99 ? "99+" : String(count);
-      badge.setAttribute("aria-label", `${count} 筆未讀通知`);
+      badge.textContent = "";
+      badge.setAttribute("role", "img");
+      badge.setAttribute("aria-label", "有未讀通知");
+      badge.title = "有未讀通知";
     }
 
-    function processNotification(feature, records) {
-      const previous = readNotification(feature);
-      const statuses = {};
+    function saveNotification(feature, state) {
+      const normalized =
+        normalizeNotificationState(state);
 
-      let additions = 0;
+      if (!normalized) return;
 
-      records.forEach(record => {
-        const status = feature === "visitor"
-          ? String(record.status || "")
-          : normalizeNotificationStatus(record.status);
-
-        statuses[record.id] = status;
-
-        const existed = Object.prototype.hasOwnProperty.call(
-          previous.statuses,
-          record.id
-        );
-
-        const changed =
-          !existed ||
-          previous.statuses[record.id] !== status;
-
-        const notifiable = feature === "visitor"
-          ? ["approved", "rejected"].includes(status)
-          : ["processing", "completed", "cancelled"].includes(status);
-
-        const allowed =
-          feature !== "medical" || existed;
-
-        if (
-          previous.initialized &&
-          changed &&
-          notifiable &&
-          allowed
-        ) {
-          additions += 1;
-        }
-      });
-
-      const state = {
-        initialized: true,
-        statuses,
-        unread: previous.unread + additions
-      };
-
-      notificationMemory[feature] = state;
+      notificationMemory[feature] = normalized;
 
       try {
-        localStorage.setItem(
-          notificationKey(feature),
-          JSON.stringify(state)
-        );
+        const key = notificationKey(feature);
+        const serialized = JSON.stringify(normalized);
+
+        if (localStorage.getItem(key) !== serialized) {
+          localStorage.setItem(key, serialized);
+        }
       } catch (error) {
         console.warn("通知快取儲存失敗：", error);
       }
@@ -1795,28 +2016,268 @@
       paintNotification(feature);
     }
 
-    function startNotifications() {
-      for (const feature of [
-        "visitor",
-        "maintenance",
-        "medical"
-      ]) {
-        const source = feature === "maintenance"
-          ? collection(db, feature)
-          : query(
-              collection(db, feature),
-              where("studentId", "==", studentId)
+    // =====================================================
+    // 訪客通知時間判斷
+    // =====================================================
+    function visitorArrivalMillis(record) {
+      if (typeof record.date?.toDate === "function") {
+        const time = record.date.toDate().getTime();
+        return Number.isFinite(time) ? time : 0;
+      }
+
+      const dateText = String(record.date ?? "")
+        .normalize("NFKC")
+        .trim();
+
+      const timeText = String(record.visitTime ?? "")
+        .normalize("NFKC")
+        .trim();
+
+      const dateMatch = dateText.match(
+        /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/
+      );
+
+      const timeMatch = timeText.match(
+        /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/
+      );
+
+      if (!dateMatch || !timeMatch) return 0;
+
+      const year = Number(dateMatch[1]);
+      const month = Number(dateMatch[2]);
+      const day = Number(dateMatch[3]);
+
+      const hour = Number(timeMatch[1]);
+      const minute = Number(timeMatch[2]);
+      const second = Number(timeMatch[3] || 0);
+
+      if (
+        month < 1 || month > 12 ||
+        day < 1 || day > 31 ||
+        hour < 0 || hour > 23 ||
+        minute < 0 || minute > 59 ||
+        second < 0 || second > 59
+      ) {
+        return 0;
+      }
+
+      const iso =
+        `${year}-${String(month).padStart(2, "0")}-` +
+        `${String(day).padStart(2, "0")}T` +
+        `${String(hour).padStart(2, "0")}:` +
+        `${String(minute).padStart(2, "0")}:` +
+        `${String(second).padStart(2, "0")}+08:00`;
+
+      const time = Date.parse(iso);
+
+      if (!Number.isFinite(time)) return 0;
+
+      const check = new Date(
+        time + 8 * 60 * 60 * 1000
+      );
+
+      if (
+        check.getUTCFullYear() !== year ||
+        check.getUTCMonth() !== month - 1 ||
+        check.getUTCDate() !== day
+      ) {
+        return 0;
+      }
+
+      return time;
+    }
+
+    function visitorCanNotify(record, now = Date.now()) {
+      return (
+        normalizeNotificationStatus(
+          "visitor",
+          record.status
+        ) === "approved" &&
+        visitorArrivalMillis(record) > now
+      );
+    }
+
+    // =====================================================
+    // 通知版本比較
+    // =====================================================
+    function processNotification(feature, records) {
+      const previous = readNotification(feature);
+
+      const statuses = Object.create(null);
+      const unreadIds = new Set(previous.unreadIds || []);
+      const currentIds = new Set();
+      const now = Date.now();
+
+      records.forEach(record => {
+        const id = String(record.id);
+
+        const status = normalizeNotificationStatus(
+          feature,
+          record.status
+        );
+
+        currentIds.add(id);
+
+        const existed =
+          Object.prototype.hasOwnProperty.call(
+            previous.statuses,
+            id
+          );
+
+        if (feature === "visitor") {
+          const arrival =
+            visitorArrivalMillis(record);
+
+          const signature =
+            `${status}|${arrival}`;
+
+          const changed =
+            !existed ||
+            previous.statuses[id] !== signature;
+
+          statuses[id] = signature;
+
+          if (!visitorCanNotify(record, now)) {
+            unreadIds.delete(id);
+          } else if (changed) {
+            unreadIds.add(id);
+          }
+
+          return;
+        }
+
+        statuses[id] = status;
+
+        const changed =
+          !existed ||
+          previous.statuses[id] !== status;
+
+        let notifiable = false;
+
+        if (feature === "package") {
+          notifiable =
+            status === "waiting" ||
+            (
+              existed &&
+              ["picked", "expired"].includes(status)
             );
 
+        } else if (feature === "maintenance") {
+          notifiable = [
+            "pending",
+            "processing",
+            "completed",
+            "cancelled"
+          ].includes(status);
+
+        } else if (feature === "medical") {
+          notifiable =
+            previous.initialized &&
+            existed &&
+            [
+              "processing",
+              "completed",
+              "cancelled"
+            ].includes(status);
+        }
+
+        if (changed && notifiable) {
+          unreadIds.add(id);
+        }
+      });
+
+      for (const id of unreadIds) {
+        if (!currentIds.has(id)) {
+          unreadIds.delete(id);
+        }
+      }
+
+      // 房間控制頁面不會將任何通知標記已讀。
+      saveNotification(feature, {
+        initialized: true,
+        statuses,
+        unreadIds: [...unreadIds],
+        unread: unreadIds.size
+      });
+    }
+
+    function refreshVisitorExpiry() {
+      if (visitorNotificationItems === null) {
+        return;
+      }
+
+      processNotification(
+        "visitor",
+        visitorNotificationItems
+      );
+    }
+
+    function stopNotifications() {
+      notificationListenerVersion += 1;
+
+      stopNotificationListeners
+        .splice(0)
+        .forEach(unsubscribe => unsubscribe());
+
+      if (visitorExpiryTimer !== null) {
+        clearInterval(visitorExpiryTimer);
+        visitorExpiryTimer = null;
+      }
+
+      visitorNotificationItems = null;
+    }
+
+    function startNotifications() {
+      stopNotifications();
+
+      const version =
+        notificationListenerVersion;
+
+      const configs = [
+        {
+          feature: "package",
+          source: collection(db, "packages")
+        },
+        {
+          feature: "maintenance",
+          source: collection(db, "maintenance")
+        },
+        {
+          feature: "visitor",
+          source: query(
+            collection(db, "visitor"),
+            where("studentId", "==", studentId)
+          )
+        },
+        {
+          feature: "medical",
+          source: query(
+            collection(db, "medical"),
+            where("studentId", "==", studentId)
+          )
+        }
+      ];
+
+      configs.forEach(config => {
         const unsubscribe = onSnapshot(
-          source,
+          config.source,
           { includeMetadataChanges: true },
 
           snapshot => {
             if (
+              version !== notificationListenerVersion
+            ) {
+              return;
+            }
+
+            if (
               snapshot.metadata.fromCache ||
               snapshot.metadata.hasPendingWrites
             ) {
+              if (config.feature === "visitor") {
+                visitorNotificationItems = null;
+              }
+
               return;
             }
 
@@ -1825,45 +2286,96 @@
               id: item.id
             }));
 
-            if (feature === "maintenance") {
+            if (
+              config.feature === "package" ||
+              config.feature === "maintenance"
+            ) {
               records = records.filter(record =>
                 record.studentId === studentId ||
                 record.ID === studentId
               );
             }
 
-            processNotification(feature, records);
+            if (config.feature === "visitor") {
+              visitorNotificationItems = records;
+            }
+
+            processNotification(
+              config.feature,
+              records
+            );
           },
 
           error => {
-            console.warn(`[${feature}] 通知監聽失敗：`, error);
+            if (
+              version !== notificationListenerVersion
+            ) {
+              return;
+            }
+
+            if (config.feature === "visitor") {
+              visitorNotificationItems = null;
+            }
+
+            console.warn(
+              `[${config.feature}] 通知監聽失敗：`,
+              error
+            );
+
+            paintNotification(config.feature);
           }
         );
 
-        stopNotificationListeners.push(unsubscribe);
-        paintNotification(feature);
-      }
+        stopNotificationListeners.push(
+          unsubscribe
+        );
+
+        paintNotification(config.feature);
+      });
+
+      visitorExpiryTimer = setInterval(
+        refreshVisitorExpiry,
+        1000
+      );
     }
 
     // =====================================================
     // 手機選單
     // =====================================================
     function bindSidebar() {
-      const sidebar = document.getElementById("sidebar");
-      const overlay = document.getElementById("sidebar-overlay");
-      const menuButton = document.getElementById("menu-btn");
-      const closeButton = document.getElementById("sidebar-close");
-      const content = document.getElementById("content-wrapper");
+      const sidebar =
+        document.getElementById("sidebar");
 
-      const desktop = window.matchMedia("(min-width: 1024px)");
+      const overlay =
+        document.getElementById("sidebar-overlay");
+
+      const menuButton =
+        document.getElementById("menu-btn");
+
+      const closeButton =
+        document.getElementById("sidebar-close");
+
+      const content =
+        document.getElementById("content-wrapper");
+
+      const desktop = window.matchMedia(
+        "(min-width: 1024px)"
+      );
 
       let open = false;
 
       function sync() {
         const mobile = !desktop.matches;
 
-        sidebar.classList.toggle("-translate-x-full", !open);
-        overlay.classList.toggle("hidden", !mobile || !open);
+        sidebar.classList.toggle(
+          "-translate-x-full",
+          !open
+        );
+
+        overlay.classList.toggle(
+          "hidden",
+          !mobile || !open
+        );
 
         document.body.classList.toggle(
           "overflow-hidden",
@@ -1900,14 +2412,28 @@
         closeButton.focus();
       });
 
-      closeButton.addEventListener("click", () => close());
-      overlay.addEventListener("click", () => close());
+      closeButton.addEventListener(
+        "click",
+        () => close()
+      );
 
-      document.querySelectorAll(".sidebar-link").forEach(link => {
-        link.addEventListener("click", () => close(false));
-      });
+      overlay.addEventListener(
+        "click",
+        () => close()
+      );
 
-      desktop.addEventListener("change", () => close(false));
+      document.querySelectorAll(".sidebar-link")
+        .forEach(link => {
+          link.addEventListener("click", () => {
+            // 不因點選連結就提前清除通知。
+            close(false);
+          });
+        });
+
+      desktop.addEventListener(
+        "change",
+        () => close(false)
+      );
 
       document.addEventListener("keydown", event => {
         if (!open || desktop.matches) return;
@@ -1917,29 +2443,35 @@
           return;
         }
 
-        if (event.key === "Tab") {
-          const elements = Array.from(
-            sidebar.querySelectorAll('a[href], button:not([disabled])')
-          ).filter(element => element.getClientRects().length);
+        if (event.key !== "Tab") return;
 
-          const first = elements[0];
-          const last = elements[elements.length - 1];
+        const elements = Array.from(
+          sidebar.querySelectorAll(
+            "a[href], button:not([disabled])"
+          )
+        ).filter(element =>
+          element.getClientRects().length
+        );
 
-          if (!first || !last) return;
+        const first = elements[0];
 
-          if (
-            event.shiftKey &&
-            document.activeElement === first
-          ) {
-            event.preventDefault();
-            last.focus();
-          } else if (
-            !event.shiftKey &&
-            document.activeElement === last
-          ) {
-            event.preventDefault();
-            first.focus();
-          }
+        const last =
+          elements[elements.length - 1];
+
+        if (!first || !last) return;
+
+        if (
+          event.shiftKey &&
+          document.activeElement === first
+        ) {
+          event.preventDefault();
+          last.focus();
+        } else if (
+          !event.shiftKey &&
+          document.activeElement === last
+        ) {
+          event.preventDefault();
+          first.focus();
         }
       });
 
@@ -1959,9 +2491,16 @@
           cleanup();
 
           [
-            "studentId", "currentUser", "isLoggedIn",
-            "userId", "userName", "userRole", "userRoom"
-          ].forEach(key => localStorage.removeItem(key));
+            "studentId",
+            "currentUser",
+            "isLoggedIn",
+            "userId",
+            "userName",
+            "userRole",
+            "userRoom"
+          ].forEach(key => {
+            localStorage.removeItem(key);
+          });
 
           window.location.replace("./login.html");
         });
@@ -1981,35 +2520,56 @@
       stopUserListener?.();
       stopUserListener = null;
 
-      stopNotificationListeners.splice(0)
-        .forEach(unsubscribe => unsubscribe());
+      stopNotifications();
 
       mqttClient?.end(true);
       mqttClient = null;
     }
 
     window.addEventListener("storage", event => {
-      for (const feature of [
-        "visitor", "maintenance", "medical"
-      ]) {
+      features.forEach(feature => {
         if (
-          event.key === notificationKey(feature) ||
-          event.key === null
+          event.key !== notificationKey(feature) &&
+          event.key !== null
         ) {
-          paintNotification(feature);
+          return;
         }
-      }
+
+        delete notificationMemory[feature];
+
+        // 其他頁面標記已讀後，只更新黃點。
+        paintNotification(feature);
+      });
     });
 
     window.addEventListener("focus", () => {
-      ["visitor", "maintenance", "medical"]
-        .forEach(paintNotification);
+      refreshVisitorExpiry();
+      features.forEach(paintNotification);
     });
 
-    window.addEventListener("pagehide", cleanup);
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+        if (
+          document.visibilityState !== "visible"
+        ) {
+          return;
+        }
+
+        refreshVisitorExpiry();
+        features.forEach(paintNotification);
+      }
+    );
+
+    window.addEventListener(
+      "pagehide",
+      cleanup
+    );
 
     window.addEventListener("pageshow", event => {
-      if (event.persisted) location.reload();
+      if (event.persisted) {
+        location.reload();
+      }
     });
 
     renderShell();
@@ -2017,7 +2577,10 @@
     startUserListener();
     startNotifications();
 
-    liveTimer = setInterval(updateAcLiveOnly, 3000);
+    liveTimer = setInterval(
+      updateAcLiveOnly,
+      3000
+    );
   </script>
 </body>
 </html>

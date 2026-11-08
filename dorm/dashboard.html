@@ -498,7 +498,8 @@
         scroll-behavior: auto !important;
       }
     }
-        /* 公告摘要：左側標題、右側少量內容 */
+
+    /* 公告摘要：左側標題、右側少量內容 */
     .announcement-item {
       padding: 0;
     }
@@ -606,7 +607,9 @@
         height: 16px;
       }
     }
-        .announcement-summary {
+
+    /* 公告摘要：標題、發布日期、箭頭 */
+    .announcement-summary {
       grid-template-columns: minmax(0, 1fr) auto 22px;
     }
 
@@ -630,7 +633,9 @@
         font-size: 12px;
       }
     }
-        .dashboard-card-heading {
+
+    /* 功能卡片：icon 右側放標題 */
+    .dashboard-card-heading {
       display: flex;
       align-items: center;
       gap: 12px;
@@ -644,6 +649,7 @@
       line-height: 1.5;
       overflow-wrap: anywhere;
     }
+
     @media (max-width: 639px) {
       .dashboard-card-heading {
         gap: 8px;
@@ -653,16 +659,240 @@
         font-size: 16px;
       }
     }
+
+    /* =====================================================
+       能源監控卡片（版型比照宿舍公告欄）
+       標題列使用 .section-heading／.heading-icon／.section-title
+       ===================================================== */
+    .energy-card {
+      display: flex;
+      flex-direction: column;
+      color: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      transition:
+        transform 180ms ease,
+        box-shadow 180ms ease,
+        border-color 180ms ease;
+    }
+
+    .energy-card:hover {
+      border-color: #A8D8E3;
+      box-shadow: 0 12px 28px rgba(26, 35, 126, 0.09);
+      transform: translateY(-3px);
+    }
+
+    .energy-card:focus-visible {
+      outline: 3px solid var(--ocean);
+      outline-offset: 4px;
+    }
+
+    .energy-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 3px 10px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 12px;
+      line-height: 1.7;
+      white-space: nowrap;
+    }
+
+    .energy-normal  { background: #E1F5EF; border-color: #BFE3D1; color: #166851; }
+    .energy-warn    { background: #FFF3CF; border-color: #F1D991; color: #855400; }
+    .energy-over    { background: #FCE8ED; border-color: #F0C4CD; color: #A8374C; }
+    .energy-neutral { background: var(--aurora); border-color: var(--ice-border); color: var(--ocean); }
+
+    .energy-body {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      gap: 18px;
+      padding: 20px;
+    }
+
+    .energy-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .energy-metric {
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid #E4F0F4;
+      border-radius: 16px;
+      background: #F6FCFD;
+    }
+
+    .energy-metric-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    .energy-metric-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: #FFF4D6;
+      color: #986400;
+    }
+
+    .energy-metric-value {
+      margin: 6px 0 0;
+    }
+
+    .energy-value {
+      color: var(--ocean);
+      font-family:
+        "Quicksand",
+        "Zen Maru Gothic",
+        "Noto Sans TC",
+        sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .energy-unit {
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .energy-progress-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px 12px;
+      margin-bottom: 8px;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    .energy-bar {
+      height: 10px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #EDF4F7;
+    }
+
+    .energy-bar > div {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 600ms ease;
+    }
+
+    .energy-remain {
+      margin: 8px 0 0;
+      color: #855400;
+      font-size: 13px;
+    }
+
+    .energy-remain-over {
+      color: #A8374C;
+    }
+
+    .energy-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid #E7F1F4;
+      color: var(--text-secondary);
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 13px;
+    }
+
+    .energy-footer-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--ocean);
+    }
+
+    @media (max-width: 639px) {
+      .energy-body {
+        gap: 16px;
+        padding: 16px;
+      }
+
+      .energy-metrics {
+        gap: 6px;
+      }
+
+      .energy-metric {
+        padding: 9px 8px;
+      }
+
+      .energy-metric-label {
+        font-size: 12px;
+      }
+
+      .energy-metric-icon {
+        width: 20px;
+        height: 20px;
+        border-radius: 7px;
+      }
+
+      .energy-value {
+        font-size: 18px;
+      }
+
+      .energy-progress-row,
+      .energy-remain,
+      .energy-footer {
+        font-size: 12px;
+      }
+    }
+
+    /* =====================================================
+       能源監控＋公告欄：左右並排、等高等寬
+       ===================================================== */
+    .dashboard-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: stretch;
+      gap: 16px;
+    }
+
+    .dashboard-split > #announcementBoard {
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 1280px) {
+      .dashboard-split {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .dashboard-split > #announcementBoard .announcement-list {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: 300px;
+      }
+    }
   </style>
 </head>
 <body>
   <div id="page">
-    <div
-      class="flex min-h-screen flex-col items-center justify-center gap-4 text-slate-400"
-    >
-      <div
-        class="h-8 w-8 animate-spin rounded-full border-4 border-[#1A237E] border-t-transparent"
-      ></div>
+    <div class="flex min-h-screen flex-col items-center justify-center gap-4 text-slate-400">
+      <div class="h-8 w-8 animate-spin rounded-full border-4 border-[#1A237E] border-t-transparent"></div>
       <p>載入中...</p>
     </div>
   </div>
@@ -697,7 +927,7 @@
     const db = getFirestore(firebaseApp);
 
     // =====================================================
-    // 登入資料
+    // 登入與頁面狀態
     // =====================================================
     const studentId = localStorage.getItem("studentId");
 
@@ -732,17 +962,24 @@
       packages: "loading",
       visitor: "loading",
       maintenance: "loading",
-      announcements: "loading"
+      medical: "loading",
+      announcements: "loading",
+      energyRecords: "loading",
+      energyHourly: "loading"
     };
 
     let announcements = [];
 
-    // 保留公告展開狀態，避免資料更新後自動收合。
     const expandedAnnouncementIds = new Set();
+
     let userError = false;
     let shellBuilt = false;
     let listenersStarted = false;
     let loggingOut = false;
+    let listenerVersion = 0;
+
+    let visitorNotificationItems = null;
+    let visitorExpiryTimer = null;
 
     const subscriptions = [];
 
@@ -782,126 +1019,387 @@
         : "—";
     }
 
-    // =====================================================
-    // 訪客通知
-    // =====================================================
-    const notificationKey =
-      `smartdorm:visitor-notifications:v1:${studentId}`;
+    function normalizeStatus(feature, value) {
+      const raw = String(value ?? "")
+        .normalize("NFKC")
+        .trim()
+        .toLowerCase();
 
-    let notificationMemory = {
-      initialized: false,
-      statuses: {},
-      unread: 0
-    };
+      if (
+        feature === "maintenance" ||
+        feature === "medical"
+      ) {
+        const map = {
+          pending: "pending",
+          "待處理": "pending",
+          processing: "processing",
+          "處理中": "processing",
+          completed: "completed",
+          "已完成": "completed",
+          cancelled: "cancelled",
+          canceled: "cancelled",
+          "已取消": "cancelled"
+        };
 
-    function readNotificationState() {
+        return map[raw] || raw || "unknown";
+      }
+
+      if (feature === "visitor") {
+        const map = {
+          pending: "pending",
+          "待審核": "pending",
+          "待處理": "pending",
+          approved: "approved",
+          "已核准": "approved",
+          "已通過": "approved",
+          rejected: "rejected",
+          "已拒絕": "rejected",
+          "已駁回": "rejected"
+        };
+
+        return map[raw] || raw || "unknown";
+      }
+
+      return raw || "unknown";
+    }
+
+    function serverConfirmed(snapshot) {
+      return (
+        !snapshot.metadata.fromCache &&
+        !snapshot.metadata.hasPendingWrites
+      );
+    }
+
+    // =====================================================
+    // 共用通知：v2
+    // 首頁只顯示通知，不標記任何功能已讀。
+    // =====================================================
+    const features = [
+      "package",
+      "maintenance",
+      "visitor",
+      "medical"
+    ];
+
+    const notificationMemory = {};
+
+    function notificationKey(feature) {
+      return `smartdorm:${feature}-notifications:v2:${studentId}`;
+    }
+
+    function normalizeNotificationState(value) {
+      if (
+        !value ||
+        !value.statuses ||
+        typeof value.statuses !== "object" ||
+        Array.isArray(value.statuses)
+      ) {
+        return null;
+      }
+
+      const unreadIds = Array.isArray(value.unreadIds)
+        ? [...new Set(
+            value.unreadIds.filter(
+              id => typeof id === "string"
+            )
+          )].sort()
+        : [];
+
+      return {
+        initialized: value.initialized === true,
+        statuses: value.statuses,
+        unreadIds,
+        unread: unreadIds.length
+      };
+    }
+
+    function readNotification(feature) {
       try {
         const value = JSON.parse(
-          localStorage.getItem(notificationKey) || "null"
+          localStorage.getItem(notificationKey(feature)) || "null"
         );
 
-        if (
-          value &&
-          value.statuses &&
-          typeof value.statuses === "object"
-        ) {
-          return {
-            initialized: value.initialized === true,
-            statuses: value.statuses,
-            unread: Math.max(
-              0,
-              Math.floor(Number(value.unread) || 0)
-            )
-          };
-        }
+        const state =
+          normalizeNotificationState(value);
+
+        if (state) return state;
       } catch (error) {
         console.warn("通知快取讀取失敗：", error);
       }
 
-      return notificationMemory;
+      return normalizeNotificationState(
+        notificationMemory[feature]
+      ) || {
+        initialized: false,
+        statuses: {},
+        unreadIds: [],
+        unread: 0
+      };
     }
 
-    function updateNotificationBadge() {
+    function paintNotification(feature) {
       const link = document.querySelector(
-        '#sidebar a[href="./visitor.html"]'
+        `#sidebar a[href="./${feature}.html"]`
       );
 
       if (!link) return;
 
-      const count = readNotificationState().unread;
+      const hasUnread =
+        readNotification(feature).unreadIds.length > 0;
 
-      let badge = link.querySelector(
-        ".visitor-unread-badge"
-      );
+      let badge =
+        link.querySelector(".unread-badge");
 
-      if (!count) {
+      if (!hasUnread) {
         badge?.remove();
         return;
       }
 
       if (!badge) {
         badge = document.createElement("span");
-        badge.className = "visitor-unread-badge";
+        badge.className = "unread-badge";
         link.appendChild(badge);
       }
 
-      badge.textContent =
-        count > 99 ? "99+" : String(count);
-
-      badge.setAttribute(
-        "aria-label",
-        `${count} 筆未讀訪客通知`
-      );
+      badge.textContent = "";
+      badge.setAttribute("role", "img");
+      badge.setAttribute("aria-label", "有未讀通知");
+      badge.title = "有未讀通知";
     }
 
-    function processVisitorNotifications(records) {
-      const previous = readNotificationState();
-      const statuses = {};
+    function updateNotificationBadges() {
+      features.forEach(paintNotification);
+    }
 
-      let additions = 0;
+    function saveNotification(feature, state) {
+      const normalized =
+        normalizeNotificationState(state);
 
-      records.forEach(record => {
-        const status = String(record.status || "");
+      if (!normalized) return;
 
-        statuses[record.id] = status;
-
-        const existed =
-          Object.prototype.hasOwnProperty.call(
-            previous.statuses,
-            record.id
-          );
-
-        const changed =
-          !existed ||
-          previous.statuses[record.id] !== status;
-
-        if (
-          previous.initialized &&
-          changed &&
-          ["approved", "rejected"].includes(status)
-        ) {
-          additions += 1;
-        }
-      });
-
-      const state = {
-        initialized: true,
-        statuses,
-        unread: previous.unread + additions
-      };
-
-      notificationMemory = state;
+      notificationMemory[feature] = normalized;
 
       try {
-        localStorage.setItem(
-          notificationKey,
-          JSON.stringify(state)
-        );
+        const key = notificationKey(feature);
+        const serialized = JSON.stringify(normalized);
+
+        if (localStorage.getItem(key) !== serialized) {
+          localStorage.setItem(key, serialized);
+        }
       } catch (error) {
         console.warn("通知快取儲存失敗：", error);
       }
 
-      updateNotificationBadge();
+      paintNotification(feature);
+    }
+
+    // =====================================================
+    // 訪客通知時間
+    // 與包裹、維修、訪客頁面的 v2 規則一致。
+    // =====================================================
+    function visitorArrivalMillis(record) {
+      if (typeof record.date?.toDate === "function") {
+        const time = record.date.toDate().getTime();
+        return Number.isFinite(time) ? time : 0;
+      }
+
+      const dateText = String(record.date ?? "")
+        .normalize("NFKC")
+        .trim();
+
+      const timeText = String(record.visitTime ?? "")
+        .normalize("NFKC")
+        .trim();
+
+      const dateMatch = dateText.match(
+        /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/
+      );
+
+      const timeMatch = timeText.match(
+        /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/
+      );
+
+      if (!dateMatch || !timeMatch) return 0;
+
+      const year = Number(dateMatch[1]);
+      const month = Number(dateMatch[2]);
+      const day = Number(dateMatch[3]);
+
+      const hour = Number(timeMatch[1]);
+      const minute = Number(timeMatch[2]);
+      const second = Number(timeMatch[3] || 0);
+
+      if (
+        month < 1 || month > 12 ||
+        day < 1 || day > 31 ||
+        hour < 0 || hour > 23 ||
+        minute < 0 || minute > 59 ||
+        second < 0 || second > 59
+      ) {
+        return 0;
+      }
+
+      const iso =
+        `${year}-${String(month).padStart(2, "0")}-` +
+        `${String(day).padStart(2, "0")}T` +
+        `${String(hour).padStart(2, "0")}:` +
+        `${String(minute).padStart(2, "0")}:` +
+        `${String(second).padStart(2, "0")}+08:00`;
+
+      const time = Date.parse(iso);
+
+      if (!Number.isFinite(time)) return 0;
+
+      const check = new Date(
+        time + 8 * 60 * 60 * 1000
+      );
+
+      if (
+        check.getUTCFullYear() !== year ||
+        check.getUTCMonth() !== month - 1 ||
+        check.getUTCDate() !== day
+      ) {
+        return 0;
+      }
+
+      return time;
+    }
+
+    function visitorCanNotify(record, now = Date.now()) {
+      return (
+        normalizeStatus(
+          "visitor",
+          record.status
+        ) === "approved" &&
+        visitorArrivalMillis(record) > now
+      );
+    }
+
+    // =====================================================
+    // 未讀案件判斷
+    // 此首頁沒有清除未讀的 reading 分支。
+    // =====================================================
+    function processNotifications(feature, items) {
+      const previous = readNotification(feature);
+
+      const statuses = Object.create(null);
+      const unreadIds = new Set(previous.unreadIds || []);
+      const currentIds = new Set();
+      const now = Date.now();
+
+      items.forEach(item => {
+        const id = String(item.id);
+
+        const status = normalizeStatus(
+          feature,
+          item.status
+        );
+
+        currentIds.add(id);
+
+        const existed =
+          Object.prototype.hasOwnProperty.call(
+            previous.statuses,
+            id
+          );
+
+        if (feature === "visitor") {
+          const arrival = visitorArrivalMillis(item);
+          const signature = `${status}|${arrival}`;
+
+          const changed =
+            !existed ||
+            previous.statuses[id] !== signature;
+
+          statuses[id] = signature;
+
+          if (!visitorCanNotify(item, now)) {
+            unreadIds.delete(id);
+          } else if (changed) {
+            unreadIds.add(id);
+          }
+
+          return;
+        }
+
+        statuses[id] = status;
+
+        const changed =
+          !existed ||
+          previous.statuses[id] !== status;
+
+        let notifiable = false;
+
+        if (feature === "package") {
+          notifiable =
+            status === "waiting" ||
+            (
+              existed &&
+              ["picked", "expired"].includes(status)
+            );
+
+        } else if (feature === "maintenance") {
+          notifiable = [
+            "pending",
+            "processing",
+            "completed",
+            "cancelled"
+          ].includes(status);
+
+        } else if (feature === "medical") {
+          notifiable =
+            previous.initialized &&
+            existed &&
+            [
+              "processing",
+              "completed",
+              "cancelled"
+            ].includes(status);
+        }
+
+        if (changed && notifiable) {
+          unreadIds.add(id);
+        }
+      });
+
+      // 此處使用完整查詢結果。
+      for (const id of unreadIds) {
+        if (!currentIds.has(id)) {
+          unreadIds.delete(id);
+        }
+      }
+
+      saveNotification(feature, {
+        initialized: true,
+        statuses,
+        unreadIds: [...unreadIds],
+        unread: unreadIds.size
+      });
+    }
+
+    function refreshVisitorExpiry() {
+      if (
+        loggingOut ||
+        visitorNotificationItems === null
+      ) {
+        return;
+      }
+
+      processNotifications(
+        "visitor",
+        visitorNotificationItems
+      );
+    }
+
+    function startVisitorExpiryTimer() {
+      if (visitorExpiryTimer !== null) {
+        clearInterval(visitorExpiryTimer);
+      }
+
+      visitorExpiryTimer = setInterval(
+        refreshVisitorExpiry,
+        1000
+      );
     }
 
     // =====================================================
@@ -1143,7 +1641,8 @@
           }));
       }
 
-      const oldUrl = safeAnnouncementUrl(data.linkUrl);
+      const oldUrl =
+        safeAnnouncementUrl(data.linkUrl);
 
       if (!oldUrl) return [];
 
@@ -1174,7 +1673,10 @@
         date = new Date(value);
       }
 
-      if (!date || !Number.isFinite(date.getTime())) {
+      if (
+        !date ||
+        !Number.isFinite(date.getTime())
+      ) {
         return "時間未記錄";
       }
 
@@ -1187,9 +1689,7 @@
         hour12: false
       });
     }
-    // =====================================================
-    // 公告發布日期
-    // =====================================================
+
     function announcementPublishDate(value) {
       let date;
 
@@ -1199,7 +1699,10 @@
         date = new Date(value);
       }
 
-      if (!date || !Number.isFinite(date.getTime())) {
+      if (
+        !date ||
+        !Number.isFinite(date.getTime())
+      ) {
         return "日期未記錄";
       }
 
@@ -1209,6 +1712,367 @@
         day: "2-digit"
       });
     }
+
+    // =====================================================
+    // 能源監控：保留原本計算規則
+    // =====================================================
+    const ENERGY = {
+      unit: "Wh",
+      dayWarn: 2,
+      dayOver: 3
+    };
+
+    ENERGY.weekWarn = ENERGY.dayWarn * 7;
+    ENERGY.weekOver = ENERGY.dayOver * 7;
+    ENERGY.monthLimit = ENERGY.dayWarn * 30;
+
+    let energyRecordDocs = [];
+    let energyHourlyDocs = [];
+    let energySummary = null;
+
+    const energyPad = value =>
+      String(value).padStart(2, "0");
+
+    const energyYmd = date =>
+      `${date.getFullYear()}-${energyPad(date.getMonth() + 1)}-${energyPad(date.getDate())}`;
+
+    function energyFmt(value) {
+      const number = Number(value);
+
+      if (!Number.isFinite(number)) return "—";
+
+      return number < 10
+        ? number.toFixed(3)
+        : number.toFixed(2);
+    }
+
+    function energyUsage(record) {
+      if (
+        record.usage_wh !== undefined &&
+        record.usage_wh !== null
+      ) {
+        return parseFloat(record.usage_wh) || 0;
+      }
+
+      return (parseFloat(record.usage) || 0) * 1000;
+    }
+
+    function energyDateStr(record) {
+      const value =
+        record.date || record.timestamp;
+
+      if (typeof value?.toDate === "function") {
+        return energyYmd(value.toDate());
+      }
+
+      if (value instanceof Date) {
+        return energyYmd(value);
+      }
+
+      return String(value ?? "").slice(0, 10);
+    }
+
+    function energyHour(record) {
+      if (
+        record.hour === undefined ||
+        record.hour === null ||
+        record.hour === ""
+      ) {
+        return null;
+      }
+
+      const hour = parseInt(record.hour, 10);
+
+      return Number.isInteger(hour) &&
+        hour >= 0 &&
+        hour < 24
+          ? hour
+          : null;
+    }
+
+    function energyLevel(
+      value,
+      warn = ENERGY.dayWarn,
+      over = ENERGY.dayOver
+    ) {
+      if (value > over) return "over";
+      if (value >= warn) return "warn";
+
+      return "normal";
+    }
+
+    function buildEnergySummary() {
+      const now = new Date();
+      const today = energyYmd(now);
+
+      const rollStart = energyYmd(
+        new Date(
+          now.getFullYear(),
+          now.getMonth(),
+          now.getDate() - 29
+        )
+      );
+
+      const monday = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate()
+      );
+
+      monday.setDate(
+        monday.getDate() -
+        ((monday.getDay() + 6) % 7)
+      );
+
+      const mondayStr = energyYmd(monday);
+
+      const daily = energyRecordDocs.filter(
+        record => energyHour(record) === null
+      );
+
+      const hourly = [
+        ...energyRecordDocs.filter(
+          record => energyHour(record) !== null
+        ),
+        ...energyHourlyDocs
+      ];
+
+      const hourData = Array(24).fill(null);
+
+      hourly
+        .filter(record =>
+          energyDateStr(record) === today
+        )
+        .forEach(record => {
+          const hour = energyHour(record);
+
+          if (hour !== null) {
+            hourData[hour] = Number(
+              energyUsage(record).toFixed(3)
+            );
+          }
+        });
+
+      const hourSum = hourData.reduce(
+        (sum, value) => sum + (value || 0),
+        0
+      );
+
+      const todayRec = daily.find(
+        record => energyDateStr(record) === today
+      );
+
+      const todayVal = todayRec
+        ? energyUsage(todayRec)
+        : hourSum;
+
+      const sumFrom = start =>
+        daily
+          .filter(record => {
+            const date = energyDateStr(record);
+            return date >= start && date <= today;
+          })
+          .reduce(
+            (sum, record) =>
+              sum + energyUsage(record),
+            0
+          );
+
+      const weekVal = sumFrom(mondayStr);
+      const monthVal = sumFrom(rollStart);
+
+      const monthPct = Math.max(
+        0,
+        Math.min(
+          (monthVal / ENERGY.monthLimit) * 100,
+          100
+        )
+      );
+
+      const dates = [
+        ...energyRecordDocs,
+        ...energyHourlyDocs
+      ]
+        .map(energyDateStr)
+        .filter(Boolean)
+        .sort();
+
+      return {
+        hasData: dates.length > 0,
+        latestDate: dates[dates.length - 1] || "",
+        todayVal,
+        weekVal,
+        monthVal,
+        monthPct,
+        monthRemain: Math.max(
+          ENERGY.monthLimit - monthVal,
+          0
+        ),
+        remainPct: 100 - monthPct,
+        todayLevel: energyLevel(todayVal),
+        weekLevel: energyLevel(
+          weekVal,
+          ENERGY.weekWarn,
+          ENERGY.weekOver
+        )
+      };
+    }
+
+    function renderEnergyCard() {
+      const state = dataState.energyRecords;
+      const summary = energySummary;
+
+      const ready =
+        state === "ready" &&
+        summary?.hasData;
+
+      let badge = ["尚無資料", "neutral"];
+
+      if (state === "loading") {
+        badge = ["讀取中", "neutral"];
+      } else if (state === "error") {
+        badge = ["讀取失敗", "over"];
+      } else if (ready) {
+        badge = {
+          normal: ["正常範圍", "normal"],
+          warn: ["接近上限", "warn"],
+          over: ["超過上限", "over"]
+        }[summary.todayLevel];
+      }
+
+      const value = number =>
+        ready ? energyFmt(number) : "—";
+
+      const metrics = [
+        ["今日用電", "zap", summary?.todayVal],
+        ["本週用電", "calendar-days", summary?.weekVal],
+        ["近 30 天", "trending-up", summary?.monthVal]
+      ];
+
+      const exceeded =
+        ready &&
+        summary.monthVal > ENERGY.monthLimit;
+
+      const barColor =
+        ready && summary.monthPct > 87
+          ? "#C45568"
+          : "#FFB300";
+
+      return `
+        <a
+          href="./energy.html"
+          id="energyBoard"
+          class="ice-panel overflow-hidden energy-card"
+          aria-label="前往能源監控頁，查看詳細用電紀錄"
+        >
+          <div class="section-heading flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
+            <div class="flex items-center gap-2">
+              <div class="heading-icon">
+                <i
+                  data-lucide="zap"
+                  class="h-4 w-4"
+                  aria-hidden="true"
+                ></i>
+              </div>
+
+              <h2 class="section-title text-base">
+                能源監控
+              </h2>
+            </div>
+
+            <span class="energy-pill energy-${badge[1]}">
+              ${badge[0]}
+            </span>
+          </div>
+
+          <div class="energy-body">
+            <div class="energy-metrics">
+              ${metrics.map(([label, icon, number]) => `
+                <div class="energy-metric">
+                  <p class="energy-metric-label">
+                    <span class="energy-metric-icon">
+                      <i
+                        data-lucide="${icon}"
+                        class="h-3.5 w-3.5"
+                        aria-hidden="true"
+                      ></i>
+                    </span>
+
+                    <span class="min-w-0">
+                      ${label}
+                    </span>
+                  </p>
+
+                  <p class="energy-metric-value">
+                    <span class="energy-value">
+                      ${value(number)}
+                    </span>
+                    <span class="energy-unit">
+                      ${ENERGY.unit}
+                    </span>
+                  </p>
+                </div>
+              `).join("")}
+            </div>
+
+            ${ready ? `
+              <div>
+                <div class="energy-progress-row">
+                  <span>近 30 天用電進度</span>
+                  <span>
+                    ${energyFmt(summary.monthVal)} /
+                    ${ENERGY.monthLimit} ${ENERGY.unit}
+                  </span>
+                </div>
+
+                <div
+                  class="energy-bar"
+                  role="progressbar"
+                  aria-label="近 30 天用電目標使用比例"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="${summary.monthPct.toFixed(1)}"
+                >
+                  <div
+                    style="width:${summary.monthPct.toFixed(1)}%;background:${barColor};"
+                  ></div>
+                </div>
+
+                <p class="energy-remain ${
+                  exceeded || summary.remainPct <= 13
+                    ? "energy-remain-over"
+                    : ""
+                }">
+                  ${
+                    exceeded
+                      ? `已超出 ${energyFmt(summary.monthVal - ENERGY.monthLimit)} ${ENERGY.unit}`
+                      : `剩餘 ${energyFmt(summary.monthRemain)} ${ENERGY.unit}（${summary.remainPct.toFixed(0)}%）`
+                  }
+                </p>
+              </div>
+            ` : ""}
+
+            <div class="energy-footer">
+              <span>${
+                ready
+                  ? `資料日期：${escapeHtml(summary.latestDate)}`
+                  : "查看詳細用電紀錄"
+              }</span>
+
+              <span class="energy-footer-link">
+                詳細紀錄
+                <i
+                  data-lucide="chevron-right"
+                  class="h-4 w-4"
+                  aria-hidden="true"
+                ></i>
+              </span>
+            </div>
+          </div>
+        </a>
+      `;
+    }
+
     // =====================================================
     // 公告欄
     // =====================================================
@@ -1225,7 +2089,9 @@
             <p>公告讀取中...</p>
           </div>
         `;
-      } else if (dataState.announcements === "error") {
+      } else if (
+        dataState.announcements === "error"
+      ) {
         content = `
           <div class="announcement-empty">
             <div class="heading-icon">
@@ -1244,9 +2110,7 @@
       } else if (!announcements.length) {
         content = `
           <div class="announcement-empty">
-            <div
-              class="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F0FAFC]"
-            >
+            <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F0FAFC]">
               <i
                 data-lucide="megaphone"
                 class="h-6 w-6"
@@ -1259,20 +2123,18 @@
         `;
       } else {
         content = announcements.map(announcement => {
-          const links = getAnnouncementLinks(announcement);
+          const links =
+            getAnnouncementLinks(announcement);
 
-          const time = announcementTimeText(
-            announcement.updatedAt ||
-            announcement.createdAt
-          );
+          const publishDate =
+            announcementPublishDate(
+              announcement.createdAt
+            );
 
-                    const publishDate = announcementPublishDate(
-            announcement.createdAt
-          );
-
-          const opened = expandedAnnouncementIds.has(
-            announcement.id
-          );
+          const opened =
+            expandedAnnouncementIds.has(
+              announcement.id
+            );
 
           return `
             <details
@@ -1333,9 +2195,7 @@
                           class="announcement-link"
                         >
                           <span>
-                            ${escapeHtml(
-                              link.text || link.url
-                            )}
+                            ${escapeHtml(link.text || link.url)}
                           </span>
 
                           <i
@@ -1364,12 +2224,10 @@
       return `
         <section
           id="announcementBoard"
-          class="ice-panel mt-4 overflow-hidden sm:mt-5"
+          class="ice-panel overflow-hidden"
           aria-labelledby="announcementBoardTitle"
         >
-          <div
-            class="section-heading flex items-center justify-between gap-3 px-4 py-4 sm:px-5"
-          >
+          <div class="section-heading flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
             <div class="flex items-center gap-2">
               <div class="heading-icon">
                 <i
@@ -1408,10 +2266,48 @@
       `;
     }
 
+    function bindAnnouncementDetails() {
+      document.querySelectorAll(
+        "details[data-announcement-id]"
+      ).forEach(details => {
+        details.addEventListener("toggle", () => {
+          if (!details.isConnected) return;
+
+          const id =
+            details.dataset.announcementId;
+
+          if (details.open) {
+            expandedAnnouncementIds.add(id);
+          } else {
+            expandedAnnouncementIds.delete(id);
+          }
+        });
+      });
+    }
+
+    function captureAnnouncementDetails() {
+      document.querySelectorAll(
+        "details[data-announcement-id]"
+      ).forEach(details => {
+        const id =
+          details.dataset.announcementId;
+
+        if (details.open) {
+          expandedAnnouncementIds.add(id);
+        } else {
+          expandedAnnouncementIds.delete(id);
+        }
+      });
+    }
+
     function renderContent() {
       return `
         ${renderCards()}
-        ${renderAnnouncements()}
+
+        <div class="dashboard-split mt-4 sm:mt-5">
+          ${renderEnergyCard()}
+          ${renderAnnouncements()}
+        </div>
       `;
     }
 
@@ -1433,9 +2329,7 @@
             aria-label="主要選單"
             class="fixed inset-y-0 left-0 z-50 flex w-64 max-w-[90vw] -translate-x-full flex-col border-r transition-transform duration-300 lg:translate-x-0"
           >
-            <div
-              class="flex shrink-0 items-center justify-between gap-2 border-b border-[#E7F1F4] px-4 py-5"
-            >
+            <div class="flex shrink-0 items-center justify-between gap-2 border-b border-[#E7F1F4] px-4 py-5">
               <a
                 href="./dashboard.html"
                 class="flex min-w-0 items-center gap-2 rounded-xl p-1 transition hover:bg-[#F0FBFD]"
@@ -1467,9 +2361,7 @@
               </button>
             </div>
 
-            <nav
-              class="min-h-0 flex-1 space-y-1 overflow-y-auto p-4"
-            >
+            <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto p-4">
               ${navItems.map(item => `
                 <a
                   href="${item.href}"
@@ -1487,13 +2379,9 @@
               `).join("")}
             </nav>
 
-            <div
-              class="shrink-0 border-t border-[#E7F1F4] p-4"
-            >
+            <div class="shrink-0 border-t border-[#E7F1F4] p-4">
               <div class="mb-3 flex items-center gap-3">
-                <div
-                  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E0F7FA]"
-                >
+                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E0F7FA]">
                   <i
                     data-lucide="user"
                     class="h-4 w-4 text-[#1A237E]"
@@ -1532,9 +2420,7 @@
             id="content-wrapper"
             class="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-64"
           >
-            <header
-              class="page-header sticky top-0 z-20 flex items-center gap-3 border-b px-4 py-4 sm:px-6 sm:py-5"
-            >
+            <header class="page-header sticky top-0 z-20 flex items-center gap-3 border-b px-4 py-4 sm:px-6 sm:py-5">
               <button
                 id="menu-btn"
                 type="button"
@@ -1566,7 +2452,8 @@
 
       initIcons();
       bindSidebar();
-      updateNotificationBadge();
+      bindAnnouncementDetails();
+      updateNotificationBadges();
     }
 
     // =====================================================
@@ -1580,6 +2467,8 @@
         return;
       }
 
+      captureAnnouncementDetails();
+
       const oldAnnouncementList =
         document.getElementById("announcementList");
 
@@ -1589,20 +2478,21 @@
       const announcementWasFocused =
         document.activeElement === oldAnnouncementList;
 
-      document.getElementById("dynamic-header").innerHTML =
-        renderHeader();
+      document.getElementById("dynamic-header")
+        .innerHTML = renderHeader();
 
-      document.getElementById("main-content").innerHTML =
-        renderContent();
+      document.getElementById("main-content")
+        .innerHTML = renderContent();
 
-      document.getElementById("sidebar-name").textContent =
-        userData.name;
+      document.getElementById("sidebar-name")
+        .textContent = userData.name;
 
-      document.getElementById("sidebar-room").textContent =
-        userData.room;
+      document.getElementById("sidebar-room")
+        .textContent = userData.room;
 
       initIcons();
-      updateNotificationBadge();
+      bindAnnouncementDetails();
+      updateNotificationBadges();
 
       const newAnnouncementList =
         document.getElementById("announcementList");
@@ -1623,12 +2513,18 @@
     // 漢堡選單與登出
     // =====================================================
     function bindSidebar() {
-      const sidebar = document.getElementById("sidebar");
+      const sidebar =
+        document.getElementById("sidebar");
+
       const overlay =
         document.getElementById("sidebar-overlay");
-      const menuButton = document.getElementById("menu-btn");
+
+      const menuButton =
+        document.getElementById("menu-btn");
+
       const closeButton =
         document.getElementById("sidebar-close");
+
       const content =
         document.getElementById("content-wrapper");
 
@@ -1686,7 +2582,10 @@
         }
       }
 
-      menuButton.addEventListener("click", openSidebar);
+      menuButton.addEventListener(
+        "click",
+        openSidebar
+      );
 
       closeButton.addEventListener(
         "click",
@@ -1700,10 +2599,10 @@
 
       document.querySelectorAll(".sidebar-link")
         .forEach(link => {
-          link.addEventListener(
-            "click",
-            () => closeSidebar(false)
-          );
+          link.addEventListener("click", () => {
+            // 首頁不提前清除目標頁通知。
+            closeSidebar(false);
+          });
         });
 
       document.addEventListener("keydown", event => {
@@ -1720,10 +2619,14 @@
           sidebar.querySelectorAll(
             'a[href], button:not([disabled]), [tabindex="0"]'
           )
-        ).filter(element => element.getClientRects().length);
+        ).filter(element =>
+          element.getClientRects().length
+        );
 
         const first = focusable[0];
-        const last = focusable[focusable.length - 1];
+
+        const last =
+          focusable[focusable.length - 1];
 
         if (!first || !last) return;
 
@@ -1742,9 +2645,10 @@
         }
       });
 
-      desktop.addEventListener("change", () => {
-        closeSidebar(false);
-      });
+      desktop.addEventListener(
+        "change",
+        () => closeSidebar(false)
+      );
 
       document.getElementById("logoutBtn")
         .addEventListener("click", () => {
@@ -1773,15 +2677,24 @@
     // Firestore 監聽工具
     // =====================================================
     function listen(reference, onData, source) {
+      const version = listenerVersion;
+
+      const valid = () =>
+        !loggingOut &&
+        listenersStarted &&
+        version === listenerVersion;
+
       const unsubscribe = onSnapshot(
         reference,
         { includeMetadataChanges: true },
+
         snapshot => {
-          if (loggingOut) return;
+          if (!valid()) return;
           onData(snapshot);
         },
+
         error => {
-          if (loggingOut) return;
+          if (!valid()) return;
 
           console.warn(
             `[${source}] 監聽失敗：`,
@@ -1793,6 +2706,10 @@
             userError = true;
           } else {
             dataState[source] = "error";
+          }
+
+          if (source === "visitor") {
+            visitorNotificationItems = null;
           }
 
           updateContent();
@@ -1808,11 +2725,16 @@
     function startListeners() {
       if (listenersStarted || loggingOut) return;
 
+      listenerVersion += 1;
       listenersStarted = true;
+
+      visitorNotificationItems = null;
+      startVisitorExpiryTimer();
 
       // 個人資料
       listen(
         doc(db, "users", studentId),
+
         snapshot => {
           if (!snapshot.exists()) {
             userError = true;
@@ -1848,36 +2770,59 @@
               })
             );
           } catch (error) {
-            console.warn("使用者快取儲存失敗：", error);
+            console.warn(
+              "使用者快取儲存失敗：",
+              error
+            );
           }
 
           updateContent();
         },
+
         "users"
       );
 
-      // 待領包裹
+      // 待領包裹卡片與包裹通知
       listen(
         collection(db, "packages"),
-        snapshot => {
-          statsData.pkgCount = snapshot.docs.filter(item => {
-            const data = item.data();
 
-            return (
-              data.status === "waiting" &&
-              data.studentId === studentId
-            );
-          }).length;
+        snapshot => {
+          const allRecords = snapshot.docs.map(item => ({
+            ...item.data(),
+            id: item.id
+          }));
+
+          // 保留原本首頁卡片的 studentId 統計規則。
+          statsData.pkgCount = allRecords.filter(data =>
+            data.status === "waiting" &&
+            data.studentId === studentId
+          ).length;
 
           dataState.packages = "ready";
+
+          if (serverConfirmed(snapshot)) {
+            // 通知與包裹頁面相同，兼容 ID 舊欄位。
+            const ownRecords = allRecords.filter(data =>
+              data.studentId === studentId ||
+              data.ID === studentId
+            );
+
+            processNotifications(
+              "package",
+              ownRecords
+            );
+          }
+
           updateContent();
         },
+
         "packages"
       );
 
-      // 訪客申請
+      // 訪客申請卡片與訪客通知
       listen(
         collection(db, "visitor"),
+
         snapshot => {
           const ownRecords = snapshot.docs
             .map(item => ({
@@ -1888,56 +2833,102 @@
               data.studentId === studentId
             );
 
+          // 保留卡片原本計算待審核、已核准的方式。
           statsData.visCount = ownRecords.filter(data =>
             ["pending", "approved"].includes(data.status)
           ).length;
 
           dataState.visitor = "ready";
-          updateContent();
 
-          if (
-            !snapshot.metadata.fromCache &&
-            !snapshot.metadata.hasPendingWrites
-          ) {
-            processVisitorNotifications(ownRecords);
+          if (serverConfirmed(snapshot)) {
+            visitorNotificationItems = ownRecords;
+
+            processNotifications(
+              "visitor",
+              ownRecords
+            );
+          } else {
+            visitorNotificationItems = null;
           }
+
+          updateContent();
         },
+
         "visitor"
       );
 
-      // 維修案件
+      // 維修案件卡片與維修通知
       listen(
         collection(db, "maintenance"),
+
         snapshot => {
-          statsData.mntCount = snapshot.docs.filter(item => {
-            const data = item.data();
-
-            const isMyRecord =
+          const ownRecords = snapshot.docs
+            .map(item => ({
+              ...item.data(),
+              id: item.id
+            }))
+            .filter(data =>
               data.studentId === studentId ||
-              data.ID === studentId;
+              data.ID === studentId
+            );
 
-            const isPending = [
+          statsData.mntCount = ownRecords.filter(data =>
+            [
               "processing",
               "處理中",
               "pending",
               "待處理"
-            ].includes(data.status);
-
-            return isMyRecord && isPending;
-          }).length;
+            ].includes(data.status)
+          ).length;
 
           dataState.maintenance = "ready";
+
+          if (serverConfirmed(snapshot)) {
+            processNotifications(
+              "maintenance",
+              ownRecords
+            );
+          }
+
           updateContent();
         },
+
         "maintenance"
       );
 
-      // 公告欄：只讀取已發布公告
+      // 緊急通知：只更新左側通知狀態。
+      listen(
+        query(
+          collection(db, "medical"),
+          where("studentId", "==", studentId)
+        ),
+
+        snapshot => {
+          dataState.medical = "ready";
+
+          if (!serverConfirmed(snapshot)) return;
+
+          const ownRecords = snapshot.docs.map(item => ({
+            ...item.data(),
+            id: item.id
+          }));
+
+          processNotifications(
+            "medical",
+            ownRecords
+          );
+        },
+
+        "medical"
+      );
+
+      // 已發布公告
       listen(
         query(
           collection(db, "announcements"),
           where("status", "==", "published")
         ),
+
         snapshot => {
           announcements = snapshot.docs
             .map(item => ({
@@ -1955,39 +2946,113 @@
           dataState.announcements = "ready";
           updateContent();
         },
+
         "announcements"
+      );
+
+      // 每日能源紀錄
+      listen(
+        collection(db, "energy_records"),
+
+        snapshot => {
+          energyRecordDocs = snapshot.docs.map(item => ({
+            ...item.data(),
+            id: item.id
+          }));
+
+          energySummary = buildEnergySummary();
+          dataState.energyRecords = "ready";
+
+          updateContent();
+        },
+
+        "energyRecords"
+      );
+
+      // 每小時能源紀錄
+      listen(
+        collection(db, "energy_hourly"),
+
+        snapshot => {
+          energyHourlyDocs = snapshot.docs.map(item => ({
+            ...item.data(),
+            id: item.id
+          }));
+
+          energySummary = buildEnergySummary();
+          dataState.energyHourly = "ready";
+
+          updateContent();
+        },
+
+        "energyHourly"
       );
     }
 
     function stopListeners() {
+      listenerVersion += 1;
+      listenersStarted = false;
+
       subscriptions.splice(0).forEach(unsubscribe => {
         unsubscribe();
       });
 
-      listenersStarted = false;
+      if (visitorExpiryTimer !== null) {
+        clearInterval(visitorExpiryTimer);
+        visitorExpiryTimer = null;
+      }
+
+      visitorNotificationItems = null;
     }
 
     // =====================================================
     // 跨分頁通知同步
     // =====================================================
     window.addEventListener("storage", event => {
-      if (
-        event.key === notificationKey ||
-        event.key === null
-      ) {
-        updateNotificationBadge();
-      }
+      features.forEach(feature => {
+        if (
+          event.key !== notificationKey(feature) &&
+          event.key !== null
+        ) {
+          return;
+        }
+
+        delete notificationMemory[feature];
+
+        // 首頁只重畫黃點，不標記已讀。
+        paintNotification(feature);
+      });
     });
 
-    window.addEventListener(
-      "focus",
-      updateNotificationBadge
+    window.addEventListener("focus", () => {
+      if (loggingOut) return;
+
+      refreshVisitorExpiry();
+      updateNotificationBadges();
+    });
+
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+        if (
+          loggingOut ||
+          document.visibilityState !== "visible"
+        ) {
+          return;
+        }
+
+        refreshVisitorExpiry();
+        updateNotificationBadges();
+      }
     );
 
     // =====================================================
     // 離開與返回頁面
     // =====================================================
-    window.addEventListener("pagehide", stopListeners);
+    window.addEventListener(
+      "pagehide",
+      stopListeners
+    );
 
     window.addEventListener("pageshow", event => {
       if (!event.persisted) return;
@@ -2000,7 +3065,7 @@
         return;
       }
 
-      updateNotificationBadge();
+      updateNotificationBadges();
       startListeners();
     });
 

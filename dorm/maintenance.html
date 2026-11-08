@@ -185,25 +185,21 @@
       box-shadow: 0 3px 9px rgba(26, 35, 126, 0.035);
     }
 
+    /* 通知只顯示黃色小圓點 */
     .unread-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      display: inline-block;
       flex-shrink: 0;
 
       margin-left: auto;
-      min-width: 23px;
-      height: 23px;
-      padding: 0 6px;
+      width: 10px;
+      min-width: 10px;
+      height: 10px;
+      padding: 0;
 
-      border-radius: 999px;
+      border-radius: 50%;
       background: var(--penguin);
-      color: var(--ocean);
-
-      font-family: "Noto Sans TC", sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1;
+      box-shadow: 0 0 0 3px rgba(255, 179, 0, 0.12);
+      vertical-align: middle;
     }
 
     .page-header {
@@ -269,7 +265,9 @@
       border-radius: 24px;
       background: var(--penguin);
       box-shadow: 0 7px 20px rgba(255, 179, 0, 0.16);
-      transition: background-color 180ms ease, transform 180ms ease;
+      transition:
+        background-color 180ms ease,
+        transform 180ms ease;
     }
 
     .create-card:hover {
@@ -431,20 +429,33 @@
 
     .maintenance-stat-title {
       color: var(--ocean);
-      font-family: "Quicksand", "Zen Maru Gothic", "Noto Sans TC", sans-serif;
+      font-family:
+        "Quicksand",
+        "Zen Maru Gothic",
+        "Noto Sans TC",
+        sans-serif;
       font-size: 20px;
       font-weight: 700;
       line-height: 1.5;
     }
+
     .form-input[readonly] {
       border-color: #D5E5EB;
       background: #EEF6F8;
       color: #526480;
       cursor: default;
     }
-    .resident-note { margin-top: 8px; color: #526480; font-size: 12px; }
+
+    .resident-note {
+      margin-top: 8px;
+      color: #526480;
+      font-size: 12px;
+    }
+
     @media (max-width: 639px) {
-      .maintenance-stat-title { font-size: 18px; }
+      .maintenance-stat-title {
+        font-size: 18px;
+      }
     }
   </style>
 </head>
@@ -490,7 +501,7 @@
     const db = getFirestore(app);
 
     // =====================================================
-    // 登入資料
+    // 登入與頁面狀態
     // =====================================================
     const studentId = localStorage.getItem("studentId");
 
@@ -512,16 +523,20 @@
     let userName = cached?.name || "使用者";
     let userRoom = String(cached?.room ?? "").trim();
     let userBed = String(cached?.bed ?? "").trim();
+
     let residentProfileReady = false;
-    let stopUserListener = null;
 
     let records = [];
     let loading = true;
     let loadError = false;
     let submitting = false;
+    let maintenanceReadReady = false;
 
-    let stopMaintenanceListener = null;
-    let stopVisitorListener = null;
+    let visitorNotificationItems = null;
+    let visitorExpiryTimer = null;
+
+    const listeners = new Map();
+    const listenerVersions = new Map();
 
     // =====================================================
     // 選項：保留原本內容
@@ -542,39 +557,86 @@
 
     const thingOptions = {
       room: [
-        "燈具", "冷氣", "門鎖", "窗戶",
-        "床架/家具", "桌椅", "網路", "插座"
+        "燈具",
+        "冷氣",
+        "門鎖",
+        "窗戶",
+        "床架/家具",
+        "桌椅",
+        "網路",
+        "插座"
       ],
       public: [
-        "飲水機", "電梯", "走廊燈",
-        "公共廁所", "公共冷氣",
-        "消防設備", "門禁系統"
+        "飲水機",
+        "電梯",
+        "走廊燈",
+        "公共廁所",
+        "公共冷氣",
+        "消防設備",
+        "門禁系統"
       ]
     };
 
     const reasonOptions = {
       room: [
-        "損壞/破裂", "無法正常運作",
-        "漏水", "沒電/跳電", "異味/異音", "蟲害"
+        "損壞/破裂",
+        "無法正常運作",
+        "漏水",
+        "沒電/跳電",
+        "異味/異音",
+        "蟲害"
       ],
       public: [
-        "損壞/破裂", "無法正常運作",
-        "漏水", "沒電/跳電", "設備老舊", "安全疑慮"
+        "損壞/破裂",
+        "無法正常運作",
+        "漏水",
+        "沒電/跳電",
+        "設備老舊",
+        "安全疑慮"
       ]
     };
 
     const navItems = [
-      { href: "./dashboard.html", icon: "layout-dashboard", label: "首頁 Dashboard" },
-      { href: "./room-control.html", icon: "home", label: "房間控制" },
-      { href: "./energy.html", icon: "zap", label: "能源監控" },
-      { href: "./package.html", icon: "package", label: "包裹管理" },
-      { href: "./maintenance.html", icon: "wrench", label: "維修報修", active: true },
-      { href: "./visitor.html", icon: "users", label: "訪客管理" },
-      { href: "./medical.html", icon: "heart-pulse", label: "緊急通知" }
+      {
+        href: "./dashboard.html",
+        icon: "layout-dashboard",
+        label: "首頁 Dashboard"
+      },
+      {
+        href: "./room-control.html",
+        icon: "home",
+        label: "房間控制"
+      },
+      {
+        href: "./energy.html",
+        icon: "zap",
+        label: "能源監控"
+      },
+      {
+        href: "./package.html",
+        icon: "package",
+        label: "包裹管理"
+      },
+      {
+        href: "./maintenance.html",
+        icon: "wrench",
+        label: "維修報修",
+        active: true
+      },
+      {
+        href: "./visitor.html",
+        icon: "users",
+        label: "訪客管理"
+      },
+      {
+        href: "./medical.html",
+        icon: "heart-pulse",
+        label: "緊急通知"
+      }
     ];
 
     // =====================================================
-    // 共用
+    // 共用工具
     // =====================================================
     function escapeHtml(value) {
       return String(value ?? "").replace(
@@ -637,20 +699,55 @@
         : "時間未提供";
     }
 
-    function normalizeStatus(value) {
-      const map = {
-        pending: "pending",
-        "待處理": "pending",
-        processing: "processing",
-        "處理中": "processing",
-        completed: "completed",
-        "已完成": "completed",
-        cancelled: "cancelled",
-        canceled: "cancelled",
-        "已取消": "cancelled"
-      };
+    function normalizeFeatureStatus(feature, value) {
+      const raw = String(value ?? "")
+        .normalize("NFKC")
+        .trim()
+        .toLowerCase();
 
-      return map[value] || String(value || "unknown");
+      if (
+        feature === "maintenance" ||
+        feature === "medical"
+      ) {
+        const map = {
+          pending: "pending",
+          "待處理": "pending",
+          processing: "processing",
+          "處理中": "processing",
+          completed: "completed",
+          "已完成": "completed",
+          cancelled: "cancelled",
+          canceled: "cancelled",
+          "已取消": "cancelled"
+        };
+
+        return map[raw] || raw || "unknown";
+      }
+
+      if (feature === "visitor") {
+        const map = {
+          pending: "pending",
+          "待審核": "pending",
+          "待處理": "pending",
+          approved: "approved",
+          "已核准": "approved",
+          "已通過": "approved",
+          rejected: "rejected",
+          "已拒絕": "rejected",
+          "已駁回": "rejected"
+        };
+
+        return map[raw] || raw || "unknown";
+      }
+
+      return raw || "unknown";
+    }
+
+    function normalizeStatus(value) {
+      return normalizeFeatureStatus(
+        "maintenance",
+        value
+      );
     }
 
     function getStatusBadge(value) {
@@ -677,7 +774,8 @@
     function getSideBadge(side) {
       if (!side) return "";
 
-      const isPublic = String(side).includes("公共");
+      const isPublic =
+        String(side).includes("公共");
 
       return `
         <span class="status-badge ${
@@ -704,20 +802,76 @@
       return `
         <div class="flex min-w-0 items-center gap-2">
           <div class="heading-icon">
-            <i data-lucide="${icon}" class="h-4 w-4" aria-hidden="true"></i>
+            <i
+              data-lucide="${icon}"
+              class="h-4 w-4"
+              aria-hidden="true"
+            ></i>
           </div>
-          <h2 class="section-title text-base">${title}</h2>
+
+          <h2 class="section-title text-base">
+            ${title}
+          </h2>
         </div>
       `;
     }
 
+    function prepareListener(feature) {
+      listeners.get(feature)?.();
+      listeners.delete(feature);
+
+      const version =
+        (listenerVersions.get(feature) || 0) + 1;
+
+      listenerVersions.set(feature, version);
+
+      return version;
+    }
+
+    function listenerIsCurrent(feature, version) {
+      return listenerVersions.get(feature) === version;
+    }
+
     // =====================================================
-    // 通知：訪客與維修
+    // 共用通知：與包裹頁面使用相同 v2 格式
     // =====================================================
+    const features = [
+      "package",
+      "maintenance",
+      "visitor",
+      "medical"
+    ];
+
     const notificationMemory = {};
 
     function notificationKey(feature) {
-      return `smartdorm:${feature}-notifications:v1:${studentId}`;
+      return `smartdorm:${feature}-notifications:v2:${studentId}`;
+    }
+
+    function normalizeNotificationState(value) {
+      if (
+        !value ||
+        !value.statuses ||
+        typeof value.statuses !== "object" ||
+        Array.isArray(value.statuses)
+      ) {
+        return null;
+      }
+
+      const unreadIds = Array.isArray(value.unreadIds)
+        ? [...new Set(
+            value.unreadIds.filter(
+              id => typeof id === "string"
+            )
+          )].sort()
+        : [];
+
+      return {
+        initialized: value.initialized === true,
+        statuses: value.statuses,
+        unreadIds,
+        unread: unreadIds.length
+      };
     }
 
     function readNotification(feature) {
@@ -726,44 +880,22 @@
           localStorage.getItem(notificationKey(feature)) || "null"
         );
 
-        if (
-          value &&
-          value.statuses &&
-          typeof value.statuses === "object"
-        ) {
-          return {
-            initialized: value.initialized === true,
-            statuses: value.statuses,
-            unread: Math.max(
-              0,
-              Math.floor(Number(value.unread) || 0)
-            )
-          };
-        }
+        const state =
+          normalizeNotificationState(value);
+
+        if (state) return state;
       } catch (error) {
         console.warn("通知快取讀取失敗：", error);
       }
 
-      return notificationMemory[feature] || {
+      return normalizeNotificationState(
+        notificationMemory[feature]
+      ) || {
         initialized: false,
         statuses: {},
+        unreadIds: [],
         unread: 0
       };
-    }
-
-    function saveNotification(feature, state) {
-      notificationMemory[feature] = state;
-
-      try {
-        localStorage.setItem(
-          notificationKey(feature),
-          JSON.stringify(state)
-        );
-      } catch (error) {
-        console.warn("通知快取儲存失敗：", error);
-      }
-
-      paintNotification(feature);
     }
 
     function paintNotification(feature) {
@@ -773,10 +905,12 @@
 
       if (!link) return;
 
-      const count = readNotification(feature).unread;
+      const state = readNotification(feature);
+      const hasUnread = state.unreadIds.length > 0;
+
       let badge = link.querySelector(".unread-badge");
 
-      if (!count) {
+      if (!hasUnread) {
         badge?.remove();
         return;
       }
@@ -787,66 +921,292 @@
         link.appendChild(badge);
       }
 
-      badge.textContent = count > 99 ? "99+" : String(count);
-      badge.setAttribute("aria-label", `${count} 筆未讀通知`);
+      badge.textContent = "";
+      badge.setAttribute("role", "img");
+      badge.setAttribute("aria-label", "有未讀通知");
+      badge.title = "有未讀通知";
+    }
+
+    function saveNotification(feature, state) {
+      const normalized =
+        normalizeNotificationState(state);
+
+      if (!normalized) return;
+
+      notificationMemory[feature] = normalized;
+
+      try {
+        const key = notificationKey(feature);
+        const serialized = JSON.stringify(normalized);
+
+        if (localStorage.getItem(key) !== serialized) {
+          localStorage.setItem(key, serialized);
+        }
+      } catch (error) {
+        console.warn("通知快取儲存失敗：", error);
+      }
+
+      paintNotification(feature);
+    }
+
+    // =====================================================
+    // 維修通知已讀條件
+    // =====================================================
+    function canMarkMaintenanceAsRead() {
+      const currentFile =
+        window.location.pathname.split("/").pop();
+
+      return (
+        currentFile === "maintenance.html" &&
+        document.visibilityState === "visible" &&
+        maintenanceReadReady &&
+        !loading &&
+        !loadError &&
+        Boolean(
+          document.getElementById("records-container")
+        )
+      );
     }
 
     function clearMaintenanceNotifications() {
-      if (document.visibilityState !== "visible") return;
+      if (!canMarkMaintenanceAsRead()) return;
 
       const state = readNotification("maintenance");
 
-      if (state.unread) {
-        state.unread = 0;
-        saveNotification("maintenance", state);
-      } else {
-        paintNotification("maintenance");
-      }
+      const displayedIds = new Set(
+        records.map(record => String(record.id))
+      );
+
+      const statuses = {
+        ...state.statuses
+      };
+
+      records.forEach(record => {
+        statuses[String(record.id)] =
+          normalizeStatus(record.status);
+      });
+
+      const unreadIds = state.unreadIds.filter(
+        id => !displayedIds.has(id)
+      );
+
+      saveNotification("maintenance", {
+        initialized: true,
+        statuses,
+        unreadIds,
+        unread: unreadIds.length
+      });
     }
 
+    // =====================================================
+    // 訪客通知資格：已核准且到訪時間尚未到
+    // =====================================================
+    function visitorArrivalMillis(record) {
+      if (typeof record.date?.toDate === "function") {
+        const time = record.date.toDate().getTime();
+        return Number.isFinite(time) ? time : 0;
+      }
+
+      const dateText = String(record.date ?? "")
+        .normalize("NFKC")
+        .trim();
+
+      const timeText = String(record.visitTime ?? "")
+        .normalize("NFKC")
+        .trim();
+
+      const dateMatch = dateText.match(
+        /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/
+      );
+
+      const timeMatch = timeText.match(
+        /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/
+      );
+
+      if (!dateMatch || !timeMatch) return 0;
+
+      const year = Number(dateMatch[1]);
+      const month = Number(dateMatch[2]);
+      const day = Number(dateMatch[3]);
+
+      const hour = Number(timeMatch[1]);
+      const minute = Number(timeMatch[2]);
+      const second = Number(timeMatch[3] || 0);
+
+      if (
+        month < 1 || month > 12 ||
+        day < 1 || day > 31 ||
+        hour < 0 || hour > 23 ||
+        minute < 0 || minute > 59 ||
+        second < 0 || second > 59
+      ) {
+        return 0;
+      }
+
+      const iso =
+        `${year}-${String(month).padStart(2, "0")}-` +
+        `${String(day).padStart(2, "0")}T` +
+        `${String(hour).padStart(2, "0")}:` +
+        `${String(minute).padStart(2, "0")}:` +
+        `${String(second).padStart(2, "0")}+08:00`;
+
+      const time = Date.parse(iso);
+
+      if (!Number.isFinite(time)) return 0;
+
+      const check = new Date(
+        time + 8 * 60 * 60 * 1000
+      );
+
+      if (
+        check.getUTCFullYear() !== year ||
+        check.getUTCMonth() !== month - 1 ||
+        check.getUTCDate() !== day
+      ) {
+        return 0;
+      }
+
+      return time;
+    }
+
+    function visitorCanNotify(record, now = Date.now()) {
+      return (
+        normalizeFeatureStatus(
+          "visitor",
+          record.status
+        ) === "approved" &&
+        visitorArrivalMillis(record) > now
+      );
+    }
+
+    // =====================================================
+    // 未讀案件判斷
+    // =====================================================
     function processNotifications(feature, items) {
       const previous = readNotification(feature);
-      const statuses = {};
-      let additions = 0;
+
+      const statuses = Object.create(null);
+      const unreadIds = new Set(previous.unreadIds || []);
+      const currentIds = new Set();
+      const now = Date.now();
 
       items.forEach(item => {
-        const status = feature === "maintenance"
-          ? normalizeStatus(item.status)
-          : String(item.status || "");
+        const id = String(item.id);
 
-        statuses[item.id] = status;
-
-        const existed = Object.prototype.hasOwnProperty.call(
-          previous.statuses,
-          item.id
+        const status = normalizeFeatureStatus(
+          feature,
+          item.status
         );
+
+        currentIds.add(id);
+
+        const existed =
+          Object.prototype.hasOwnProperty.call(
+            previous.statuses,
+            id
+          );
+
+        if (feature === "visitor") {
+          const arrival = visitorArrivalMillis(item);
+          const signature = `${status}|${arrival}`;
+
+          const changed =
+            !existed ||
+            previous.statuses[id] !== signature;
+
+          statuses[id] = signature;
+
+          if (!visitorCanNotify(item, now)) {
+            unreadIds.delete(id);
+          } else if (changed) {
+            unreadIds.add(id);
+          }
+
+          return;
+        }
+
+        statuses[id] = status;
 
         const changed =
           !existed ||
-          previous.statuses[item.id] !== status;
+          previous.statuses[id] !== status;
 
-        const notifiable = feature === "visitor"
-          ? ["approved", "rejected"].includes(status)
-          : ["processing", "completed", "cancelled"].includes(status);
+        let notifiable = false;
 
-        if (
-          previous.initialized &&
-          changed &&
-          notifiable
-        ) {
-          additions += 1;
+        if (feature === "package") {
+          notifiable =
+            status === "waiting" ||
+            (
+              existed &&
+              ["picked", "expired"].includes(status)
+            );
+
+        } else if (feature === "maintenance") {
+          notifiable = [
+            "pending",
+            "processing",
+            "completed",
+            "cancelled"
+          ].includes(status);
+
+        } else if (feature === "medical") {
+          notifiable =
+            previous.initialized &&
+            existed &&
+            [
+              "processing",
+              "completed",
+              "cancelled"
+            ].includes(status);
+        }
+
+        if (changed && notifiable) {
+          unreadIds.add(id);
         }
       });
 
-      const reading =
+      // 此處使用完整查詢結果，可移除已不存在的案件。
+      for (const id of unreadIds) {
+        if (!currentIds.has(id)) {
+          unreadIds.delete(id);
+        }
+      }
+
+      // 只有維修頁面自己的資料成功顯示後，
+      // 才清除維修通知，不清除其他功能通知。
+      if (
         feature === "maintenance" &&
-        document.visibilityState === "visible";
+        canMarkMaintenanceAsRead()
+      ) {
+        unreadIds.clear();
+      }
 
       saveNotification(feature, {
         initialized: true,
         statuses,
-        unread: reading ? 0 : previous.unread + additions
+        unreadIds: [...unreadIds],
+        unread: unreadIds.size
       });
+    }
+
+    function refreshVisitorExpiry() {
+      if (visitorNotificationItems === null) return;
+
+      processNotifications(
+        "visitor",
+        visitorNotificationItems
+      );
+    }
+
+    function startVisitorExpiryTimer() {
+      if (visitorExpiryTimer !== null) {
+        clearInterval(visitorExpiryTimer);
+      }
+
+      visitorExpiryTimer = setInterval(
+        refreshVisitorExpiry,
+        1000
+      );
     }
 
     // =====================================================
@@ -864,6 +1224,14 @@
       ).length;
 
       const unavailable = loading || loadError;
+
+      const formCard =
+        document.getElementById("formCard");
+
+      const formOpen = Boolean(
+        formCard &&
+        !formCard.classList.contains("hidden")
+      );
 
       const cards = [
         {
@@ -891,12 +1259,11 @@
 
       return `
         <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-
           <button
             id="openFormBtn"
             type="button"
             aria-controls="formCard"
-            aria-expanded="${!document.getElementById("formCard")?.classList.contains("hidden")}"
+            aria-expanded="${formOpen}"
             class="create-card flex min-w-0 flex-col justify-between p-4 text-left sm:p-5"
           >
             <div class="flex items-start justify-between">
@@ -909,15 +1276,23 @@
 
             <div class="mt-3">
               <p class="section-title text-lg">建立案件</p>
-              <p class="mt-1 text-xs leading-5">房間或公共區域設備報修</p>
+              <p class="mt-1 text-xs leading-5">
+                房間或公共區域設備報修
+              </p>
             </div>
           </button>
 
           ${cards.map(card => `
             <section class="ice-panel p-4 sm:p-5">
               <div class="mb-3 flex items-center justify-between gap-2">
-                <p class="maintenance-stat-title">${card.title}</p>
-                <i data-lucide="${card.icon}" class="h-4 w-4 ${card.color}"></i>
+                <p class="maintenance-stat-title">
+                  ${card.title}
+                </p>
+
+                <i
+                  data-lucide="${card.icon}"
+                  class="h-4 w-4 ${card.color}"
+                ></i>
               </div>
 
               <p class="text-3xl ${card.color}">
@@ -939,20 +1314,24 @@
     // =====================================================
     function renderForm() {
       return `
-        <section id="formCard" class="ice-panel hidden overflow-hidden">
-
+        <section
+          id="formCard"
+          class="ice-panel hidden overflow-hidden"
+        >
           <div class="section-heading flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
             ${heading("file-text", "維修報修表單")}
 
-            <button id="closeFormBtn" type="button"
+            <button
+              id="closeFormBtn"
+              type="button"
               aria-label="關閉報修表單"
-              class="menu-button shrink-0 p-2">
+              class="menu-button shrink-0 p-2"
+            >
               <i data-lucide="x" class="h-4 w-4"></i>
             </button>
           </div>
 
           <form id="mForm" class="space-y-5 p-4 sm:p-5">
-
             <fieldset>
               <legend class="mb-2">
                 報修位置類型 <span class="text-red-500">*</span>
@@ -960,27 +1339,45 @@
 
               <div class="grid grid-cols-2 gap-3 sm:max-w-sm">
                 <label class="radio-label">
-                  <input type="radio" name="mSide" value="房間內" checked>
+                  <input
+                    type="radio"
+                    name="mSide"
+                    value="房間內"
+                    checked
+                  >
                   房間內
                 </label>
 
                 <label class="radio-label">
-                  <input type="radio" name="mSide" value="公共區域">
+                  <input
+                    type="radio"
+                    name="mSide"
+                    value="公共區域"
+                  >
                   公共區域
                 </label>
               </div>
             </fieldset>
 
-            <div id="roomFields" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div
+              id="roomFields"
+              class="grid grid-cols-1 gap-4 sm:grid-cols-2"
+            >
               <div class="min-w-0">
                 <label for="mRoom" class="mb-1.5 block">
                   房號 <span class="text-red-500">*</span>
                 </label>
 
-                <input id="mRoom" type="text"
+                <input
+                  id="mRoom"
+                  type="text"
                   value="${escapeHtml(userRoom)}"
                   maxlength="50"
-                  class="form-input" readonly aria-readonly="true" required>
+                  class="form-input"
+                  readonly
+                  aria-readonly="true"
+                  required
+                >
               </div>
 
               <div class="min-w-0">
@@ -988,13 +1385,24 @@
                   床號 <span class="text-red-500">*</span>
                 </label>
 
-                <input id="mBed" type="text"
+                <input
+                  id="mBed"
+                  type="text"
                   value="${escapeHtml(userBed)}"
-                  class="form-input" readonly aria-readonly="true" required>
+                  class="form-input"
+                  readonly
+                  aria-readonly="true"
+                  required
+                >
               </div>
             </div>
 
-            <p id="residentNote" class="resident-note" role="status" aria-live="polite">
+            <p
+              id="residentNote"
+              class="resident-note"
+              role="status"
+              aria-live="polite"
+            >
               正在同步住宿資料，房號與床號由管理端設定。
             </p>
 
@@ -1003,8 +1411,15 @@
                 公共區域位置 <span class="text-red-500">*</span>
               </label>
 
-              <select id="mPlace" class="form-input" disabled>
-                <option value="" disabled selected>請選擇位置</option>
+              <select
+                id="mPlace"
+                class="form-input"
+                disabled
+              >
+                <option value="" disabled selected>
+                  請選擇位置
+                </option>
+
                 ${publicPlaces.map(place => `
                   <option value="${escapeHtml(place)}">
                     ${escapeHtml(place)}
@@ -1019,7 +1434,11 @@
                   損壞物品 <span class="text-red-500">*</span>
                 </label>
 
-                <select id="mThing" class="form-input" required></select>
+                <select
+                  id="mThing"
+                  class="form-input"
+                  required
+                ></select>
               </div>
 
               <div class="min-w-0">
@@ -1027,33 +1446,52 @@
                   損壞原因 <span class="text-red-500">*</span>
                 </label>
 
-                <select id="mReason" class="form-input" required></select>
+                <select
+                  id="mReason"
+                  class="form-input"
+                  required
+                ></select>
               </div>
             </div>
 
             <div>
-              <label for="mDesc" class="mb-1.5 block">詳細說明</label>
+              <label for="mDesc" class="mb-1.5 block">
+                詳細說明
+              </label>
 
-              <textarea id="mDesc" rows="4" maxlength="3000"
+              <textarea
+                id="mDesc"
+                rows="4"
+                maxlength="3000"
                 class="form-input"
-                placeholder="請詳細描述問題狀況..."></textarea>
+                placeholder="請詳細描述問題狀況..."
+              ></textarea>
             </div>
 
-            <div id="mMsg" role="status" aria-live="polite"
-              class="hidden rounded-xl p-3 text-sm"></div>
+            <div
+              id="mMsg"
+              role="status"
+              aria-live="polite"
+              class="hidden rounded-xl p-3 text-sm"
+            ></div>
 
             <div class="flex gap-3 pt-1">
-              <button id="submitBtn" type="submit"
-                class="primary-button flex-1 px-4 py-3 text-sm">
+              <button
+                id="submitBtn"
+                type="submit"
+                class="primary-button flex-1 px-4 py-3 text-sm"
+              >
                 提交報修
               </button>
 
-              <button id="cancelFormBtn" type="button"
-                class="secondary-button shrink-0 px-5 py-3 text-sm sm:px-7">
+              <button
+                id="cancelFormBtn"
+                type="button"
+                class="secondary-button shrink-0 px-5 py-3 text-sm sm:px-7"
+              >
                 取消
               </button>
             </div>
-
           </form>
         </section>
       `;
@@ -1077,8 +1515,11 @@
           <div class="px-4 py-8 text-center text-sm text-[#A8374C]">
             <p>無法讀取報修紀錄，請檢查網路或資料庫權限。</p>
 
-            <button id="retryBtn" type="button"
-              class="mt-3 rounded-xl border border-red-200 px-4 py-2">
+            <button
+              id="retryBtn"
+              type="button"
+              class="mt-3 rounded-xl border border-red-200 px-4 py-2"
+            >
               重新讀取
             </button>
           </div>
@@ -1170,9 +1611,13 @@
                     ${escapeHtml(locationText(record))}
                   </td>
 
-                  <td>${getSideBadge(record.side) || "—"}</td>
+                  <td>
+                    ${getSideBadge(record.side) || "—"}
+                  </td>
 
-                  <td>${getStatusBadge(record.status)}</td>
+                  <td>
+                    ${getStatusBadge(record.status)}
+                  </td>
 
                   <td class="whitespace-nowrap text-xs text-secondary">
                     ${escapeHtml(timeText(record))}
@@ -1191,43 +1636,60 @@
     function renderPage() {
       document.getElementById("page").innerHTML = `
         <div class="flex min-h-screen">
+          <div
+            id="sidebar-overlay"
+            class="hidden fixed inset-0 z-40 bg-black/40 lg:hidden"
+          ></div>
 
-          <div id="sidebar-overlay"
-            class="hidden fixed inset-0 z-40 bg-black/40 lg:hidden"></div>
-
-          <aside id="sidebar" aria-label="主要選單"
-            class="fixed inset-y-0 left-0 z-50 flex w-64 max-w-[90vw] -translate-x-full flex-col border-r transition-transform duration-300 lg:translate-x-0">
-
+          <aside
+            id="sidebar"
+            aria-label="主要選單"
+            class="fixed inset-y-0 left-0 z-50 flex w-64 max-w-[90vw] -translate-x-full flex-col border-r transition-transform duration-300 lg:translate-x-0"
+          >
             <div class="flex shrink-0 items-center justify-between gap-2 border-b border-[#E7F1F4] px-4 py-5">
-              <a href="./dashboard.html"
-                class="flex min-w-0 items-center gap-2 rounded-xl p-1 transition hover:bg-[#F0FBFD]">
-
-                <img src="./favicon.png" alt="智慧宿舍 Logo"
-                  class="h-10 w-10 shrink-0 rounded-[14px] object-contain">
+              <a
+                href="./dashboard.html"
+                class="flex min-w-0 items-center gap-2 rounded-xl p-1 transition hover:bg-[#F0FBFD]"
+              >
+                <img
+                  src="./favicon.png"
+                  alt="智慧宿舍 Logo"
+                  class="h-10 w-10 shrink-0 rounded-[14px] object-contain"
+                >
 
                 <div class="min-w-0">
                   <p class="brand-title whitespace-nowrap text-base">
                     智慧宿舍系統
                   </p>
 
-                  <p class="text-xs text-slate-400">Smart Dorm</p>
+                  <p class="text-xs text-slate-400">
+                    Smart Dorm
+                  </p>
                 </div>
               </a>
 
-              <button id="sidebar-close" type="button"
+              <button
+                id="sidebar-close"
+                type="button"
                 aria-label="關閉選單"
-                class="menu-button shrink-0 p-2 lg:hidden">
+                class="menu-button shrink-0 p-2 lg:hidden"
+              >
                 <i data-lucide="x" class="h-5 w-5"></i>
               </button>
             </div>
 
             <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto p-4">
               ${navItems.map(item => `
-                <a href="${item.href}" class="sidebar-link"
-                  ${item.active ? 'aria-current="page"' : ""}>
-
-                  <i data-lucide="${item.icon}"
-                    class="h-4 w-4 shrink-0" aria-hidden="true"></i>
+                <a
+                  href="${item.href}"
+                  class="sidebar-link"
+                  ${item.active ? 'aria-current="page"' : ""}
+                >
+                  <i
+                    data-lucide="${item.icon}"
+                    class="h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  ></i>
 
                   <span>${item.label}</span>
                 </a>
@@ -1241,33 +1703,51 @@
                 </div>
 
                 <div class="min-w-0 flex-1">
-                  <p class="truncate text-sm"><span data-resident-name>${escapeHtml(userName)}</span></p>
-                  <p class="truncate text-xs text-slate-400"><span data-resident-room>${escapeHtml(userRoom || "—")}</span></p>
+                  <p class="truncate text-sm">
+                    <span data-resident-name>
+                      ${escapeHtml(userName)}
+                    </span>
+                  </p>
+
+                  <p class="truncate text-xs text-slate-400">
+                    <span data-resident-room>
+                      ${escapeHtml(userRoom || "—")}
+                    </span>
+                  </p>
                 </div>
               </div>
 
-              <button id="logoutBtn" type="button"
-                class="flex min-h-[42px] w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-secondary transition hover:bg-red-50 hover:text-red-600">
-
+              <button
+                id="logoutBtn"
+                type="button"
+                class="flex min-h-[42px] w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-secondary transition hover:bg-red-50 hover:text-red-600"
+              >
                 <i data-lucide="log-out" class="h-4 w-4"></i>
                 登出
               </button>
             </div>
           </aside>
 
-          <div id="content-wrapper"
-            class="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-64">
-
+          <div
+            id="content-wrapper"
+            class="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-64"
+          >
             <header class="page-header sticky top-0 z-20 flex items-center gap-3 border-b px-4 py-4 sm:px-6 sm:py-5">
-              <button id="menu-btn" type="button"
-                aria-label="開啟選單" aria-controls="sidebar" aria-expanded="false"
-                class="menu-button -ml-2 shrink-0 p-2 lg:hidden">
-
+              <button
+                id="menu-btn"
+                type="button"
+                aria-label="開啟選單"
+                aria-controls="sidebar"
+                aria-expanded="false"
+                class="menu-button -ml-2 shrink-0 p-2 lg:hidden"
+              >
                 <i data-lucide="menu" class="h-6 w-6"></i>
               </button>
 
               <div class="min-w-0">
-                <h1 class="page-title text-lg sm:text-xl">維修報修</h1>
+                <h1 class="page-title text-lg sm:text-xl">
+                  維修報修
+                </h1>
 
                 <p class="mt-0.5 break-words text-sm text-secondary">
                   <span data-resident-room>${escapeHtml(userRoom || "—")}</span>｜${escapeHtml(studentId)}
@@ -1276,8 +1756,9 @@
             </header>
 
             <main class="mx-auto w-full max-w-[1500px] space-y-4 p-4 sm:space-y-5 sm:p-6">
-
-              <div id="summary-container">${renderSummary()}</div>
+              <div id="summary-container">
+                ${renderSummary()}
+              </div>
 
               ${renderForm()}
 
@@ -1285,16 +1766,22 @@
                 <div class="section-heading flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
                   ${heading("clipboard-list", "案件紀錄")}
 
-                  <span id="record-count" class="text-xs text-secondary">
+                  <span
+                    id="record-count"
+                    class="text-xs text-secondary"
+                  >
                     ${loading || loadError ? "—" : records.length} 件
                   </span>
                 </div>
 
-                <div id="records-container" aria-live="polite">
+                <div
+                  id="records-container"
+                  aria-live="polite"
+                  aria-busy="true"
+                >
                   ${renderRecords()}
                 </div>
               </section>
-
             </main>
           </div>
         </div>
@@ -1308,27 +1795,38 @@
       fillSelects("room");
       syncLocationFields();
 
-      clearMaintenanceNotifications();
-      paintNotification("visitor");
+      // 外框建立時不清除維修通知。
+      features.forEach(paintNotification);
 
       document.getElementById("openFormBtn")
         .setAttribute("aria-expanded", "false");
     }
 
     function updateRecordsUI() {
-      document.getElementById("summary-container").innerHTML =
-        renderSummary();
+      document.getElementById("summary-container")
+        .innerHTML = renderSummary();
 
-      document.getElementById("records-container").innerHTML =
-        renderRecords();
+      const container =
+        document.getElementById("records-container");
 
-      document.getElementById("record-count").textContent =
-        `${loading || loadError ? "—" : records.length} 件`;
+      container.innerHTML = renderRecords();
+
+      container.setAttribute(
+        "aria-busy",
+        String(loading)
+      );
+
+      document.getElementById("record-count")
+        .textContent =
+          `${loading || loadError ? "—" : records.length} 件`;
 
       bindOpenButton();
 
       document.getElementById("retryBtn")
-        ?.addEventListener("click", startMaintenanceListener);
+        ?.addEventListener(
+          "click",
+          startMaintenanceListener
+        );
 
       initIcons();
     }
@@ -1339,7 +1837,8 @@
     function bindOpenButton() {
       document.getElementById("openFormBtn")
         ?.addEventListener("click", () => {
-          const card = document.getElementById("formCard");
+          const card =
+            document.getElementById("formCard");
 
           card.classList.remove("hidden");
 
@@ -1366,58 +1865,96 @@
       document.getElementById("mMsg")
         .classList.add("hidden");
 
-      const openButton = document.getElementById("openFormBtn");
+      const openButton =
+        document.getElementById("openFormBtn");
 
-      openButton.setAttribute("aria-expanded", "false");
+      openButton.setAttribute(
+        "aria-expanded",
+        "false"
+      );
+
       openButton.focus();
     }
 
     function fillSelects(type) {
       document.getElementById("mThing").innerHTML = `
-        <option value="" disabled selected>請選擇損壞物品</option>
+        <option value="" disabled selected>
+          請選擇損壞物品
+        </option>
+
         ${thingOptions[type].map(value => `
-          <option value="${escapeHtml(value)}">${escapeHtml(value)}</option>
+          <option value="${escapeHtml(value)}">
+            ${escapeHtml(value)}
+          </option>
         `).join("")}
       `;
 
       document.getElementById("mReason").innerHTML = `
-        <option value="" disabled selected>請選擇損壞原因</option>
+        <option value="" disabled selected>
+          請選擇損壞原因
+        </option>
+
         ${reasonOptions[type].map(value => `
-          <option value="${escapeHtml(value)}">${escapeHtml(value)}</option>
+          <option value="${escapeHtml(value)}">
+            ${escapeHtml(value)}
+          </option>
         `).join("")}
       `;
     }
 
     function syncLocationFields() {
-      const isPublic = document.querySelector('input[name="mSide"]:checked')?.value === "公共區域";
-      document.getElementById("roomFields").classList.toggle("hidden", isPublic);
-      document.getElementById("publicFields").classList.toggle("hidden", !isPublic);
-      const room = document.getElementById("mRoom");
-      const bed = document.getElementById("mBed");
+      const isPublic = document.querySelector(
+        'input[name="mSide"]:checked'
+      )?.value === "公共區域";
+
+      document.getElementById("roomFields")
+        .classList.toggle("hidden", isPublic);
+
+      document.getElementById("publicFields")
+        .classList.toggle("hidden", !isPublic);
+
+      const room =
+        document.getElementById("mRoom");
+
+      const bed =
+        document.getElementById("mBed");
+
       room.value = userRoom;
       bed.value = userBed;
+
       [room, bed].forEach(field => {
         field.readOnly = true;
         field.setAttribute("aria-readonly", "true");
         field.required = !isPublic;
         field.disabled = submitting || isPublic;
       });
-      const place = document.getElementById("mPlace");
+
+      const place =
+        document.getElementById("mPlace");
+
       place.required = isPublic;
       place.disabled = submitting || !isPublic;
-      const note = document.getElementById("residentNote");
+
+      const note =
+        document.getElementById("residentNote");
+
       note.hidden = isPublic;
+
       note.textContent = residentProfileReady
         ? "房號與床號由管理端設定，學生不可修改。"
         : "住宿資料尚未完成同步或未設定房號／床號，暫時無法提交房間報修，請稍後再試或聯繫管理員。";
+
       document.getElementById("submitBtn").disabled =
-        submitting || (!isPublic && !residentProfileReady);
+        submitting ||
+        (!isPublic && !residentProfileReady);
     }
 
     function showFormMessage(text, success = false) {
-      const message = document.getElementById("mMsg");
+      const message =
+        document.getElementById("mMsg");
 
       message.textContent = text;
+
       message.className = `
         rounded-xl border p-3 text-sm
         ${
@@ -1429,154 +1966,342 @@
     }
 
     function applyResidentProfile(data, fromServer) {
-      userName = String(data.name ?? "").trim() || "使用者";
-      userRoom = String(data.room ?? "").trim();
-      userBed = String(data.bed ?? "").trim();
-      residentProfileReady = Boolean(fromServer && userRoom && userRoom !== "—" && userBed && userBed !== "—");
-      document.querySelectorAll("[data-resident-name]").forEach(element => {
+      userName =
+        String(data.name ?? "").trim() || "使用者";
+
+      userRoom =
+        String(data.room ?? "").trim();
+
+      userBed =
+        String(data.bed ?? "").trim();
+
+      residentProfileReady = Boolean(
+        fromServer &&
+        userRoom &&
+        userRoom !== "—" &&
+        userBed &&
+        userBed !== "—"
+      );
+
+      document.querySelectorAll(
+        "[data-resident-name]"
+      ).forEach(element => {
         element.textContent = userName;
       });
-      document.querySelectorAll("[data-resident-room]").forEach(element => {
+
+      document.querySelectorAll(
+        "[data-resident-room]"
+      ).forEach(element => {
         element.textContent = userRoom || "—";
       });
+
       try {
-        localStorage.setItem("currentUser", JSON.stringify({
-          id: studentId,
-          studentId: String(data.studentId || studentId),
-          name: userName,
-          room: userRoom,
-          bed: userBed,
-          class: String(data.class ?? ""),
-          phone: String(data.phone ?? ""),
-          role: data.role || "student"
-        }));
+        localStorage.setItem(
+          "currentUser",
+          JSON.stringify({
+            id: studentId,
+            studentId: String(
+              data.studentId || studentId
+            ),
+            name: userName,
+            room: userRoom,
+            bed: userBed,
+            class: String(data.class ?? ""),
+            phone: String(data.phone ?? ""),
+            role: data.role || "student"
+          })
+        );
       } catch (error) {
         console.warn("住宿資料快取更新失敗：", error);
       }
+
       syncLocationFields();
     }
 
+    // =====================================================
+    // 住宿資料監聽
+    // =====================================================
     function startUserListener() {
-      stopUserListener?.();
+      const version =
+        prepareListener("resident");
+
       residentProfileReady = false;
       syncLocationFields();
-      stopUserListener = onSnapshot(
+
+      const unsubscribe = onSnapshot(
         doc(db, "users", studentId),
         { includeMetadataChanges: true },
+
         snapshot => {
-          if (!snapshot.exists() || snapshot.data().role !== "student") {
+          if (
+            !listenerIsCurrent("resident", version)
+          ) {
+            return;
+          }
+
+          if (
+            !snapshot.exists() ||
+            snapshot.data().role !== "student"
+          ) {
             residentProfileReady = false;
             userRoom = "";
             userBed = "";
+
+            document.querySelectorAll(
+              "[data-resident-room]"
+            ).forEach(element => {
+              element.textContent = "—";
+            });
+
             syncLocationFields();
             return;
           }
+
           applyResidentProfile(
             snapshot.data(),
-            !snapshot.metadata.fromCache && !snapshot.metadata.hasPendingWrites
+            !snapshot.metadata.fromCache &&
+            !snapshot.metadata.hasPendingWrites
           );
         },
+
         error => {
-          console.error("住宿資料同步失敗：", error);
+          if (
+            !listenerIsCurrent("resident", version)
+          ) {
+            return;
+          }
+
+          console.error(
+            "住宿資料同步失敗：",
+            error
+          );
+
           residentProfileReady = false;
           syncLocationFields();
         }
       );
+
+      listeners.set("resident", unsubscribe);
     }
 
+    // =====================================================
+    // 表單送出
+    // =====================================================
     function bindForm() {
-      const form = document.getElementById("mForm");
-      const submitButton = document.getElementById("submitBtn");
-      const cancelButton = document.getElementById("cancelFormBtn");
-      const closeButton = document.getElementById("closeFormBtn");
-      cancelButton.addEventListener("click", closeForm);
-      closeButton.addEventListener("click", closeForm);
-      document.querySelectorAll('input[name="mSide"]').forEach(radio => {
+      const form =
+        document.getElementById("mForm");
+
+      const submitButton =
+        document.getElementById("submitBtn");
+
+      const cancelButton =
+        document.getElementById("cancelFormBtn");
+
+      const closeButton =
+        document.getElementById("closeFormBtn");
+
+      cancelButton.addEventListener(
+        "click",
+        closeForm
+      );
+
+      closeButton.addEventListener(
+        "click",
+        closeForm
+      );
+
+      document.querySelectorAll(
+        'input[name="mSide"]'
+      ).forEach(radio => {
         radio.addEventListener("change", () => {
           syncLocationFields();
-          fillSelects(radio.value === "公共區域" ? "public" : "room");
+
+          fillSelects(
+            radio.value === "公共區域"
+              ? "public"
+              : "room"
+          );
         });
       });
+
       form.addEventListener("submit", async event => {
         event.preventDefault();
-        if (submitting || !form.reportValidity()) return;
-        const side = document.querySelector('input[name="mSide"]:checked')?.value || "房間內";
-        const isPublic = side === "公共區域";
+
+        if (
+          submitting ||
+          !form.reportValidity()
+        ) {
+          return;
+        }
+
+        const side = document.querySelector(
+          'input[name="mSide"]:checked'
+        )?.value || "房間內";
+
+        const isPublic =
+          side === "公共區域";
+
         const inputValues = {
-          place: isPublic ? document.getElementById("mPlace").value : "",
+          place: isPublic
+            ? document.getElementById("mPlace").value
+            : "",
           thing: document.getElementById("mThing").value,
           reason: document.getElementById("mReason").value,
           description: document.getElementById("mDesc").value.trim()
         };
+
         submitting = true;
+
         submitButton.disabled = true;
         cancelButton.disabled = true;
         closeButton.disabled = true;
+
         submitButton.textContent = "送出中...";
-        document.getElementById("mMsg").classList.add("hidden");
-        const fields = Array.from(form.querySelectorAll("input, select, textarea"));
-        const previousDisabled = fields.map(field => field.disabled);
-        fields.forEach(field => { field.disabled = true; });
+
+        document.getElementById("mMsg")
+          .classList.add("hidden");
+
+        const fields = Array.from(
+          form.querySelectorAll(
+            "input, select, textarea"
+          )
+        );
+
+        const previousDisabled = fields.map(
+          field => field.disabled
+        );
+
+        fields.forEach(field => {
+          field.disabled = true;
+        });
+
         let success = false;
+
         try {
-          // 每次送出都重新向伺服器確認，不信任表單值或登入快取。
-          const snapshot = await getDocFromServer(doc(db, "users", studentId));
-          if (!snapshot.exists() || snapshot.data().role !== "student") {
-            throw new Error("找不到有效的學生資料，請聯繫管理員。");
+          // 送出前重新確認學生住宿資料，不信任表單值。
+          const snapshot = await getDocFromServer(
+            doc(db, "users", studentId)
+          );
+
+          if (
+            !snapshot.exists() ||
+            snapshot.data().role !== "student"
+          ) {
+            throw new Error(
+              "找不到有效的學生資料，請聯繫管理員。"
+            );
           }
+
           const profile = snapshot.data();
-          const room = String(profile.room ?? "").trim();
-          const bed = String(profile.bed ?? "").trim();
+
+          const room =
+            String(profile.room ?? "").trim();
+
+          const bed =
+            String(profile.bed ?? "").trim();
+
           applyResidentProfile(profile, true);
-          if (!isPublic && (!room || room === "—" || !bed || bed === "—")) {
-            throw new Error("管理端尚未完整設定房號與床號，請先聯繫管理員。");
+
+          if (
+            !isPublic &&
+            (
+              !room ||
+              room === "—" ||
+              !bed ||
+              bed === "—"
+            )
+          ) {
+            throw new Error(
+              "管理端尚未完整設定房號與床號，請先聯繫管理員。"
+            );
           }
-          await addDoc(collection(db, "maintenance"), {
-            ...inputValues,
-            side,
-            room: isPublic ? "" : room,
-            bed: isPublic ? "" : bed,
-            name: String(profile.name ?? "").trim() || userName,
-            studentId,
-            status: "pending",
-            timestamp: serverTimestamp()
-          });
+
+          await addDoc(
+            collection(db, "maintenance"),
+            {
+              ...inputValues,
+              side,
+              room: isPublic ? "" : room,
+              bed: isPublic ? "" : bed,
+              name: String(profile.name ?? "").trim() || userName,
+              studentId,
+              status: "pending",
+              timestamp: serverTimestamp()
+            }
+          );
+
           success = true;
         } catch (error) {
-          console.error("報修送出失敗：", error);
-          showFormMessage("送出失敗：" + error.message);
+          console.error(
+            "報修送出失敗：",
+            error
+          );
+
+          showFormMessage(
+            "送出失敗：" + error.message
+          );
         } finally {
           fields.forEach((field, index) => {
-            field.disabled = previousDisabled[index];
+            field.disabled =
+              previousDisabled[index];
           });
+
           submitting = false;
+
           cancelButton.disabled = false;
           closeButton.disabled = false;
+
           submitButton.textContent = "提交報修";
+
           syncLocationFields();
         }
+
         if (success) {
           form.reset();
           fillSelects("room");
           syncLocationFields();
-          showFormMessage("報修申請已送出，案件紀錄會自動更新。", true);
+
+          showFormMessage(
+            "報修申請已送出，案件紀錄會自動更新。",
+            true
+          );
         }
       });
     }
 
+    // =====================================================
+    // 維修案件監聽
+    // =====================================================
     function startMaintenanceListener() {
-      stopMaintenanceListener?.();
+      const version =
+        prepareListener("maintenance");
 
+      maintenanceReadReady = false;
       loading = true;
       loadError = false;
+
       updateRecordsUI();
 
-      // 保留舊欄位 ID 與新欄位 studentId 相容方式。
-      stopMaintenanceListener = onSnapshot(
+      const unsubscribe = onSnapshot(
         collection(db, "maintenance"),
         { includeMetadataChanges: true },
 
         snapshot => {
+          if (
+            !listenerIsCurrent(
+              "maintenance",
+              version
+            )
+          ) {
+            return;
+          }
+
+          const serverConfirmed =
+            !snapshot.metadata.fromCache &&
+            !snapshot.metadata.hasPendingWrites;
+
+          maintenanceReadReady = false;
+
           records = snapshot.docs
             .map(item => ({
               ...item.data(),
@@ -1587,84 +2312,216 @@
               record.ID === studentId
             )
             .sort((a, b) =>
-              (recordDate(b)?.getTime() || 0) -
-              (recordDate(a)?.getTime() || 0)
+              (
+                recordDate(b)?.getTime() || 0
+              ) -
+              (
+                recordDate(a)?.getTime() || 0
+              ) ||
+              a.id.localeCompare(b.id)
             );
 
           loading = false;
           loadError = false;
 
+          // 先更新畫面，再允許標記已讀。
           updateRecordsUI();
 
-          if (
-            !snapshot.metadata.fromCache &&
-            !snapshot.metadata.hasPendingWrites
-          ) {
-            processNotifications("maintenance", records);
+          if (!serverConfirmed) {
+            paintNotification("maintenance");
+            return;
           }
+
+          maintenanceReadReady = true;
+
+          processNotifications(
+            "maintenance",
+            records
+          );
+
+          clearMaintenanceNotifications();
         },
 
         error => {
-          console.error("維修紀錄監聽失敗：", error);
-
-          loading = false;
-          loadError = true;
-          updateRecordsUI();
-        }
-      );
-    }
-
-    function startVisitorNotifications() {
-      stopVisitorListener?.();
-
-      stopVisitorListener = onSnapshot(
-        query(
-          collection(db, "visitor"),
-          where("studentId", "==", studentId)
-        ),
-        { includeMetadataChanges: true },
-
-        snapshot => {
           if (
-            snapshot.metadata.fromCache ||
-            snapshot.metadata.hasPendingWrites
+            !listenerIsCurrent(
+              "maintenance",
+              version
+            )
           ) {
             return;
           }
 
-          const visitors = snapshot.docs.map(item => ({
-            ...item.data(),
-            id: item.id
-          }));
+          console.error(
+            "維修紀錄監聽失敗：",
+            error
+          );
 
-          processNotifications("visitor", visitors);
-        },
+          maintenanceReadReady = false;
+          loading = false;
+          loadError = true;
 
-        error => {
-          console.warn("訪客通知監聽失敗：", error);
+          updateRecordsUI();
+          paintNotification("maintenance");
         }
       );
+
+      listeners.set(
+        "maintenance",
+        unsubscribe
+      );
+    }
+
+    // =====================================================
+    // 包裹、訪客與緊急通知
+    // =====================================================
+    function startOtherNotifications() {
+      visitorNotificationItems = null;
+      startVisitorExpiryTimer();
+
+      const configs = [
+        {
+          feature: "package",
+          ref: collection(db, "packages")
+        },
+        {
+          feature: "visitor",
+          ref: query(
+            collection(db, "visitor"),
+            where("studentId", "==", studentId)
+          )
+        },
+        {
+          feature: "medical",
+          ref: query(
+            collection(db, "medical"),
+            where("studentId", "==", studentId)
+          )
+        }
+      ];
+
+      configs.forEach(config => {
+        const version =
+          prepareListener(config.feature);
+
+        const unsubscribe = onSnapshot(
+          config.ref,
+          { includeMetadataChanges: true },
+
+          snapshot => {
+            if (
+              !listenerIsCurrent(
+                config.feature,
+                version
+              )
+            ) {
+              return;
+            }
+
+            if (
+              snapshot.metadata.fromCache ||
+              snapshot.metadata.hasPendingWrites
+            ) {
+              if (
+                config.feature === "visitor"
+              ) {
+                visitorNotificationItems = null;
+              }
+
+              return;
+            }
+
+            let items = snapshot.docs.map(item => ({
+              ...item.data(),
+              id: item.id
+            }));
+
+            if (config.feature === "package") {
+              items = items.filter(item =>
+                item.studentId === studentId ||
+                item.ID === studentId
+              );
+            }
+
+            if (config.feature === "visitor") {
+              visitorNotificationItems = items;
+            }
+
+            processNotifications(
+              config.feature,
+              items
+            );
+          },
+
+          error => {
+            if (
+              !listenerIsCurrent(
+                config.feature,
+                version
+              )
+            ) {
+              return;
+            }
+
+            if (config.feature === "visitor") {
+              visitorNotificationItems = null;
+            }
+
+            console.warn(
+              `${config.feature} 通知監聽失敗：`,
+              error
+            );
+
+            paintNotification(
+              config.feature
+            );
+          }
+        );
+
+        listeners.set(
+          config.feature,
+          unsubscribe
+        );
+      });
     }
 
     // =====================================================
     // 手機選單
     // =====================================================
     function bindSidebar() {
-      const sidebar = document.getElementById("sidebar");
-      const overlay = document.getElementById("sidebar-overlay");
-      const menuButton = document.getElementById("menu-btn");
-      const closeButton = document.getElementById("sidebar-close");
-      const content = document.getElementById("content-wrapper");
+      const sidebar =
+        document.getElementById("sidebar");
 
-      const desktop = window.matchMedia("(min-width: 1024px)");
+      const overlay =
+        document.getElementById("sidebar-overlay");
+
+      const menuButton =
+        document.getElementById("menu-btn");
+
+      const closeButton =
+        document.getElementById("sidebar-close");
+
+      const content =
+        document.getElementById("content-wrapper");
+
+      const desktop = window.matchMedia(
+        "(min-width: 1024px)"
+      );
 
       let open = false;
 
       function sync() {
         const mobile = !desktop.matches;
 
-        sidebar.classList.toggle("-translate-x-full", !open);
-        overlay.classList.toggle("hidden", !mobile || !open);
+        sidebar.classList.toggle(
+          "-translate-x-full",
+          !open
+        );
+
+        overlay.classList.toggle(
+          "hidden",
+          !mobile || !open
+        );
 
         document.body.classList.toggle(
           "overflow-hidden",
@@ -1701,15 +2558,28 @@
         closeButton.focus();
       });
 
-      closeButton.addEventListener("click", () => close());
-      overlay.addEventListener("click", () => close());
+      closeButton.addEventListener(
+        "click",
+        () => close()
+      );
+
+      overlay.addEventListener(
+        "click",
+        () => close()
+      );
 
       document.querySelectorAll(".sidebar-link")
         .forEach(link => {
-          link.addEventListener("click", () => close(false));
+          link.addEventListener("click", () => {
+            // 不在點選連結時提前清除目標頁的通知。
+            close(false);
+          });
         });
 
-      desktop.addEventListener("change", () => close(false));
+      desktop.addEventListener(
+        "change",
+        () => close(false)
+      );
 
       document.addEventListener("keydown", event => {
         if (!open || desktop.matches) return;
@@ -1719,31 +2589,35 @@
           return;
         }
 
-        if (event.key === "Tab") {
-          const elements = Array.from(
-            sidebar.querySelectorAll(
-              'a[href], button:not([disabled])'
-            )
-          ).filter(element => element.getClientRects().length);
+        if (event.key !== "Tab") return;
 
-          const first = elements[0];
-          const last = elements[elements.length - 1];
+        const elements = Array.from(
+          sidebar.querySelectorAll(
+            "a[href], button:not([disabled])"
+          )
+        ).filter(element =>
+          element.getClientRects().length
+        );
 
-          if (!first || !last) return;
+        const first = elements[0];
 
-          if (
-            event.shiftKey &&
-            document.activeElement === first
-          ) {
-            event.preventDefault();
-            last.focus();
-          } else if (
-            !event.shiftKey &&
-            document.activeElement === last
-          ) {
-            event.preventDefault();
-            first.focus();
-          }
+        const last =
+          elements[elements.length - 1];
+
+        if (!first || !last) return;
+
+        if (
+          event.shiftKey &&
+          document.activeElement === first
+        ) {
+          event.preventDefault();
+          last.focus();
+        } else if (
+          !event.shiftKey &&
+          document.activeElement === last
+        ) {
+          event.preventDefault();
+          first.focus();
         }
       });
 
@@ -1752,9 +2626,16 @@
           stopListeners();
 
           [
-            "studentId", "currentUser", "isLoggedIn",
-            "userId", "userName", "userRole", "userRoom"
-          ].forEach(key => localStorage.removeItem(key));
+            "studentId",
+            "currentUser",
+            "isLoggedIn",
+            "userId",
+            "userName",
+            "userRole",
+            "userRoom"
+          ].forEach(key => {
+            localStorage.removeItem(key);
+          });
 
           window.location.replace("./login.html");
         });
@@ -1766,54 +2647,85 @@
     // 分頁與通知同步
     // =====================================================
     function stopListeners() {
-      stopUserListener?.();
-      stopUserListener = null;
-      stopMaintenanceListener?.();
-      stopVisitorListener?.();
+      maintenanceReadReady = false;
+      residentProfileReady = false;
 
-      stopMaintenanceListener = null;
-      stopVisitorListener = null;
+      if (visitorExpiryTimer !== null) {
+        clearInterval(visitorExpiryTimer);
+        visitorExpiryTimer = null;
+      }
+
+      visitorNotificationItems = null;
+
+      for (const feature of listenerVersions.keys()) {
+        listenerVersions.set(
+          feature,
+          (listenerVersions.get(feature) || 0) + 1
+        );
+      }
+
+      listeners.forEach(unsubscribe => {
+        unsubscribe();
+      });
+
+      listeners.clear();
     }
 
     document.addEventListener(
       "visibilitychange",
-      clearMaintenanceNotifications
+      () => {
+        if (
+          document.visibilityState !== "visible"
+        ) {
+          return;
+        }
+
+        clearMaintenanceNotifications();
+        refreshVisitorExpiry();
+        features.forEach(paintNotification);
+      }
     );
 
     window.addEventListener("focus", () => {
       clearMaintenanceNotifications();
-      paintNotification("visitor");
+      refreshVisitorExpiry();
+      features.forEach(paintNotification);
     });
 
     window.addEventListener("storage", event => {
-      if (
-        event.key === notificationKey("maintenance") ||
-        event.key === null
-      ) {
-        if (document.visibilityState === "visible") {
-          clearMaintenanceNotifications();
-        } else {
-          paintNotification("maintenance");
+      features.forEach(feature => {
+        if (
+          event.key !== notificationKey(feature) &&
+          event.key !== null
+        ) {
+          return;
         }
-      }
 
-      if (
-        event.key === notificationKey("visitor") ||
-        event.key === null
-      ) {
-        paintNotification("visitor");
-      }
+        delete notificationMemory[feature];
+
+        if (feature === "maintenance") {
+          clearMaintenanceNotifications();
+        }
+
+        paintNotification(feature);
+      });
     });
 
-    window.addEventListener("pagehide", stopListeners);
+    window.addEventListener(
+      "pagehide",
+      stopListeners
+    );
 
     window.addEventListener("pageshow", event => {
-      if (event.persisted) {
-        clearMaintenanceNotifications();
-        startUserListener();
-        startMaintenanceListener();
-        startVisitorNotifications();
-      }
+      if (!event.persisted) return;
+
+      maintenanceReadReady = false;
+
+      features.forEach(paintNotification);
+
+      startUserListener();
+      startMaintenanceListener();
+      startOtherNotifications();
     });
 
     // =====================================================
@@ -1822,7 +2734,7 @@
     renderPage();
     startUserListener();
     startMaintenanceListener();
-    startVisitorNotifications();
+    startOtherNotifications();
   </script>
 </body>
 </html>

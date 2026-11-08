@@ -173,25 +173,21 @@
       box-shadow: 0 3px 9px rgba(26, 35, 126, 0.035);
     }
 
-    .visitor-unread-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+    /* 通知：黃色小圓點，不顯示數字 */
+    .unread-badge {
+      display: inline-block;
       flex-shrink: 0;
 
       margin-left: auto;
-      min-width: 23px;
-      height: 23px;
-      padding: 0 6px;
+      width: 10px;
+      min-width: 10px;
+      height: 10px;
+      padding: 0;
 
-      border-radius: 999px;
+      border-radius: 50%;
       background: var(--penguin);
-      color: var(--ocean);
-
-      font-family: "Noto Sans TC", sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1;
+      box-shadow: 0 0 0 3px rgba(255, 179, 0, 0.12);
+      vertical-align: middle;
     }
 
     .page-header {
@@ -455,7 +451,11 @@
     let freshnessTimer = null;
     let lastLiveAt = 0;
 
-    let stopVisitorListener = null;
+    const stopNotificationListeners = [];
+
+    let notificationListenerVersion = 0;
+    let visitorNotificationItems = null;
+    let visitorExpiryTimer = null;
 
     const liveLabels = [];
     const liveValues = [];
@@ -474,8 +474,12 @@
 
     function fmt(value) {
       const number = Number(value);
+
       if (!Number.isFinite(number)) return "—";
-      return number < 10 ? number.toFixed(3) : number.toFixed(2);
+
+      return number < 10
+        ? number.toFixed(3)
+        : number.toFixed(2);
     }
 
     function escapeHtml(value) {
@@ -506,7 +510,10 @@
       }
 
       const number = Number(value);
-      return Number.isFinite(number) ? number : null;
+
+      return Number.isFinite(number)
+        ? number
+        : null;
     }
 
     // 新資料 usage_wh；舊資料 usage 仍視為 kWh。
@@ -545,14 +552,22 @@
       }
 
       const hour = parseInt(record.hour, 10);
-      return Number.isInteger(hour) && hour >= 0 && hour < 24
+
+      return Number.isInteger(hour) &&
+        hour >= 0 &&
+        hour < 24
         ? hour
         : null;
     }
 
-    function levelOf(value, warn = DAY_WARN, over = DAY_OVER) {
+    function levelOf(
+      value,
+      warn = DAY_WARN,
+      over = DAY_OVER
+    ) {
       if (value > over) return "over";
       if (value >= warn) return "warn";
+
       return "normal";
     }
 
@@ -560,16 +575,28 @@
       const level = levelOf(value);
 
       const items = {
-        normal: { label: "正常", icon: "circle-check" },
-        warn: { label: "警戒", icon: "triangle-alert" },
-        over: { label: "超標", icon: "zap" }
+        normal: {
+          label: "正常",
+          icon: "circle-check"
+        },
+        warn: {
+          label: "警戒",
+          icon: "triangle-alert"
+        },
+        over: {
+          label: "超標",
+          icon: "zap"
+        }
       };
 
       const item = items[level];
 
       return `
         <span class="status-pill status-${level}">
-          <i data-lucide="${item.icon}" class="h-3 w-3"></i>
+          <i
+            data-lucide="${item.icon}"
+            class="h-3 w-3"
+          ></i>
           ${item.label}
         </span>
       `;
@@ -634,7 +661,8 @@
           const hour = hourOf(record);
 
           if (hour !== null) {
-            hourData[hour] = Number(usageOf(record).toFixed(3));
+            hourData[hour] =
+              Number(usageOf(record).toFixed(3));
           }
         });
 
@@ -714,7 +742,8 @@
         );
 
         if (index >= 0 && index < 7) {
-          weekChartData[index] = Number(hourSum.toFixed(3));
+          weekChartData[index] =
+            Number(hourSum.toFixed(3));
         }
       }
 
@@ -743,17 +772,25 @@
         monthVal,
         monthChangePct,
         monthPct,
-        monthRemain: Math.max(MONTH_LIMIT - monthVal, 0),
+        monthRemain: Math.max(
+          MONTH_LIMIT - monthVal,
+          0
+        ),
         remainPct: 100 - monthPct,
         hourLabels,
         hourData,
         weekLabels: [
-          "週一", "週二", "週三", "週四",
-          "週五", "週六", "週日"
+          "週一",
+          "週二",
+          "週三",
+          "週四",
+          "週五",
+          "週六",
+          "週日"
         ],
         weekChartData,
 
-        // 實際為從今天往前切成每七天一組，並非曆週。
+        // 從今天往前切成每七天一組，並非曆週。
         monthWeekLabels: [
           "21–27天前",
           "14–20天前",
@@ -771,23 +808,58 @@
     // 導覽
     // =====================================================
     const navItems = [
-      { href: "./dashboard.html", icon: "layout-dashboard", label: "首頁 Dashboard" },
-      { href: "./room-control.html", icon: "home", label: "房間控制" },
-      { href: "./energy.html", icon: "zap", label: "能源監控", active: true },
-      { href: "./package.html", icon: "package", label: "包裹管理" },
-      { href: "./maintenance.html", icon: "wrench", label: "維修報修" },
-      { href: "./visitor.html", icon: "users", label: "訪客管理" },
-      { href: "./medical.html", icon: "heart-pulse", label: "緊急通知" }
+      {
+        href: "./dashboard.html",
+        icon: "layout-dashboard",
+        label: "首頁 Dashboard"
+      },
+      {
+        href: "./room-control.html",
+        icon: "home",
+        label: "房間控制"
+      },
+      {
+        href: "./energy.html",
+        icon: "zap",
+        label: "能源監控",
+        active: true
+      },
+      {
+        href: "./package.html",
+        icon: "package",
+        label: "包裹管理"
+      },
+      {
+        href: "./maintenance.html",
+        icon: "wrench",
+        label: "維修報修"
+      },
+      {
+        href: "./visitor.html",
+        icon: "users",
+        label: "訪客管理"
+      },
+      {
+        href: "./medical.html",
+        icon: "heart-pulse",
+        label: "緊急通知"
+      }
     ];
 
     function heading(icon, title) {
       return `
         <div class="flex min-w-0 items-center gap-2">
           <div class="heading-icon">
-            <i data-lucide="${icon}" class="h-4 w-4" aria-hidden="true"></i>
+            <i
+              data-lucide="${icon}"
+              class="h-4 w-4"
+              aria-hidden="true"
+            ></i>
           </div>
 
-          <h2 class="section-title text-base">${title}</h2>
+          <h2 class="section-title text-base">
+            ${title}
+          </h2>
         </div>
       `;
     }
@@ -821,7 +893,9 @@
           icon: "zap",
           value: data?.todayVal,
           limit: DAY_WARN,
-          hint: unavailable ? "—" : statusText(dayLevel),
+          hint: unavailable
+            ? "—"
+            : statusText(dayLevel),
           level: dayLevel
         },
         {
@@ -829,7 +903,9 @@
           icon: "calendar-days",
           value: data?.weekVal,
           limit: WEEK_WARN,
-          hint: unavailable ? "—" : statusText(weekLevel),
+          hint: unavailable
+            ? "—"
+            : statusText(weekLevel),
           level: weekLevel
         },
         {
@@ -849,10 +925,17 @@
       return `
         <div class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
           ${cards.map((card, index) => `
-            <section class="ice-panel p-4 ${index === 2 ? "col-span-2 md:col-span-1" : ""}">
+            <section class="ice-panel p-4 ${
+              index === 2
+                ? "col-span-2 md:col-span-1"
+                : ""
+            }">
               <div class="mb-3 flex items-start justify-between gap-2">
                 <div class="heading-icon">
-                  <i data-lucide="${card.icon}" class="h-4 w-4"></i>
+                  <i
+                    data-lucide="${card.icon}"
+                    class="h-4 w-4"
+                  ></i>
                 </div>
 
                 <span class="text-[11px] sm:text-xs ${
@@ -866,11 +949,15 @@
                 </span>
               </div>
 
-              <p class="text-sm text-secondary">${card.title}</p>
+              <p class="text-sm text-secondary">
+                ${card.title}
+              </p>
 
               <p class="mt-1 break-words text-2xl text-[#1A237E]">
                 ${unavailable ? "—" : fmt(card.value)}
-                <span class="text-xs text-secondary">${UNIT}</span>
+                <span class="text-xs text-secondary">
+                  ${UNIT}
+                </span>
               </p>
 
               <p class="mt-1 text-xs text-secondary">
@@ -881,13 +968,20 @@
         </div>
 
         ${historyLoading ? `
-          <p class="mt-2 text-xs text-secondary">歷史資料讀取中...</p>
+          <p class="mt-2 text-xs text-secondary">
+            歷史資料讀取中...
+          </p>
         ` : historyError ? `
           <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-[#A8374C]">
-            <p>歷史統計讀取失敗，即時監測仍可使用。</p>
+            <p>
+              歷史統計讀取失敗，即時監測仍可使用。
+            </p>
 
-            <button id="retryHistory" type="button"
-              class="rounded-xl border border-red-200 bg-white px-3 py-1.5">
+            <button
+              id="retryHistory"
+              type="button"
+              class="rounded-xl border border-red-200 bg-white px-3 py-1.5"
+            >
               重新讀取
             </button>
           </div>
@@ -917,12 +1011,21 @@
             return `
               <article class="p-4">
                 <div class="flex items-center justify-between gap-2">
-                  <p class="text-sm">${escapeHtml(toDateStr(record) || "—")}</p>
+                  <p class="text-sm">
+                    ${escapeHtml(toDateStr(record) || "—")}
+                  </p>
+
                   ${getStatusBadge(value)}
                 </div>
 
                 <div class="mt-2 flex items-center justify-between gap-2 text-sm">
-                  <p>${fmt(value)} <span class="text-xs text-secondary">${UNIT}</span></p>
+                  <p>
+                    ${fmt(value)}
+                    <span class="text-xs text-secondary">
+                      ${UNIT}
+                    </span>
+                  </p>
+
                   ${getEvalText(value)}
                 </div>
               </article>
@@ -948,7 +1051,9 @@
 
                 return `
                   <tr>
-                    <td>${escapeHtml(toDateStr(record) || "—")}</td>
+                    <td>
+                      ${escapeHtml(toDateStr(record) || "—")}
+                    </td>
                     <td>${fmt(value)} ${UNIT}</td>
                     <td>${getStatusBadge(value)}</td>
                     <td>${getEvalText(value)}</td>
@@ -962,7 +1067,11 @@
     }
 
     function renderProgress() {
-      if (historyLoading || historyError || !summary) {
+      if (
+        historyLoading ||
+        historyError ||
+        !summary
+      ) {
         return '<p class="text-sm text-secondary">暫無可用統計。</p>';
       }
 
@@ -971,7 +1080,11 @@
       return `
         <div class="mb-2 flex flex-wrap justify-between gap-1 text-xs text-secondary">
           <span>已使用</span>
-          <span>${fmt(summary.monthVal)} / ${MONTH_LIMIT} ${UNIT}</span>
+
+          <span>
+            ${fmt(summary.monthVal)} /
+            ${MONTH_LIMIT} ${UNIT}
+          </span>
         </div>
 
         <div
@@ -985,13 +1098,17 @@
           <div
             class="h-full rounded-full transition-all duration-700"
             style="width:${summary.monthPct.toFixed(1)}%;background:${
-              summary.monthPct > 87 ? "#C45568" : "#FFB300"
+              summary.monthPct > 87
+                ? "#C45568"
+                : "#FFB300"
             }"
           ></div>
         </div>
 
         <p class="mt-2 text-xs ${
-          summary.remainPct <= 13 ? "text-[#A8374C]" : "text-[#855400]"
+          summary.remainPct <= 13
+            ? "text-[#A8374C]"
+            : "text-[#855400]"
         }">
           ${
             exceeded
@@ -1008,36 +1125,61 @@
     function renderPage() {
       document.getElementById("page").innerHTML = `
         <div class="flex min-h-screen">
-          <div id="sidebar-overlay"
-            class="hidden fixed inset-0 z-40 bg-black/40 lg:hidden"></div>
+          <div
+            id="sidebar-overlay"
+            class="hidden fixed inset-0 z-40 bg-black/40 lg:hidden"
+          ></div>
 
-          <aside id="sidebar" aria-label="主要選單"
-            class="fixed inset-y-0 left-0 z-50 flex w-64 max-w-[90vw] -translate-x-full flex-col border-r transition-transform duration-300 lg:translate-x-0">
-
+          <aside
+            id="sidebar"
+            aria-label="主要選單"
+            class="fixed inset-y-0 left-0 z-50 flex w-64 max-w-[90vw] -translate-x-full flex-col border-r transition-transform duration-300 lg:translate-x-0"
+          >
             <div class="flex shrink-0 items-center justify-between gap-2 border-b border-[#E7F1F4] px-4 py-5">
-              <a href="./dashboard.html"
-                class="flex min-w-0 items-center gap-2 rounded-xl p-1 transition hover:bg-[#F0FBFD]">
-
-                <img src="./favicon.png" alt="智慧宿舍 Logo"
-                  class="h-10 w-10 shrink-0 rounded-[14px] object-contain">
+              <a
+                href="./dashboard.html"
+                class="flex min-w-0 items-center gap-2 rounded-xl p-1 transition hover:bg-[#F0FBFD]"
+              >
+                <img
+                  src="./favicon.png"
+                  alt="智慧宿舍 Logo"
+                  class="h-10 w-10 shrink-0 rounded-[14px] object-contain"
+                >
 
                 <div class="min-w-0">
-                  <p class="brand-title whitespace-nowrap text-base">智慧宿舍系統</p>
-                  <p class="text-xs text-slate-400">Smart Dorm</p>
+                  <p class="brand-title whitespace-nowrap text-base">
+                    智慧宿舍系統
+                  </p>
+
+                  <p class="text-xs text-slate-400">
+                    Smart Dorm
+                  </p>
                 </div>
               </a>
 
-              <button id="sidebar-close" type="button" aria-label="關閉選單"
-                class="menu-button shrink-0 p-2 lg:hidden">
+              <button
+                id="sidebar-close"
+                type="button"
+                aria-label="關閉選單"
+                class="menu-button shrink-0 p-2 lg:hidden"
+              >
                 <i data-lucide="x" class="h-5 w-5"></i>
               </button>
             </div>
 
             <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto p-4">
               ${navItems.map(item => `
-                <a href="${item.href}" class="sidebar-link"
-                  ${item.active ? 'aria-current="page"' : ""}>
-                  <i data-lucide="${item.icon}" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
+                <a
+                  href="${item.href}"
+                  class="sidebar-link"
+                  ${item.active ? 'aria-current="page"' : ""}
+                >
+                  <i
+                    data-lucide="${item.icon}"
+                    class="h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  ></i>
+
                   <span>${item.label}</span>
                 </a>
               `).join("")}
@@ -1050,29 +1192,48 @@
                 </div>
 
                 <div class="min-w-0 flex-1">
-                  <p class="truncate text-sm">${escapeHtml(userName)}</p>
-                  <p class="truncate text-xs text-slate-400">${escapeHtml(userRoom)}</p>
+                  <p class="truncate text-sm">
+                    ${escapeHtml(userName)}
+                  </p>
+
+                  <p class="truncate text-xs text-slate-400">
+                    ${escapeHtml(userRoom)}
+                  </p>
                 </div>
               </div>
 
-              <button id="logoutBtn" type="button"
-                class="flex min-h-[42px] w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-secondary transition hover:bg-red-50 hover:text-red-600">
+              <button
+                id="logoutBtn"
+                type="button"
+                class="flex min-h-[42px] w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-secondary transition hover:bg-red-50 hover:text-red-600"
+              >
                 <i data-lucide="log-out" class="h-4 w-4"></i>
                 登出
               </button>
             </div>
           </aside>
 
-          <div id="content-wrapper" class="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-64">
+          <div
+            id="content-wrapper"
+            class="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-64"
+          >
             <header class="page-header sticky top-0 z-20 flex items-center gap-3 border-b px-4 py-4 sm:px-6 sm:py-5">
-              <button id="menu-btn" type="button"
-                aria-label="開啟選單" aria-controls="sidebar" aria-expanded="false"
-                class="menu-button -ml-2 shrink-0 p-2 lg:hidden">
+              <button
+                id="menu-btn"
+                type="button"
+                aria-label="開啟選單"
+                aria-controls="sidebar"
+                aria-expanded="false"
+                class="menu-button -ml-2 shrink-0 p-2 lg:hidden"
+              >
                 <i data-lucide="menu" class="h-6 w-6"></i>
               </button>
 
               <div class="min-w-0">
-                <h1 class="page-title text-lg sm:text-xl">能源監控</h1>
+                <h1 class="page-title text-lg sm:text-xl">
+                  能源監控
+                </h1>
+
                 <p class="mt-0.5 break-words text-sm text-secondary">
                   ${escapeHtml(userRoom)}｜${escapeHtml(studentId)}
                 </p>
@@ -1080,18 +1241,26 @@
             </header>
 
             <main class="mx-auto w-full max-w-[1500px] space-y-4 p-4 sm:space-y-5 sm:p-6">
-
               <!-- 即時監測 -->
               <section class="ice-panel overflow-hidden">
                 <div class="section-heading flex flex-wrap items-center justify-between gap-2 px-4 py-4 sm:px-5">
                   ${heading("activity", "即時監測")}
-                  <span id="liveStatus" class="status-pill status-neutral">準備中</span>
+
+                  <span
+                    id="liveStatus"
+                    class="status-pill status-neutral"
+                  >
+                    準備中
+                  </span>
                 </div>
 
                 <div class="p-4 sm:p-5">
                   <div class="grid grid-cols-3 divide-x divide-[#E2EFF3] text-center">
                     <div class="min-w-0 px-1 sm:px-3">
-                      <p class="text-xs sm:text-sm text-secondary">即時功率</p>
+                      <p class="text-xs sm:text-sm text-secondary">
+                        即時功率
+                      </p>
+
                       <p class="live-value mt-1">
                         <span id="livePower">—</span>
                         <span class="live-unit">W</span>
@@ -1099,7 +1268,10 @@
                     </div>
 
                     <div class="min-w-0 px-1 sm:px-3">
-                      <p class="text-xs sm:text-sm text-secondary">即時電流</p>
+                      <p class="text-xs sm:text-sm text-secondary">
+                        即時電流
+                      </p>
+
                       <p class="live-value mt-1">
                         <span id="liveCurrent">—</span>
                         <span class="live-unit">A</span>
@@ -1107,7 +1279,10 @@
                     </div>
 
                     <div class="min-w-0 px-1 sm:px-3">
-                      <p class="text-xs sm:text-sm text-secondary">今日累積</p>
+                      <p class="text-xs sm:text-sm text-secondary">
+                        今日累積
+                      </p>
+
                       <p class="live-value mt-1">
                         <span id="liveToday">—</span>
                         <span class="live-unit">Wh</span>
@@ -1121,11 +1296,18 @@
                     </p>
 
                     <div class="chart-live">
-                      <canvas id="liveChart" role="img" aria-label="即時功率走勢"></canvas>
+                      <canvas
+                        id="liveChart"
+                        role="img"
+                        aria-label="即時功率走勢"
+                      ></canvas>
                     </div>
                   </div>
 
-                  <p id="lastLiveTime" class="mt-2 text-xs text-secondary">
+                  <p
+                    id="lastLiveTime"
+                    class="mt-2 text-xs text-secondary"
+                  >
                     尚未收到即時資料
                   </p>
 
@@ -1138,41 +1320,80 @@
               </section>
 
               <!-- 歷史摘要 -->
-              <div id="stats-container">${renderStats()}</div>
+              <div id="stats-container">
+                ${renderStats()}
+              </div>
 
               <!-- 趨勢圖 -->
               <section class="ice-panel overflow-hidden">
                 <div class="section-heading flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5">
                   ${heading("chart-column", "用電趨勢分析")}
 
-                  <div class="chart-tabs" role="group" aria-label="切換用電圖表">
-                    <button class="chart-tab" type="button" data-tab="day" aria-pressed="false">日</button>
-                    <button class="chart-tab" type="button" data-tab="week" aria-pressed="true">週</button>
-                    <button class="chart-tab" type="button" data-tab="month" aria-pressed="false">月</button>
+                  <div
+                    class="chart-tabs"
+                    role="group"
+                    aria-label="切換用電圖表"
+                  >
+                    <button
+                      class="chart-tab"
+                      type="button"
+                      data-tab="day"
+                      aria-pressed="false"
+                    >
+                      日
+                    </button>
+
+                    <button
+                      class="chart-tab"
+                      type="button"
+                      data-tab="week"
+                      aria-pressed="true"
+                    >
+                      週
+                    </button>
+
+                    <button
+                      class="chart-tab"
+                      type="button"
+                      data-tab="month"
+                      aria-pressed="false"
+                    >
+                      月
+                    </button>
                   </div>
                 </div>
 
                 <div class="p-4 sm:p-5">
-                  <p id="chartNote" class="mb-3 text-xs leading-5 text-secondary"></p>
+                  <p
+                    id="chartNote"
+                    class="mb-3 text-xs leading-5 text-secondary"
+                  ></p>
 
                   <div class="chart-trend">
-                    <canvas id="energyChart" role="img" aria-label="歷史用電趨勢"></canvas>
+                    <canvas
+                      id="energyChart"
+                      role="img"
+                      aria-label="歷史用電趨勢"
+                    ></canvas>
                   </div>
 
-                  <div id="chartLegend"
-                    class="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-secondary"></div>
+                  <div
+                    id="chartLegend"
+                    class="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-secondary"
+                  ></div>
                 </div>
               </section>
 
               <div class="grid grid-cols-1 items-start gap-4 sm:gap-5 xl:grid-cols-3">
-
                 <!-- 用電紀錄 -->
                 <section class="ice-panel overflow-hidden xl:col-span-2">
                   <div class="section-heading px-4 py-4 sm:px-5">
                     ${heading("calendar", "用電紀錄")}
                   </div>
 
-                  <div id="records-container">${renderRecords()}</div>
+                  <div id="records-container">
+                    ${renderRecords()}
+                  </div>
                 </section>
 
                 <!-- 補充資訊 -->
@@ -1181,21 +1402,34 @@
                     ${heading("leaf", "節能提醒")}
 
                     <div class="mt-4 space-y-3 text-sm leading-6 text-secondary">
-                      <p>離開房間時，關閉不必要的燈光與電器。</p>
-                      <p>可搭配房間控制頁的外出或節能模式。</p>
+                      <p>
+                        離開房間時，關閉不必要的燈光與電器。
+                      </p>
+
+                      <p>
+                        可搭配房間控制頁的外出或節能模式。
+                      </p>
                     </div>
 
-                    <a href="./room-control.html"
-                      class="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#EAA300] bg-[#FFB300] px-4 py-2 text-sm text-[#1A237E]">
+                    <a
+                      href="./room-control.html"
+                      class="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#EAA300] bg-[#FFB300] px-4 py-2 text-sm text-[#1A237E]"
+                    >
                       前往房間控制
-                      <i data-lucide="arrow-right" class="h-4 w-4"></i>
+                      <i
+                        data-lucide="arrow-right"
+                        class="h-4 w-4"
+                      ></i>
                     </a>
                   </section>
 
                   <section class="ice-panel p-4 sm:p-5">
                     ${heading("gauge", "近30天用電進度")}
 
-                    <div id="progress-container" class="mt-4">
+                    <div
+                      id="progress-container"
+                      class="mt-4"
+                    >
                       ${renderProgress()}
                     </div>
                   </section>
@@ -1214,13 +1448,15 @@
 
       initIcons();
       bindSidebar();
+      features.forEach(paintNotification);
 
-      document.querySelectorAll("[data-tab]").forEach(button => {
-        button.addEventListener("click", () => {
-          currentTab = button.dataset.tab;
-          buildChart(currentTab);
+      document.querySelectorAll("[data-tab]")
+        .forEach(button => {
+          button.addEventListener("click", () => {
+            currentTab = button.dataset.tab;
+            buildChart(currentTab);
+          });
         });
-      });
     }
 
     // =====================================================
@@ -1242,10 +1478,11 @@
       hourlyRecs = [];
 
       if (results[0].status === "fulfilled") {
-        const allRecords = results[0].value.docs.map(item => ({
-          ...item.data(),
-          id: item.id
-        }));
+        const allRecords =
+          results[0].value.docs.map(item => ({
+            ...item.data(),
+            id: item.id
+          }));
 
         recs = allRecords
           .filter(record => hourOf(record) === null)
@@ -1258,7 +1495,11 @@
         );
       } else {
         historyError = true;
-        console.error("energy_records 讀取失敗：", results[0].reason);
+
+        console.error(
+          "energy_records 讀取失敗：",
+          results[0].reason
+        );
       }
 
       if (results[1].status === "fulfilled") {
@@ -1270,7 +1511,11 @@
         );
       } else {
         hourlyError = true;
-        console.warn("energy_hourly 讀取失敗：", results[1].reason);
+
+        console.warn(
+          "energy_hourly 讀取失敗：",
+          results[1].reason
+        );
       }
 
       summary = calculateSummary();
@@ -1280,17 +1525,18 @@
     }
 
     function updateHistoryUI() {
-      const stats = document.getElementById("stats-container");
+      const stats =
+        document.getElementById("stats-container");
 
       if (!stats) return;
 
       stats.innerHTML = renderStats();
 
-      document.getElementById("records-container").innerHTML =
-        renderRecords();
+      document.getElementById("records-container")
+        .innerHTML = renderRecords();
 
-      document.getElementById("progress-container").innerHTML =
-        renderProgress();
+      document.getElementById("progress-container")
+        .innerHTML = renderProgress();
 
       document.getElementById("retryHistory")
         ?.addEventListener("click", loadHistory);
@@ -1308,26 +1554,39 @@
         maintainAspectRatio: false,
         animation: false,
         plugins: {
-          legend: { display: false },
-          tooltip: { mode: "index", intersect: false }
+          legend: {
+            display: false
+          },
+          tooltip: {
+            mode: "index",
+            intersect: false
+          }
         },
         scales: {
           x: {
-            grid: { display: false },
+            grid: {
+              display: false
+            },
             ticks: {
               maxTicksLimit: maxTicks,
               maxRotation: 0,
-              font: { size: 10 },
+              font: {
+                size: 10
+              },
               color: "#526480"
             }
           },
           y: {
             beginAtZero: true,
-            grid: { color: "#EAF2F5" },
+            grid: {
+              color: "#EAF2F5"
+            },
             ticks: {
               maxTicksLimit: 6,
               color: "#526480",
-              font: { size: 10 },
+              font: {
+                size: 10
+              },
               callback: value => `${value} ${unit}`
             }
           }
@@ -1337,8 +1596,10 @@
 
     function initLiveChart() {
       if (!window.Chart) {
-        document.getElementById("lastLiveTime").textContent =
-          "圖表套件載入失敗，仍可查看即時數字。";
+        document.getElementById("lastLiveTime")
+          .textContent =
+            "圖表套件載入失敗，仍可查看即時數字。";
+
         return;
       }
 
@@ -1402,16 +1663,22 @@
     }
 
     function buildChart(tab) {
-      document.querySelectorAll("[data-tab]").forEach(button => {
-        button.setAttribute(
-          "aria-pressed",
-          String(button.dataset.tab === tab)
-        );
-      });
+      document.querySelectorAll("[data-tab]")
+        .forEach(button => {
+          button.setAttribute(
+            "aria-pressed",
+            String(button.dataset.tab === tab)
+          );
+        });
 
-      const note = document.getElementById("chartNote");
-      const legend = document.getElementById("chartLegend");
-      const canvas = document.getElementById("energyChart");
+      const note =
+        document.getElementById("chartNote");
+
+      const legend =
+        document.getElementById("chartLegend");
+
+      const canvas =
+        document.getElementById("energyChart");
 
       if (!canvas) return;
 
@@ -1421,7 +1688,9 @@
       legend.innerHTML = "";
 
       if (!window.Chart) {
-        note.textContent = "圖表套件載入失敗，請重新整理頁面。";
+        note.textContent =
+          "圖表套件載入失敗，請重新整理頁面。";
+
         return;
       }
 
@@ -1431,7 +1700,9 @@
       }
 
       if (historyError || !summary) {
-        note.textContent = "歷史資料讀取失敗，暫時無法繪製趨勢。";
+        note.textContent =
+          "歷史資料讀取失敗，暫時無法繪製趨勢。";
+
         return;
       }
 
@@ -1446,8 +1717,16 @@
 
         note.textContent =
           `今日每小時用電量（${UNIT}）。` +
-          (hourlyError ? "新格式每小時資料讀取失敗，目前僅使用可讀取的舊格式資料。" : "") +
-          (data.every(value => value === null) ? " 今日尚無每小時紀錄。" : "");
+          (
+            hourlyError
+              ? "新格式每小時資料讀取失敗，目前僅使用可讀取的舊格式資料。"
+              : ""
+          ) +
+          (
+            data.every(value => value === null)
+              ? " 今日尚無每小時紀錄。"
+              : ""
+          );
 
         legend.innerHTML = `
           <span class="flex items-center gap-2">
@@ -1477,8 +1756,13 @@
           legendHtml(WEEK_WARN, WEEK_OVER, "7天");
       }
 
-      const warn = tab === "month" ? WEEK_WARN : DAY_WARN;
-      const over = tab === "month" ? WEEK_OVER : DAY_OVER;
+      const warn = tab === "month"
+        ? WEEK_WARN
+        : DAY_WARN;
+
+      const over = tab === "month"
+        ? WEEK_OVER
+        : DAY_OVER;
 
       const dataset = type === "line"
         ? {
@@ -1513,7 +1797,10 @@
           labels,
           datasets: [dataset]
         },
-        options: chartOptions(UNIT, tab === "day" ? 6 : 7)
+        options: chartOptions(
+          UNIT,
+          tab === "day" ? 6 : 7
+        )
       });
     }
 
@@ -1521,22 +1808,33 @@
     // MQTT 即時監測
     // =====================================================
     function setLiveStatus(text, level = "neutral") {
-      const element = document.getElementById("liveStatus");
+      const element =
+        document.getElementById("liveStatus");
+
       element.textContent = text;
-      element.className = `status-pill status-${level}`;
+      element.className =
+        `status-pill status-${level}`;
     }
 
     function clearLiveNumbers() {
-      ["livePower", "liveCurrent", "liveToday"].forEach(id => {
-        document.getElementById(id).textContent = "—";
+      [
+        "livePower",
+        "liveCurrent",
+        "liveToday"
+      ].forEach(id => {
+        document.getElementById(id)
+          .textContent = "—";
       });
     }
 
     function startLive() {
       if (!isLiveRoom) {
         setLiveStatus("尚未配置");
-        document.getElementById("lastLiveTime").textContent =
-          "此房間尚未接上即時感測器";
+
+        document.getElementById("lastLiveTime")
+          .textContent =
+            "此房間尚未接上即時感測器";
+
         return;
       }
 
@@ -1547,33 +1845,54 @@
 
       setLiveStatus("連線中", "warn");
 
-      mqttClient = window.mqtt.connect(MQTT_URL, {
-        clientId:
-          "web-energy-" +
-          Date.now() +
-          "-" +
-          Math.random().toString(16).slice(2, 8),
+      mqttClient = window.mqtt.connect(
+        MQTT_URL,
+        {
+          clientId:
+            "web-energy-" +
+            Date.now() +
+            "-" +
+            Math.random().toString(16).slice(2, 8),
 
-        reconnectPeriod: 5000,
-        connectTimeout: 10000
-      });
+          reconnectPeriod: 5000,
+          connectTimeout: 10000
+        }
+      );
 
       mqttClient.on("connect", () => {
         lastLiveAt = 0;
         clearLiveNumbers();
-        setLiveStatus("已連線，等待資料", "warn");
 
-        mqttClient.subscribe(MQTT_TOPIC, error => {
-          if (error) {
-            console.error("MQTT 訂閱失敗：", error);
-            setLiveStatus("訂閱失敗", "over");
+        setLiveStatus(
+          "已連線，等待資料",
+          "warn"
+        );
+
+        mqttClient.subscribe(
+          MQTT_TOPIC,
+          error => {
+            if (error) {
+              console.error(
+                "MQTT 訂閱失敗：",
+                error
+              );
+
+              setLiveStatus(
+                "訂閱失敗",
+                "over"
+              );
+            }
           }
-        });
+        );
       });
 
       mqttClient.on("reconnect", () => {
         clearLiveNumbers();
-        setLiveStatus("重新連線中", "warn");
+
+        setLiveStatus(
+          "重新連線中",
+          "warn"
+        );
       });
 
       mqttClient.on("close", () => {
@@ -1584,58 +1903,102 @@
 
       mqttClient.on("error", error => {
         console.error("MQTT 錯誤：", error);
+
         lastLiveAt = 0;
         clearLiveNumbers();
-        setLiveStatus("連線異常", "over");
+
+        setLiveStatus(
+          "連線異常",
+          "over"
+        );
       });
 
       mqttClient.on("message", (topic, payload) => {
         if (topic !== MQTT_TOPIC) return;
 
         try {
-          const data = JSON.parse(payload.toString());
+          const data = JSON.parse(
+            payload.toString()
+          );
 
-          if (!data || typeof data !== "object") return;
+          if (
+            !data ||
+            typeof data !== "object"
+          ) {
+            return;
+          }
 
-          const power = finiteNumber(data.power);
-          const current = finiteNumber(data.current);
-          const todayWh = finiteNumber(data.today_wh);
+          const power =
+            finiteNumber(data.power);
 
-          const ok = data.ok === true || data.ok === 1;
+          const current =
+            finiteNumber(data.current);
+
+          const todayWh =
+            finiteNumber(data.today_wh);
+
+          const ok =
+            data.ok === true ||
+            data.ok === 1;
 
           lastLiveAt = Date.now();
 
-          document.getElementById("lastLiveTime").textContent =
-            "最後接收：" + new Date(lastLiveAt).toLocaleTimeString("zh-TW");
+          document.getElementById("lastLiveTime")
+            .textContent =
+              "最後接收：" +
+              new Date(lastLiveAt)
+                .toLocaleTimeString("zh-TW");
 
           if (!ok) {
             clearLiveNumbers();
             pushLive(null);
-            setLiveStatus("感測器離線", "over");
+
+            setLiveStatus(
+              "感測器離線",
+              "over"
+            );
+
             return;
           }
 
-          document.getElementById("livePower").textContent =
-            power === null ? "—" : power.toFixed(2);
+          document.getElementById("livePower")
+            .textContent =
+              power === null
+                ? "—"
+                : power.toFixed(2);
 
-          document.getElementById("liveCurrent").textContent =
-            current === null ? "—" : current.toFixed(3);
+          document.getElementById("liveCurrent")
+            .textContent =
+              current === null
+                ? "—"
+                : current.toFixed(3);
 
-          document.getElementById("liveToday").textContent =
-            todayWh === null ? "—" : todayWh.toFixed(3);
+          document.getElementById("liveToday")
+            .textContent =
+              todayWh === null
+                ? "—"
+                : todayWh.toFixed(3);
 
           pushLive(power);
 
           setLiveStatus(
-            power === null || current === null || todayWh === null
+            power === null ||
+            current === null ||
+            todayWh === null
               ? "資料不完整"
               : "即時資料",
-            power === null || current === null || todayWh === null
+
+            power === null ||
+            current === null ||
+            todayWh === null
               ? "warn"
               : "normal"
           );
         } catch (error) {
-          console.warn("忽略格式錯誤的 MQTT 資料：", error);
+          console.warn(
+            "忽略格式錯誤的 MQTT 資料：",
+            error
+          );
         }
       });
 
@@ -1645,163 +2008,590 @@
           Date.now() - lastLiveAt > LIVE_STALE_MS
         ) {
           clearLiveNumbers();
-          setLiveStatus("資料逾時", "warn");
+
+          setLiveStatus(
+            "資料逾時",
+            "warn"
+          );
         }
       }, 3000);
     }
 
     // =====================================================
-    // 訪客通知：與訪客頁共用快取
+    // 未讀通知：共用 v2 格式
+    // 能源監控頁面不清除其他功能的未讀。
     // =====================================================
-    const notificationKey =
-      `smartdorm:visitor-notifications:v1:${studentId}`;
+    const features = [
+      "package",
+      "maintenance",
+      "visitor",
+      "medical"
+    ];
 
-    let notificationMemory = {
-      initialized: false,
-      statuses: {},
-      unread: 0
-    };
+    const notificationMemory = {};
 
-    function readNotificationState() {
-      try {
-        const value = JSON.parse(
-          localStorage.getItem(notificationKey) || "null"
-        );
-
-        if (
-          value &&
-          value.statuses &&
-          typeof value.statuses === "object"
-        ) {
-          return {
-            initialized: value.initialized === true,
-            statuses: value.statuses,
-            unread: Math.max(
-              0,
-              Math.floor(Number(value.unread) || 0)
-            )
-          };
-        }
-      } catch (error) {
-        console.warn("通知快取讀取失敗：", error);
-      }
-
-      return notificationMemory;
+    function notificationKey(feature) {
+      return `smartdorm:${feature}-notifications:v2:${studentId}`;
     }
 
-    function updateNotificationBadge() {
+    function normalizeNotificationState(value) {
+      if (
+        !value ||
+        !value.statuses ||
+        typeof value.statuses !== "object" ||
+        Array.isArray(value.statuses)
+      ) {
+        return null;
+      }
+
+      const unreadIds = Array.isArray(value.unreadIds)
+        ? [...new Set(
+            value.unreadIds.filter(
+              id => typeof id === "string"
+            )
+          )].sort()
+        : [];
+
+      return {
+        initialized: value.initialized === true,
+        statuses: value.statuses,
+        unreadIds,
+        unread: unreadIds.length
+      };
+    }
+
+    function readNotification(feature) {
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem(
+            notificationKey(feature)
+          ) || "null"
+        );
+
+        const state =
+          normalizeNotificationState(saved);
+
+        if (state) return state;
+      } catch (error) {
+        console.warn(
+          "通知快取讀取失敗：",
+          error
+        );
+      }
+
+      return normalizeNotificationState(
+        notificationMemory[feature]
+      ) || {
+        initialized: false,
+        statuses: {},
+        unreadIds: [],
+        unread: 0
+      };
+    }
+
+    function normalizeNotificationStatus(
+      feature,
+      value
+    ) {
+      const raw = String(value ?? "")
+        .normalize("NFKC")
+        .trim()
+        .toLowerCase();
+
+      if (
+        feature === "maintenance" ||
+        feature === "medical"
+      ) {
+        const map = {
+          pending: "pending",
+          "待處理": "pending",
+
+          processing: "processing",
+          "處理中": "processing",
+
+          completed: "completed",
+          "已完成": "completed",
+
+          cancelled: "cancelled",
+          canceled: "cancelled",
+          "已取消": "cancelled"
+        };
+
+        return map[raw] || raw || "unknown";
+      }
+
+      if (feature === "visitor") {
+        const map = {
+          pending: "pending",
+          "待審核": "pending",
+          "待處理": "pending",
+
+          approved: "approved",
+          "已核准": "approved",
+          "已通過": "approved",
+
+          rejected: "rejected",
+          "已拒絕": "rejected",
+          "已駁回": "rejected"
+        };
+
+        return map[raw] || raw || "unknown";
+      }
+
+      return raw || "unknown";
+    }
+
+    function paintNotification(feature) {
       const link = document.querySelector(
-        '#sidebar a[href="./visitor.html"]'
+        `#sidebar a[href="./${feature}.html"]`
       );
 
       if (!link) return;
 
-      const count = readNotificationState().unread;
+      const hasUnread =
+        readNotification(feature)
+          .unreadIds.length > 0;
 
       let badge = link.querySelector(
-        ".visitor-unread-badge"
+        ".unread-badge"
       );
 
-      if (!count) {
+      if (!hasUnread) {
         badge?.remove();
         return;
       }
 
       if (!badge) {
         badge = document.createElement("span");
-        badge.className = "visitor-unread-badge";
+        badge.className = "unread-badge";
         link.appendChild(badge);
       }
 
-      badge.textContent = count > 99 ? "99+" : String(count);
-      badge.setAttribute("aria-label", `${count} 筆未讀訪客通知`);
-    }
-
-    function startVisitorNotifications() {
-      stopVisitorListener = onSnapshot(
-        query(
-          collection(db, "visitor"),
-          where("studentId", "==", studentId)
-        ),
-        { includeMetadataChanges: true },
-
-        snapshot => {
-          if (
-            snapshot.metadata.fromCache ||
-            snapshot.metadata.hasPendingWrites
-          ) {
-            return;
-          }
-
-          const previous = readNotificationState();
-          const statuses = {};
-          let additions = 0;
-
-          snapshot.forEach(item => {
-            const status = String(item.data().status || "");
-            statuses[item.id] = status;
-
-            const existed =
-              Object.prototype.hasOwnProperty.call(
-                previous.statuses,
-                item.id
-              );
-
-            if (
-              previous.initialized &&
-              (!existed || previous.statuses[item.id] !== status) &&
-              ["approved", "rejected"].includes(status)
-            ) {
-              additions += 1;
-            }
-          });
-
-          notificationMemory = {
-            initialized: true,
-            statuses,
-            unread: previous.unread + additions
-          };
-
-          try {
-            localStorage.setItem(
-              notificationKey,
-              JSON.stringify(notificationMemory)
-            );
-          } catch (error) {
-            console.warn("通知快取儲存失敗：", error);
-          }
-
-          updateNotificationBadge();
-        },
-
-        error => {
-          console.warn("訪客通知監聽失敗：", error);
-        }
+      badge.textContent = "";
+      badge.setAttribute("role", "img");
+      badge.setAttribute(
+        "aria-label",
+        "有未讀通知"
       );
 
-      updateNotificationBadge();
+      badge.title = "有未讀通知";
+    }
+
+    function saveNotification(feature, state) {
+      const normalized =
+        normalizeNotificationState(state);
+
+      if (!normalized) return;
+
+      notificationMemory[feature] = normalized;
+
+      try {
+        const key = notificationKey(feature);
+
+        const serialized =
+          JSON.stringify(normalized);
+
+        if (
+          localStorage.getItem(key) !== serialized
+        ) {
+          localStorage.setItem(
+            key,
+            serialized
+          );
+        }
+      } catch (error) {
+        console.warn(
+          "通知快取儲存失敗：",
+          error
+        );
+      }
+
+      paintNotification(feature);
+    }
+
+    // =====================================================
+    // 訪客通知時間判斷
+    // =====================================================
+    function visitorArrivalMillis(record) {
+      if (
+        typeof record.date?.toDate === "function"
+      ) {
+        const time =
+          record.date.toDate().getTime();
+
+        return Number.isFinite(time)
+          ? time
+          : 0;
+      }
+
+      const dateText =
+        String(record.date ?? "")
+          .normalize("NFKC")
+          .trim();
+
+      const timeText =
+        String(record.visitTime ?? "")
+          .normalize("NFKC")
+          .trim();
+
+      const dateMatch = dateText.match(
+        /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/
+      );
+
+      const timeMatch = timeText.match(
+        /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/
+      );
+
+      if (!dateMatch || !timeMatch) return 0;
+
+      const year = Number(dateMatch[1]);
+      const month = Number(dateMatch[2]);
+      const day = Number(dateMatch[3]);
+
+      const hour = Number(timeMatch[1]);
+      const minute = Number(timeMatch[2]);
+      const second = Number(timeMatch[3] || 0);
+
+      if (
+        month < 1 || month > 12 ||
+        day < 1 || day > 31 ||
+        hour < 0 || hour > 23 ||
+        minute < 0 || minute > 59 ||
+        second < 0 || second > 59
+      ) {
+        return 0;
+      }
+
+      const iso =
+        `${year}-${String(month).padStart(2, "0")}-` +
+        `${String(day).padStart(2, "0")}T` +
+        `${String(hour).padStart(2, "0")}:` +
+        `${String(minute).padStart(2, "0")}:` +
+        `${String(second).padStart(2, "0")}+08:00`;
+
+      const time = Date.parse(iso);
+
+      if (!Number.isFinite(time)) return 0;
+
+      const check = new Date(
+        time + 8 * 60 * 60 * 1000
+      );
+
+      if (
+        check.getUTCFullYear() !== year ||
+        check.getUTCMonth() !== month - 1 ||
+        check.getUTCDate() !== day
+      ) {
+        return 0;
+      }
+
+      return time;
+    }
+
+    function visitorCanNotify(
+      record,
+      now = Date.now()
+    ) {
+      return (
+        normalizeNotificationStatus(
+          "visitor",
+          record.status
+        ) === "approved" &&
+        visitorArrivalMillis(record) > now
+      );
+    }
+
+    // =====================================================
+    // 通知版本比較
+    // =====================================================
+    function processNotification(feature, records) {
+      const previous =
+        readNotification(feature);
+
+      const statuses = Object.create(null);
+
+      const unreadIds = new Set(
+        previous.unreadIds || []
+      );
+
+      const currentIds = new Set();
+      const now = Date.now();
+
+      records.forEach(record => {
+        const id = String(record.id);
+
+        const status =
+          normalizeNotificationStatus(
+            feature,
+            record.status
+          );
+
+        currentIds.add(id);
+
+        const existed =
+          Object.prototype.hasOwnProperty.call(
+            previous.statuses,
+            id
+          );
+
+        if (feature === "visitor") {
+          const arrival =
+            visitorArrivalMillis(record);
+
+          const signature =
+            `${status}|${arrival}`;
+
+          const changed =
+            !existed ||
+            previous.statuses[id] !== signature;
+
+          statuses[id] = signature;
+
+          if (!visitorCanNotify(record, now)) {
+            unreadIds.delete(id);
+          } else if (changed) {
+            unreadIds.add(id);
+          }
+
+          return;
+        }
+
+        statuses[id] = status;
+
+        const changed =
+          !existed ||
+          previous.statuses[id] !== status;
+
+        let notifiable = false;
+
+        if (feature === "package") {
+          notifiable =
+            status === "waiting" ||
+            (
+              existed &&
+              ["picked", "expired"].includes(status)
+            );
+        } else if (feature === "maintenance") {
+          notifiable = [
+            "pending",
+            "processing",
+            "completed",
+            "cancelled"
+          ].includes(status);
+        } else if (feature === "medical") {
+          notifiable =
+            previous.initialized &&
+            existed &&
+            [
+              "processing",
+              "completed",
+              "cancelled"
+            ].includes(status);
+        }
+
+        if (changed && notifiable) {
+          unreadIds.add(id);
+        }
+      });
+
+      for (const id of unreadIds) {
+        if (!currentIds.has(id)) {
+          unreadIds.delete(id);
+        }
+      }
+
+      // 本頁不因瀏覽或點選導覽而清除未讀。
+      saveNotification(feature, {
+        initialized: true,
+        statuses,
+        unreadIds: [...unreadIds],
+        unread: unreadIds.size
+      });
+    }
+
+    function refreshVisitorExpiry() {
+      if (visitorNotificationItems === null) {
+        return;
+      }
+
+      processNotification(
+        "visitor",
+        visitorNotificationItems
+      );
+    }
+
+    function stopNotifications() {
+      notificationListenerVersion += 1;
+
+      stopNotificationListeners
+        .splice(0)
+        .forEach(unsubscribe => {
+          unsubscribe();
+        });
+
+      if (visitorExpiryTimer !== null) {
+        clearInterval(visitorExpiryTimer);
+        visitorExpiryTimer = null;
+      }
+
+      visitorNotificationItems = null;
+    }
+
+    function startNotifications() {
+      stopNotifications();
+
+      const version =
+        notificationListenerVersion;
+
+      const configs = [
+        {
+          feature: "package",
+          source: collection(db, "packages")
+        },
+        {
+          feature: "maintenance",
+          source: collection(db, "maintenance")
+        },
+        {
+          feature: "visitor",
+          source: query(
+            collection(db, "visitor"),
+            where("studentId", "==", studentId)
+          )
+        },
+        {
+          feature: "medical",
+          source: query(
+            collection(db, "medical"),
+            where("studentId", "==", studentId)
+          )
+        }
+      ];
+
+      configs.forEach(config => {
+        const unsubscribe = onSnapshot(
+          config.source,
+          { includeMetadataChanges: true },
+
+          snapshot => {
+            if (
+              version !== notificationListenerVersion
+            ) {
+              return;
+            }
+
+            if (
+              snapshot.metadata.fromCache ||
+              snapshot.metadata.hasPendingWrites
+            ) {
+              if (config.feature === "visitor") {
+                visitorNotificationItems = null;
+              }
+
+              return;
+            }
+
+            let records =
+              snapshot.docs.map(item => ({
+                ...item.data(),
+                id: item.id
+              }));
+
+            if (
+              config.feature === "package" ||
+              config.feature === "maintenance"
+            ) {
+              records = records.filter(record =>
+                record.studentId === studentId ||
+                record.ID === studentId
+              );
+            }
+
+            if (config.feature === "visitor") {
+              visitorNotificationItems = records;
+            }
+
+            processNotification(
+              config.feature,
+              records
+            );
+          },
+
+          error => {
+            if (
+              version !== notificationListenerVersion
+            ) {
+              return;
+            }
+
+            if (config.feature === "visitor") {
+              visitorNotificationItems = null;
+            }
+
+            console.warn(
+              `[${config.feature}] 通知監聽失敗：`,
+              error
+            );
+
+            paintNotification(config.feature);
+          }
+        );
+
+        stopNotificationListeners.push(
+          unsubscribe
+        );
+
+        paintNotification(config.feature);
+      });
+
+      visitorExpiryTimer = setInterval(
+        refreshVisitorExpiry,
+        1000
+      );
     }
 
     // =====================================================
     // 手機選單
     // =====================================================
     function bindSidebar() {
-      const sidebar = document.getElementById("sidebar");
-      const overlay = document.getElementById("sidebar-overlay");
-      const menuButton = document.getElementById("menu-btn");
-      const closeButton = document.getElementById("sidebar-close");
-      const content = document.getElementById("content-wrapper");
+      const sidebar =
+        document.getElementById("sidebar");
 
-      const desktop = window.matchMedia("(min-width: 1024px)");
+      const overlay =
+        document.getElementById("sidebar-overlay");
+
+      const menuButton =
+        document.getElementById("menu-btn");
+
+      const closeButton =
+        document.getElementById("sidebar-close");
+
+      const content =
+        document.getElementById("content-wrapper");
+
+      const desktop = window.matchMedia(
+        "(min-width: 1024px)"
+      );
 
       let open = false;
 
       function sync() {
         const mobile = !desktop.matches;
 
-        sidebar.classList.toggle("-translate-x-full", !open);
-        overlay.classList.toggle("hidden", !mobile || !open);
-        document.body.classList.toggle("overflow-hidden", mobile && open);
+        sidebar.classList.toggle(
+          "-translate-x-full",
+          !open
+        );
+
+        overlay.classList.toggle(
+          "hidden",
+          !mobile || !open
+        );
+
+        document.body.classList.toggle(
+          "overflow-hidden",
+          mobile && open
+        );
 
         sidebar.inert = mobile && !open;
         content.inert = mobile && open;
@@ -1814,10 +2604,15 @@
 
       function close(restore = true) {
         const wasOpen = open;
+
         open = false;
         sync();
 
-        if (restore && wasOpen && !desktop.matches) {
+        if (
+          restore &&
+          wasOpen &&
+          !desktop.matches
+        ) {
           menuButton.focus();
         }
       }
@@ -1828,14 +2623,28 @@
         closeButton.focus();
       });
 
-      closeButton.addEventListener("click", () => close());
-      overlay.addEventListener("click", () => close());
+      closeButton.addEventListener(
+        "click",
+        () => close()
+      );
 
-      document.querySelectorAll(".sidebar-link").forEach(link => {
-        link.addEventListener("click", () => close(false));
-      });
+      overlay.addEventListener(
+        "click",
+        () => close()
+      );
 
-      desktop.addEventListener("change", () => close(false));
+      document.querySelectorAll(".sidebar-link")
+        .forEach(link => {
+          link.addEventListener("click", () => {
+            // 切換頁面時不提前將通知標記已讀。
+            close(false);
+          });
+        });
+
+      desktop.addEventListener(
+        "change",
+        () => close(false)
+      );
 
       document.addEventListener("keydown", event => {
         if (!open || desktop.matches) return;
@@ -1847,34 +2656,54 @@
 
         if (event.key === "Tab") {
           const elements = Array.from(
-            sidebar.querySelectorAll('a[href], button:not([disabled])')
-          ).filter(element => element.getClientRects().length);
+            sidebar.querySelectorAll(
+              "a[href], button:not([disabled])"
+            )
+          ).filter(element =>
+            element.getClientRects().length
+          );
 
           const first = elements[0];
-          const last = elements[elements.length - 1];
+
+          const last =
+            elements[elements.length - 1];
 
           if (!first || !last) return;
 
-          if (event.shiftKey && document.activeElement === first) {
+          if (
+            event.shiftKey &&
+            document.activeElement === first
+          ) {
             event.preventDefault();
             last.focus();
-          } else if (!event.shiftKey && document.activeElement === last) {
+          } else if (
+            !event.shiftKey &&
+            document.activeElement === last
+          ) {
             event.preventDefault();
             first.focus();
           }
         }
       });
 
-      document.getElementById("logoutBtn").addEventListener("click", () => {
-        cleanup();
+      document.getElementById("logoutBtn")
+        .addEventListener("click", () => {
+          cleanup();
 
-        [
-          "studentId", "currentUser", "isLoggedIn",
-          "userId", "userName", "userRole", "userRoom"
-        ].forEach(key => localStorage.removeItem(key));
+          [
+            "studentId",
+            "currentUser",
+            "isLoggedIn",
+            "userId",
+            "userName",
+            "userRole",
+            "userRoom"
+          ].forEach(key => {
+            localStorage.removeItem(key);
+          });
 
-        window.location.replace("./login.html");
-      });
+          window.location.replace("./login.html");
+        });
 
       sync();
     }
@@ -1889,8 +2718,7 @@
       mqttClient?.end(true);
       mqttClient = null;
 
-      stopVisitorListener?.();
-      stopVisitorListener = null;
+      stopNotifications();
 
       energyChart?.destroy();
       liveChart?.destroy();
@@ -1900,17 +2728,49 @@
     }
 
     window.addEventListener("storage", event => {
-      if (event.key === notificationKey || event.key === null) {
-        updateNotificationBadge();
-      }
+      features.forEach(feature => {
+        if (
+          event.key !== notificationKey(feature) &&
+          event.key !== null
+        ) {
+          return;
+        }
+
+        delete notificationMemory[feature];
+
+        // 其他頁面更新已讀紀錄時，本頁只重畫黃點。
+        paintNotification(feature);
+      });
     });
 
-    window.addEventListener("focus", updateNotificationBadge);
+    window.addEventListener("focus", () => {
+      refreshVisitorExpiry();
+      features.forEach(paintNotification);
+    });
 
-    window.addEventListener("pagehide", cleanup);
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+        if (
+          document.visibilityState !== "visible"
+        ) {
+          return;
+        }
+
+        refreshVisitorExpiry();
+        features.forEach(paintNotification);
+      }
+    );
+
+    window.addEventListener(
+      "pagehide",
+      cleanup
+    );
 
     window.addEventListener("pageshow", event => {
-      if (event.persisted) location.reload();
+      if (event.persisted) {
+        location.reload();
+      }
     });
 
     renderPage();
@@ -1924,7 +2784,7 @@
 
     initLiveChart();
     startLive();
-    startVisitorNotifications();
+    startNotifications();
     loadHistory();
 
     document.fonts?.ready.then(() => {

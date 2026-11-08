@@ -12,7 +12,11 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Quicksand:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Quicksand:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  >
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -20,13 +24,19 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- 日期選擇器 (Flatpickr) -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <!-- 日期選擇器 -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"
+  >
   <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
   <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/zh-tw.js"></script>
-  
-  <!-- 時間選擇器 (MDTimePicker 圓形時鐘) - 替換為更穩定的 npm CDN -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dmuy/timepicker/dist/mdtimepicker.min.css">
+
+  <!-- 圓形時間選擇器 -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/@dmuy/timepicker/dist/mdtimepicker.min.css"
+  >
   <script src="https://cdn.jsdelivr.net/npm/@dmuy/timepicker/dist/mdtimepicker.min.js"></script>
 
   <style>
@@ -43,10 +53,7 @@
       --ice-shadow: 0 8px 24px rgba(26, 35, 126, 0.055);
     }
 
-    /* =====================================================
-       粉圓字型
-       檔案位置：dorm/fonts/jf-openhuninn-2.1.ttf
-       ===================================================== */
+    /* 粉圓字型 */
     @font-face {
       font-family: "OpenHuninn";
       src: url("./fonts/jf-openhuninn-2.1.ttf") format("truetype");
@@ -55,15 +62,28 @@
       font-display: swap;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
       color: var(--ocean);
+
       background:
-        radial-gradient(ellipse at 100% 0%, rgba(224, 247, 250, 0.9), transparent 55%),
+        radial-gradient(
+          ellipse at 100% 0%,
+          rgba(224, 247, 250, 0.9),
+          transparent 55%
+        ),
         linear-gradient(180deg, #F7FCFD 0%, #EDF8FA 100%);
-      font-family: "OpenHuninn", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+
+      font-family:
+        "OpenHuninn",
+        "Noto Sans TC",
+        "Microsoft JhengHei",
+        sans-serif;
+
       font-weight: 400;
       font-synthesis: none;
       line-height: 1.7;
@@ -71,16 +91,35 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    button, input, select, textarea { font: inherit; }
-    table { font-family: inherit; }
-    button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
-    
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    table {
+      font-family: inherit;
+    }
+
+    button,
+    a,
+    input,
+    select,
+    textarea {
+      -webkit-tap-highlight-color: transparent;
+    }
+
     button:disabled {
       cursor: not-allowed;
       opacity: 0.6;
     }
 
-    input, select, textarea { min-width: 0; }
+    input,
+    select,
+    textarea {
+      min-width: 0;
+    }
 
     :focus-visible {
       outline: 3px solid var(--ocean);
@@ -88,14 +127,27 @@
     }
 
     /* 文字顏色 */
-    #page .text-gray-900, #page .text-gray-800 { color: var(--ocean); }
-    #page .text-gray-700, #page .text-gray-600, #page .text-gray-500 { color: var(--text-secondary); }
+    #page .text-gray-900,
+    #page .text-gray-800 {
+      color: var(--ocean);
+    }
+
+    #page .text-gray-700,
+    #page .text-gray-600,
+    #page .text-gray-500 {
+      color: var(--text-secondary);
+    }
 
     /* 品牌與標題 */
     #content-wrapper > header h1,
     #sidebar > div:first-child a p:first-child,
     #content-wrapper main h2 {
-      font-family: "Quicksand", "Zen Maru Gothic", "Noto Sans TC", sans-serif !important;
+      font-family:
+        "Quicksand",
+        "Zen Maru Gothic",
+        "Noto Sans TC",
+        sans-serif !important;
+
       font-weight: 700;
       font-synthesis: none;
       letter-spacing: 0.02em;
@@ -108,10 +160,24 @@
       border-color: var(--ice-border);
       box-shadow: 5px 0 24px rgba(26, 35, 126, 0.035);
     }
-    #sidebar > div { border-color: #E7F1F4; }
-    #sidebar img { border-radius: 14px; }
-    #sidebar a[href="./dashboard.html"]:not(.sidebar-link) { border-radius: 15px; padding: 5px; }
-    #sidebar a[href="./dashboard.html"]:not(.sidebar-link):hover { background: #F0FBFD; }
+
+    #sidebar > div {
+      border-color: #E7F1F4;
+    }
+
+    #sidebar img {
+      border-radius: 14px;
+    }
+
+    #sidebar a[href="./dashboard.html"]:not(.sidebar-link) {
+      border-radius: 15px;
+      padding: 5px;
+    }
+
+    #sidebar a[href="./dashboard.html"]:not(.sidebar-link):hover {
+      background: #F0FBFD;
+    }
+
     #sidebar .sidebar-link {
       position: relative;
       min-height: 46px;
@@ -119,13 +185,19 @@
       border-radius: 15px;
       color: var(--text-secondary);
       font-weight: 400;
-      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+
+      transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease;
     }
+
     #sidebar .sidebar-link:hover {
       background: #F0FBFD;
       border-color: #D9EFF3;
       color: var(--ocean);
     }
+
     #sidebar .sidebar-link[aria-current="page"] {
       background: var(--aurora);
       border-color: #BEE8EF;
@@ -133,22 +205,50 @@
       font-weight: 400;
       box-shadow: 0 3px 9px rgba(26, 35, 126, 0.035);
     }
-    #sidebar .sidebar-link[aria-current="page"]::after { display: none; }
-    #sidebar .bg-blue-100 { background: var(--aurora); }
-    #sidebar .text-blue-600 { color: var(--ocean); }
-    #sidebar-close, #menu-btn { color: var(--ocean); border-radius: 13px; }
-    #sidebar-close:hover, #menu-btn:hover { background: var(--aurora); }
-    #logoutBtn { min-height: 42px; border-radius: 13px; }
 
-    /* 通知數字 */
-    #sidebar .visitor-unread-badge {
-      display: inline-flex; align-items: center; justify-content: center;
-      flex-shrink: 0; margin-left: auto;
-      min-width: 23px; height: 23px; padding: 0 6px;
-      border-radius: 999px;
-      background: var(--penguin); color: var(--ocean);
-      font-family: "Noto Sans TC", sans-serif;
-      font-size: 12px; font-weight: 700; line-height: 1;
+    #sidebar .sidebar-link[aria-current="page"]::after {
+      display: none;
+    }
+
+    #sidebar .bg-blue-100 {
+      background: var(--aurora);
+    }
+
+    #sidebar .text-blue-600 {
+      color: var(--ocean);
+    }
+
+    #sidebar-close,
+    #menu-btn {
+      color: var(--ocean);
+      border-radius: 13px;
+    }
+
+    #sidebar-close:hover,
+    #menu-btn:hover {
+      background: var(--aurora);
+    }
+
+    #logoutBtn {
+      min-height: 42px;
+      border-radius: 13px;
+    }
+
+    /* 通知：與包裹、維修頁面相同的黃色小圓點 */
+    #sidebar .unread-badge {
+      display: inline-block;
+      flex-shrink: 0;
+      margin-left: auto;
+
+      width: 10px;
+      min-width: 10px;
+      height: 10px;
+      padding: 0;
+
+      border-radius: 50%;
+      background: var(--penguin);
+      box-shadow: 0 0 0 3px rgba(255, 179, 0, 0.12);
+      vertical-align: middle;
     }
 
     /* 頁首 */
@@ -167,45 +267,76 @@
       background-color: var(--snow);
       box-shadow: var(--ice-shadow);
     }
+
     #content-wrapper main section > .border-b {
       border-color: #E7F1F4;
       background: linear-gradient(90deg, #FFFFFF, #F4FCFD);
     }
+
     #content-wrapper main section > .border-b .bg-blue-50 {
       background: var(--aurora);
       border-radius: 11px;
     }
-    #content-wrapper main section > .border-b .text-blue-600 { color: var(--ocean); }
-    #content-wrapper main section > .border-b > svg { color: #637DA5; }
+
+    #content-wrapper main section > .border-b .text-blue-600 {
+      color: var(--ocean);
+    }
+
+    #content-wrapper main section > .border-b > svg {
+      color: #637DA5;
+    }
 
     /* 表單 */
-    #vForm label { color: var(--ocean); font-weight: 400; }
-    #vForm input, #vForm select {
+    #vForm label {
+      color: var(--ocean);
+      font-weight: 400;
+    }
+
+    #vForm input,
+    #vForm select {
       min-height: 48px;
       border: 1px solid #C9DEE6;
       border-radius: 14px;
       background-color: #FBFEFF;
       color: var(--ocean);
-      font-family: inherit; font-size: 16px; font-weight: 400; line-height: 1.5;
+
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+
       box-shadow: inset 0 1px 2px rgba(26, 35, 126, 0.02);
-      transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+
+      transition:
+        border-color 180ms ease,
+        box-shadow 180ms ease,
+        background-color 180ms ease;
     }
-    #vForm input::placeholder { color: #8595AA; }
-    #vForm input:hover:not([readonly]), #vForm select:hover { border-color: #89BDCD; }
-    #vForm input:focus, #vForm select:focus {
+
+    #vForm input::placeholder {
+      color: #8595AA;
+    }
+
+    #vForm input:hover:not([readonly]),
+    #vForm select:hover {
+      border-color: #89BDCD;
+    }
+
+    #vForm input:focus,
+    #vForm select:focus {
       outline: none;
       border-color: var(--ocean);
       background-color: var(--snow);
       box-shadow: 0 0 0 4px rgba(26, 35, 126, 0.08);
     }
+
     #vForm input[readonly] {
       border-color: #D8EAF0;
       background: #EDF7FA;
       color: #62758E;
       box-shadow: none;
     }
-    
-    /* 讓 MDTimePicker 覆蓋的欄位維持白色背景 */
+
     #vForm input.bg-white[readonly] {
       background: #FBFEFF;
     }
@@ -220,85 +351,203 @@
       font-weight: 400;
       letter-spacing: 0.04em;
       box-shadow: 0 5px 13px rgba(255, 179, 0, 0.22);
-      transition: background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+
+      transition:
+        background-color 180ms ease,
+        box-shadow 180ms ease,
+        transform 180ms ease;
     }
+
     #submitBtn:hover:not(:disabled) {
       background: #FFC12D;
       box-shadow: 0 7px 17px rgba(255, 179, 0, 0.3);
       transform: translateY(-1px);
     }
+
     #submitBtn:active:not(:disabled) {
       transform: translateY(0);
       box-shadow: 0 3px 8px rgba(255, 179, 0, 0.2);
     }
+
     #resetBtn {
-      min-height: 48px; border: 1px solid #C9DEE6; border-radius: 15px;
-      background: var(--snow); color: var(--ocean); font-weight: 400;
+      min-height: 48px;
+      border: 1px solid #C9DEE6;
+      border-radius: 15px;
+      background: var(--snow);
+      color: var(--ocean);
+      font-weight: 400;
     }
-    #resetBtn:hover:not(:disabled) { background: var(--aurora); border-color: #A8D8E3; }
+
+    #resetBtn:hover:not(:disabled) {
+      background: var(--aurora);
+      border-color: #A8D8E3;
+    }
 
     /* 訪客登記須知 */
-    #content-wrapper main .visitor-notice { background: var(--snow); border-color: var(--ice-border); }
-    .visitor-notice h2, .visitor-notice p { color: var(--ocean); }
+    #content-wrapper main .visitor-notice {
+      background: var(--snow);
+      border-color: var(--ice-border);
+    }
+
+    .visitor-notice h2,
+    .visitor-notice p {
+      color: var(--ocean);
+    }
+
     .notice-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 8px; row-gap: 12px;
+      column-gap: 8px;
+      row-gap: 12px;
+
       font-family: "OpenHuninn", "Noto Sans TC", sans-serif;
-      font-size: 14px; font-weight: 400; line-height: 1.7; letter-spacing: normal;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.7;
+      letter-spacing: normal;
     }
-    .notice-grid p { margin: 0; white-space: nowrap; }
-    .notice-short { display: none; }
+
+    .notice-grid p {
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    .notice-short {
+      display: none;
+    }
 
     /* 三欄狀態列 */
-    #status-container section { border-radius: 22px; }
-    #status-container p { font-weight: 400; }
-    #status-container .divide-x > :not([hidden]) ~ :not([hidden]) { border-color: #E2EFF3; }
-    #status-container .text-yellow-600 { color: #8A5900; }
-    #status-container .text-green-600 { color: #16705D; }
-    #status-container .text-red-500 { color: #B84453; }
-    #status-container .grid > div > p:first-child { font-size: 16px; white-space: nowrap; }
+    #status-container section {
+      border-radius: 22px;
+    }
+
+    #status-container p {
+      font-weight: 400;
+    }
+
+    #status-container .divide-x > :not([hidden]) ~ :not([hidden]) {
+      border-color: #E2EFF3;
+    }
+
+    #status-container .text-yellow-600 {
+      color: #8A5900;
+    }
+
+    #status-container .text-green-600 {
+      color: #16705D;
+    }
+
+    #status-container .text-red-500 {
+      color: #B84453;
+    }
+
+    #status-container .grid > div > p:first-child {
+      font-size: 16px;
+      white-space: nowrap;
+    }
 
     /* 申請紀錄 */
-    #history-container { font-family: "OpenHuninn", "Noto Sans TC", sans-serif; }
-    #history-container table { font-family: inherit; font-size: 14px; line-height: 1.7; }
-    #history-container th, #history-container td, #history-container article p { font-weight: 400; }
-    #history-container thead { background: #EEF9FB; color: #58718C; }
-    #history-container thead tr, #history-container tbody tr, #history-container article { border-color: #E8F1F5; }
-    #history-container tbody tr:hover { background: #F2FBFD; }
-    #history-container .bg-yellow-100 { background: #FFF3CF; color: #855400; }
-    #history-container .bg-green-100 { background: #E1F5EF; color: #166851; }
-    #history-container .bg-red-100 { background: #FCE8ED; color: #A8374C; }
-    #retryBtn { border-radius: 12px; }
-    #vMsg { border-radius: 14px; line-height: 1.7; }
+    #history-container {
+      font-family: "OpenHuninn", "Noto Sans TC", sans-serif;
+    }
+
+    #history-container table {
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    #history-container th,
+    #history-container td,
+    #history-container article p {
+      font-weight: 400;
+    }
+
+    #history-container thead {
+      background: #EEF9FB;
+      color: #58718C;
+    }
+
+    #history-container thead tr,
+    #history-container tbody tr,
+    #history-container article {
+      border-color: #E8F1F5;
+    }
+
+    #history-container tbody tr:hover {
+      background: #F2FBFD;
+    }
+
+    #history-container .bg-yellow-100 {
+      background: #FFF3CF;
+      color: #855400;
+    }
+
+    #history-container .bg-green-100 {
+      background: #E1F5EF;
+      color: #166851;
+    }
+
+    #history-container .bg-red-100 {
+      background: #FCE8ED;
+      color: #A8374C;
+    }
+
+    #retryBtn {
+      border-radius: 12px;
+    }
+
+    #vMsg {
+      border-radius: 14px;
+      line-height: 1.7;
+    }
 
     /* RWD */
     @media (min-width: 640px) {
-      #status-container .grid > div > p:first-child { font-size: 14px; }
+      #status-container .grid > div > p:first-child {
+        font-size: 14px;
+      }
     }
+
     @media (min-width: 1280px) {
       #status-container .grid > div > p:first-child {
         font-size: 18px;
-        font-weight: 700; 
+        font-weight: 700;
       }
+
       #status-container .grid > div > p:nth-child(2) {
         font-size: 32px;
       }
+
       #status-container .grid > div > p:nth-child(2) span {
         font-size: 14px;
       }
     }
+
     @media (max-width: 380px) {
-      .notice-long { display: none; }
-      .notice-short { display: inline; }
-      .notice-grid { column-gap: 4px; }
+      .notice-long {
+        display: none;
+      }
+
+      .notice-short {
+        display: inline;
+      }
+
+      .notice-grid {
+        column-gap: 4px;
+      }
     }
+
     @media (max-width: 639px) {
-      #content-wrapper main section { border-radius: 20px; }
+      #content-wrapper main section {
+        border-radius: 20px;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
+      *,
+      *::before,
+      *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
@@ -308,7 +557,6 @@
   </style>
 </head>
 <body class="bg-gray-50 text-gray-900">
-
   <div id="page">
     <div class="flex min-h-screen flex-col items-center justify-center gap-4 text-gray-400">
       <div class="h-8 w-8 animate-spin rounded-full border-4 border-blue-500 border-t-transparent"></div>
@@ -317,10 +565,23 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
-    import { getFirestore, collection, query, where, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+    import {
+      initializeApp
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
 
-    // Firebase 設定
+    import {
+      getFirestore,
+      collection,
+      query,
+      where,
+      onSnapshot,
+      addDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+    // =====================================================
+    // Firebase
+    // =====================================================
     const firebaseConfig = {
       apiKey: "AIzaSyAs6t5RsKjIr0mJEI6gnk579AIcG-_FJ_I",
       authDomain: "smartdorm-3ab79.firebaseapp.com",
@@ -333,15 +594,22 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    // =====================================================
+    // 登入與頁面狀態
+    // =====================================================
     const studentId = localStorage.getItem("studentId");
+
     if (!studentId) {
       window.location.replace("./login.html");
       throw new Error("未登入");
     }
 
     let cachedUser = null;
+
     try {
-      cachedUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+      cachedUser = JSON.parse(
+        localStorage.getItem("currentUser") || "null"
+      );
     } catch (error) {
       console.warn("登入快取格式錯誤：", error);
     }
@@ -353,181 +621,707 @@
     let loading = true;
     let loadError = "";
     let submitting = false;
-    let unsubscribeVisitors = null;
+    let visitorReadReady = false;
+    let visitorExpiryTimer = null;
 
+    const listeners = new Map();
+    const listenerVersions = new Map();
+
+    // =====================================================
     // 共用函式
+    // =====================================================
     function escapeHtml(value) {
-      return String(value ?? "").replace(/[&<>"']/g, character => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[character]));
+      return String(value ?? "").replace(
+        /[&<>"']/g,
+        character => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[character])
+      );
     }
 
-    function initIcons() { window.lucide?.createIcons(); }
+    function initIcons() {
+      window.lucide?.createIcons();
+    }
 
     function toDate(value) {
       if (value == null) return null;
+
       let date;
+
       if (typeof value.toDate === "function") {
         date = value.toDate();
       } else if (typeof value.seconds === "number") {
-        // [修正] 這裡之前斷行了，已經幫你補上 * 號
         date = new Date(value.seconds * 1000);
       } else {
         date = new Date(value);
       }
+
       return Number.isNaN(date.getTime()) ? null : date;
     }
 
-    function getStatusBadge(status) {
-      const styles = {
-        pending: { label: "待審核", color: "bg-yellow-100 text-yellow-700" },
-        approved: { label: "已核准", color: "bg-green-100 text-green-700" },
-        rejected: { label: "已拒絕", color: "bg-red-100 text-red-700" }
-      };
-      const item = styles[status] || { label: status || "未知", color: "bg-gray-100 text-gray-600" };
-      return `<span class="inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${item.color}">${escapeHtml(item.label)}</span>`;
+    function normalizeStatus(feature, value) {
+      const raw = String(value ?? "")
+        .normalize("NFKC")
+        .trim()
+        .toLowerCase();
+
+      if (
+        feature === "maintenance" ||
+        feature === "medical"
+      ) {
+        const map = {
+          pending: "pending",
+          "待處理": "pending",
+          processing: "processing",
+          "處理中": "processing",
+          completed: "completed",
+          "已完成": "completed",
+          cancelled: "cancelled",
+          canceled: "cancelled",
+          "已取消": "cancelled"
+        };
+
+        return map[raw] || raw || "unknown";
+      }
+
+      if (feature === "visitor") {
+        const map = {
+          pending: "pending",
+          "待審核": "pending",
+          "待處理": "pending",
+          approved: "approved",
+          "已核准": "approved",
+          "已通過": "approved",
+          rejected: "rejected",
+          "已拒絕": "rejected",
+          "已駁回": "rejected"
+        };
+
+        return map[raw] || raw || "unknown";
+      }
+
+      return raw || "unknown";
     }
 
+    function getStatusBadge(status) {
+      const normalized =
+        normalizeStatus("visitor", status);
+
+      const styles = {
+        pending: {
+          label: "待審核",
+          color: "bg-yellow-100 text-yellow-700"
+        },
+        approved: {
+          label: "已核准",
+          color: "bg-green-100 text-green-700"
+        },
+        rejected: {
+          label: "已拒絕",
+          color: "bg-red-100 text-red-700"
+        }
+      };
+
+      const item = styles[normalized] || {
+        label: status || "未知",
+        color: "bg-gray-100 text-gray-600"
+      };
+
+      return `
+        <span class="inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${item.color}">
+          ${escapeHtml(item.label)}
+        </span>
+      `;
+    }
+
+    function prepareListener(feature) {
+      listeners.get(feature)?.();
+      listeners.delete(feature);
+
+      const version =
+        (listenerVersions.get(feature) || 0) + 1;
+
+      listenerVersions.set(feature, version);
+
+      return version;
+    }
+
+    function listenerIsCurrent(feature, version) {
+      return listenerVersions.get(feature) === version;
+    }
+
+    // =====================================================
     // 本週統計
+    // =====================================================
     function getCounts() {
       const now = new Date();
-      const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const daysSinceMonday = (weekStart.getDay() + 6) % 7;
-      weekStart.setDate(weekStart.getDate() - daysSinceMonday);
+
+      const weekStart = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate()
+      );
+
+      const daysSinceMonday =
+        (weekStart.getDay() + 6) % 7;
+
+      weekStart.setDate(
+        weekStart.getDate() - daysSinceMonday
+      );
+
       const weekEnd = new Date(weekStart);
-      weekEnd.setDate(weekEnd.getDate() + 7);
+
+      weekEnd.setDate(
+        weekEnd.getDate() + 7
+      );
 
       function submittedThisWeek(visitor) {
         const date = toDate(visitor.createdAt);
-        return date !== null && date >= weekStart && date < weekEnd;
+
+        return (
+          date !== null &&
+          date >= weekStart &&
+          date < weekEnd
+        );
       }
 
       return {
-        pending: visitors.filter(v => v.status === "pending").length,
-        approved: visitors.filter(v => v.status === "approved" && submittedThisWeek(v)).length,
-        rejected: visitors.filter(v => v.status === "rejected" && submittedThisWeek(v)).length
+        pending: visitors.filter(visitor =>
+          normalizeStatus(
+            "visitor",
+            visitor.status
+          ) === "pending"
+        ).length,
+
+        approved: visitors.filter(visitor =>
+          normalizeStatus(
+            "visitor",
+            visitor.status
+          ) === "approved" &&
+          submittedThisWeek(visitor)
+        ).length,
+
+        rejected: visitors.filter(visitor =>
+          normalizeStatus(
+            "visitor",
+            visitor.status
+          ) === "rejected" &&
+          submittedThisWeek(visitor)
+        ).length
       };
     }
 
-    // 通知快取
-    const notificationKey = `smartdorm:visitor-notifications:v1:${studentId}`;
-    let notificationMemory = { initialized: false, statuses: {}, unread: 0 };
+    // =====================================================
+    // 共用通知：與包裹、維修頁面使用相同 v2
+    // =====================================================
+    const features = [
+      "package",
+      "maintenance",
+      "visitor",
+      "medical"
+    ];
 
-    function readNotificationState() {
+    const notificationMemory = {};
+
+    function notificationKey(feature) {
+      return `smartdorm:${feature}-notifications:v2:${studentId}`;
+    }
+
+    function normalizeNotificationState(value) {
+      if (
+        !value ||
+        !value.statuses ||
+        typeof value.statuses !== "object" ||
+        Array.isArray(value.statuses)
+      ) {
+        return null;
+      }
+
+      const unreadIds = Array.isArray(value.unreadIds)
+        ? [...new Set(
+            value.unreadIds.filter(
+              id => typeof id === "string"
+            )
+          )].sort()
+        : [];
+
+      return {
+        initialized: value.initialized === true,
+        statuses: value.statuses,
+        unreadIds,
+        unread: unreadIds.length
+      };
+    }
+
+    function readNotification(feature) {
       try {
-        const saved = JSON.parse(localStorage.getItem(notificationKey) || "null");
-        if (saved && saved.statuses && typeof saved.statuses === "object") {
-          return {
-            initialized: saved.initialized === true,
-            statuses: saved.statuses,
-            unread: Math.max(0, Math.floor(Number(saved.unread) || 0))
-          };
-        }
-      } catch (error) { console.warn("通知快取讀取失敗：", error); }
-      return notificationMemory;
+        const value = JSON.parse(
+          localStorage.getItem(notificationKey(feature)) || "null"
+        );
+
+        const state =
+          normalizeNotificationState(value);
+
+        if (state) return state;
+      } catch (error) {
+        console.warn("通知快取讀取失敗：", error);
+      }
+
+      return normalizeNotificationState(
+        notificationMemory[feature]
+      ) || {
+        initialized: false,
+        statuses: {},
+        unreadIds: [],
+        unread: 0
+      };
     }
 
-    function saveNotificationState(state) {
-      notificationMemory = state;
-      try { localStorage.setItem(notificationKey, JSON.stringify(state)); } 
-      catch (error) { console.warn("通知快取儲存失敗：", error); }
-      updateNotificationBadge(state.unread);
-    }
+    function paintNotification(feature) {
+      const link = document.querySelector(
+        `#sidebar a.sidebar-link[href="./${feature}.html"]`
+      );
 
-    function updateNotificationBadge(count) {
-      const link = document.querySelector('#sidebar a.sidebar-link[href="./visitor.html"]');
       if (!link) return;
-      let badge = link.querySelector(".visitor-unread-badge");
-      if (!count) { badge?.remove(); return; }
+
+      const hasUnread =
+        readNotification(feature).unreadIds.length > 0;
+
+      let badge =
+        link.querySelector(".unread-badge");
+
+      if (!hasUnread) {
+        badge?.remove();
+        return;
+      }
+
       if (!badge) {
         badge = document.createElement("span");
-        badge.className = "visitor-unread-badge";
+        badge.className = "unread-badge";
         link.appendChild(badge);
       }
-      badge.textContent = count > 99 ? "99+" : String(count);
-      badge.setAttribute("aria-label", `${count} 筆未讀訪客通知`);
+
+      badge.textContent = "";
+      badge.setAttribute("role", "img");
+      badge.setAttribute("aria-label", "有未讀通知");
+      badge.title = "有未讀通知";
+    }
+
+    function saveNotification(feature, state) {
+      const normalized =
+        normalizeNotificationState(state);
+
+      if (!normalized) return;
+
+      notificationMemory[feature] = normalized;
+
+      try {
+        const key = notificationKey(feature);
+        const serialized = JSON.stringify(normalized);
+
+        if (localStorage.getItem(key) !== serialized) {
+          localStorage.setItem(key, serialized);
+        }
+      } catch (error) {
+        console.warn("通知快取儲存失敗：", error);
+      }
+
+      paintNotification(feature);
+    }
+
+    // =====================================================
+    // 訪客到訪時間
+    // 必須與包裹、維修頁面使用同一通知版本規則。
+    // =====================================================
+    function visitorArrivalMillis(record) {
+      if (typeof record.date?.toDate === "function") {
+        const time = record.date.toDate().getTime();
+        return Number.isFinite(time) ? time : 0;
+      }
+
+      const dateText = String(record.date ?? "")
+        .normalize("NFKC")
+        .trim();
+
+      const timeText = String(record.visitTime ?? "")
+        .normalize("NFKC")
+        .trim();
+
+      const dateMatch = dateText.match(
+        /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/
+      );
+
+      const timeMatch = timeText.match(
+        /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/
+      );
+
+      if (!dateMatch || !timeMatch) return 0;
+
+      const year = Number(dateMatch[1]);
+      const month = Number(dateMatch[2]);
+      const day = Number(dateMatch[3]);
+
+      const hour = Number(timeMatch[1]);
+      const minute = Number(timeMatch[2]);
+      const second = Number(timeMatch[3] || 0);
+
+      if (
+        month < 1 || month > 12 ||
+        day < 1 || day > 31 ||
+        hour < 0 || hour > 23 ||
+        minute < 0 || minute > 59 ||
+        second < 0 || second > 59
+      ) {
+        return 0;
+      }
+
+      const iso =
+        `${year}-${String(month).padStart(2, "0")}-` +
+        `${String(day).padStart(2, "0")}T` +
+        `${String(hour).padStart(2, "0")}:` +
+        `${String(minute).padStart(2, "0")}:` +
+        `${String(second).padStart(2, "0")}+08:00`;
+
+      const time = Date.parse(iso);
+
+      if (!Number.isFinite(time)) return 0;
+
+      const check = new Date(
+        time + 8 * 60 * 60 * 1000
+      );
+
+      if (
+        check.getUTCFullYear() !== year ||
+        check.getUTCMonth() !== month - 1 ||
+        check.getUTCDate() !== day
+      ) {
+        return 0;
+      }
+
+      return time;
+    }
+
+    function visitorCanNotify(record, now = Date.now()) {
+      return (
+        normalizeStatus(
+          "visitor",
+          record.status
+        ) === "approved" &&
+        visitorArrivalMillis(record) > now
+      );
+    }
+
+    // =====================================================
+    // 訪客已讀條件
+    // =====================================================
+    function canMarkVisitorAsRead() {
+      const currentFile =
+        window.location.pathname.split("/").pop();
+
+      return (
+        currentFile === "visitor.html" &&
+        document.visibilityState === "visible" &&
+        visitorReadReady &&
+        !loading &&
+        !loadError &&
+        Boolean(
+          document.getElementById("history-container")
+        )
+      );
     }
 
     function clearVisitorNotifications() {
-      if (document.visibilityState !== "visible") return;
-      const state = readNotificationState();
-      if (state.unread !== 0) {
-        state.unread = 0;
-        saveNotificationState(state);
-      } else {
-        updateNotificationBadge(0);
-      }
-    }
+      if (!canMarkVisitorAsRead()) return;
 
-    function processVisitorNotifications(records) {
-      const previous = readNotificationState();
-      const statuses = {};
-      let additions = 0;
+      const state = readNotification("visitor");
 
-      records.forEach(visitor => {
-        const status = String(visitor.status || "");
-        statuses[visitor.id] = status;
-        const existed = Object.prototype.hasOwnProperty.call(previous.statuses, visitor.id);
-        const changed = !existed || previous.statuses[visitor.id] !== status;
-        if (previous.initialized && changed && ["approved", "rejected"].includes(status)) additions += 1;
+      const displayedIds = new Set(
+        visitors.map(visitor => String(visitor.id))
+      );
+
+      const statuses = {
+        ...state.statuses
+      };
+
+      visitors.forEach(visitor => {
+        statuses[String(visitor.id)] =
+          `${normalizeStatus("visitor", visitor.status)}|` +
+          `${visitorArrivalMillis(visitor)}`;
       });
 
-      const reading = document.visibilityState === "visible";
-      saveNotificationState({
+      const unreadIds = state.unreadIds.filter(
+        id => !displayedIds.has(id)
+      );
+
+      saveNotification("visitor", {
         initialized: true,
         statuses,
-        unread: reading ? 0 : previous.unread + additions
+        unreadIds,
+        unread: unreadIds.length
       });
     }
 
+    // =====================================================
+    // 未讀案件判斷
+    // =====================================================
+    function processNotifications(feature, items) {
+      const previous = readNotification(feature);
+
+      const statuses = Object.create(null);
+      const unreadIds = new Set(previous.unreadIds || []);
+      const currentIds = new Set();
+      const now = Date.now();
+
+      items.forEach(item => {
+        const id = String(item.id);
+
+        const status = normalizeStatus(
+          feature,
+          item.status
+        );
+
+        currentIds.add(id);
+
+        const existed =
+          Object.prototype.hasOwnProperty.call(
+            previous.statuses,
+            id
+          );
+
+        if (feature === "visitor") {
+          const arrival = visitorArrivalMillis(item);
+          const signature = `${status}|${arrival}`;
+
+          const changed =
+            !existed ||
+            previous.statuses[id] !== signature;
+
+          statuses[id] = signature;
+
+          if (!visitorCanNotify(item, now)) {
+            unreadIds.delete(id);
+          } else if (changed) {
+            unreadIds.add(id);
+          }
+
+          return;
+        }
+
+        statuses[id] = status;
+
+        const changed =
+          !existed ||
+          previous.statuses[id] !== status;
+
+        let notifiable = false;
+
+        if (feature === "package") {
+          notifiable =
+            status === "waiting" ||
+            (
+              existed &&
+              ["picked", "expired"].includes(status)
+            );
+
+        } else if (feature === "maintenance") {
+          notifiable = [
+            "pending",
+            "processing",
+            "completed",
+            "cancelled"
+          ].includes(status);
+
+        } else if (feature === "medical") {
+          notifiable =
+            previous.initialized &&
+            existed &&
+            [
+              "processing",
+              "completed",
+              "cancelled"
+            ].includes(status);
+        }
+
+        if (changed && notifiable) {
+          unreadIds.add(id);
+        }
+      });
+
+      for (const id of unreadIds) {
+        if (!currentIds.has(id)) {
+          unreadIds.delete(id);
+        }
+      }
+
+      // 只清除訪客頁面自己的通知。
+      if (
+        feature === "visitor" &&
+        canMarkVisitorAsRead()
+      ) {
+        unreadIds.clear();
+      }
+
+      saveNotification(feature, {
+        initialized: true,
+        statuses,
+        unreadIds: [...unreadIds],
+        unread: unreadIds.size
+      });
+    }
+
+    function refreshVisitorExpiry() {
+      if (
+        !visitorReadReady ||
+        loading ||
+        loadError
+      ) {
+        return;
+      }
+
+      processNotifications("visitor", visitors);
+    }
+
+    function startVisitorExpiryTimer() {
+      if (visitorExpiryTimer !== null) {
+        clearInterval(visitorExpiryTimer);
+      }
+
+      visitorExpiryTimer = setInterval(
+        refreshVisitorExpiry,
+        1000
+      );
+    }
+
+    // =====================================================
     // 導覽選單
+    // =====================================================
     const navItems = [
-      { href: "./dashboard.html", icon: "layout-dashboard", label: "首頁 Dashboard" },
-      { href: "./room-control.html", icon: "home", label: "房間控制" },
-      { href: "./energy.html", icon: "zap", label: "能源監控" },
-      { href: "./package.html", icon: "package", label: "包裹管理" },
-      { href: "./maintenance.html", icon: "wrench", label: "維修報修" },
-      { href: "./visitor.html", icon: "users", label: "訪客管理", active: true },
-      { href: "./medical.html", icon: "heart-pulse", label: "緊急通知" }
+      {
+        href: "./dashboard.html",
+        icon: "layout-dashboard",
+        label: "首頁 Dashboard"
+      },
+      {
+        href: "./room-control.html",
+        icon: "home",
+        label: "房間控制"
+      },
+      {
+        href: "./energy.html",
+        icon: "zap",
+        label: "能源監控"
+      },
+      {
+        href: "./package.html",
+        icon: "package",
+        label: "包裹管理"
+      },
+      {
+        href: "./maintenance.html",
+        icon: "wrench",
+        label: "維修報修"
+      },
+      {
+        href: "./visitor.html",
+        icon: "users",
+        label: "訪客管理",
+        active: true
+      },
+      {
+        href: "./medical.html",
+        icon: "heart-pulse",
+        label: "緊急通知"
+      }
     ];
 
+    // =====================================================
+    // 訪客登記須知
+    // =====================================================
     function renderNotice() {
       return `
         <section class="visitor-notice h-full flex flex-col justify-center p-3 sm:p-4">
           <div class="mb-3 flex items-center gap-2">
             <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E0F7FA] text-[#1A237E]">
-              <i data-lucide="info" class="h-4 w-4" aria-hidden="true"></i>
+              <i
+                data-lucide="info"
+                class="h-4 w-4"
+                aria-hidden="true"
+              ></i>
             </div>
-            <h2 class="text-base font-bold text-[#1A237E]">訪客登記須知</h2>
+
+            <h2 class="text-base font-bold text-[#1A237E]">
+              訪客登記須知
+            </h2>
           </div>
+
           <div class="notice-grid">
-            <p><span class="notice-long">✱ 登記：審核通過後入舍</span><span class="notice-short">✱登記：核准後入舍</span></p>
-            <p><span class="notice-long">✱ 接待：住宿生親自接待</span><span class="notice-short">✱ 接待：住宿生接待</span></p>
+            <p>
+              <span class="notice-long">✱ 登記：審核通過後入舍</span>
+              <span class="notice-short">✱登記：核准後入舍</span>
+            </p>
+
+            <p>
+              <span class="notice-long">✱ 接待：住宿生親自接待</span>
+              <span class="notice-short">✱ 接待：住宿生接待</span>
+            </p>
+
             <p>✱ 時段：09:00－20:00</p>
-            <p><span class="notice-long">✱ 離舍：至管理中心登記</span><span class="notice-short">✱ 離舍：管理中心登記</span></p>
+
+            <p>
+              <span class="notice-long">✱ 離舍：至管理中心登記</span>
+              <span class="notice-short">✱ 離舍：管理中心登記</span>
+            </p>
           </div>
         </section>
       `;
     }
 
+    // =====================================================
+    // 狀態統計
+    // =====================================================
     function renderStatus() {
       const counts = getCounts();
+
       const items = [
-        { label: "待審核", count: counts.pending, color: "text-yellow-600" },
-        { label: "本周核准", count: counts.approved, color: "text-green-600" },
-        { label: "本周拒絕", count: counts.rejected, color: "text-red-500" }
+        {
+          label: "待審核",
+          count: counts.pending,
+          color: "text-yellow-600"
+        },
+        {
+          label: "本周核准",
+          count: counts.approved,
+          color: "text-green-600"
+        },
+        {
+          label: "本周拒絕",
+          count: counts.rejected,
+          color: "text-red-500"
+        }
       ];
 
       return `
-        <section aria-label="我的申請狀態" class="h-full overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+        <section
+          aria-label="我的申請狀態"
+          class="h-full overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm"
+        >
           <div class="flex h-full w-full items-center">
             <div class="w-full grid grid-cols-3 divide-x divide-gray-100">
               ${items.map(item => `
                 <div class="min-w-0 px-1 py-3 sm:py-4 text-center">
-                  <p class="whitespace-nowrap text-base sm:text-sm font-medium ${item.color}">${item.label}</p>
+                  <p class="whitespace-nowrap text-base sm:text-sm font-medium ${item.color}">
+                    ${item.label}
+                  </p>
+
                   <p class="mt-1 text-2xl font-bold text-gray-900">
                     ${loading || loadError ? "—" : item.count}
-                    <span class="text-xs font-normal text-gray-400">筆</span>
+                    <span class="text-xs font-normal text-gray-400">
+                      筆
+                    </span>
                   </p>
                 </div>
               `).join("")}
@@ -537,39 +1331,97 @@
       `;
     }
 
+    // =====================================================
+    // 登記表單
+    // =====================================================
     function renderForm() {
-      const inputClass = "block w-full min-w-0 max-w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
-      const labelClass = "mb-1.5 block text-sm font-medium text-gray-700";
+      const inputClass =
+        "block w-full min-w-0 max-w-full rounded-xl border " +
+        "border-gray-300 bg-white px-3 py-3 text-base outline-none " +
+        "transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
+
+      const labelClass =
+        "mb-1.5 block text-sm font-medium text-gray-700";
 
       return `
         <section class="min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
           <div class="flex items-center gap-2 border-b border-gray-100 px-4 sm:px-5 py-4">
             <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-              <i data-lucide="file-text" class="h-4 w-4" aria-hidden="true"></i>
+              <i
+                data-lucide="file-text"
+                class="h-4 w-4"
+                aria-hidden="true"
+              ></i>
             </div>
-            <h2 class="text-base font-semibold text-gray-900">訪客登記表單</h2>
+
+            <h2 class="text-base font-semibold text-gray-900">
+              訪客登記表單
+            </h2>
           </div>
 
-          <form id="vForm" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5 p-4 sm:p-5">
+          <form
+            id="vForm"
+            class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5 p-4 sm:p-5"
+          >
             <div class="min-w-0">
-              <label for="vRoom" class="${labelClass}">住宿生房號</label>
-              <input id="vRoom" type="text" value="${escapeHtml(userRoom)}" readonly class="block w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-base text-gray-600 cursor-not-allowed">
+              <label for="vRoom" class="${labelClass}">
+                住宿生房號
+              </label>
+
+              <input
+                id="vRoom"
+                type="text"
+                value="${escapeHtml(userRoom)}"
+                readonly
+                class="block w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-base text-gray-600 cursor-not-allowed"
+              >
             </div>
 
             <div class="min-w-0">
-              <label for="vName" class="${labelClass}">訪客姓名 <span class="text-red-500">*</span></label>
-              <input id="vName" type="text" required maxlength="100" placeholder="輸入訪客姓名" class="${inputClass}">
+              <label for="vName" class="${labelClass}">
+                訪客姓名 <span class="text-red-500">*</span>
+              </label>
+
+              <input
+                id="vName"
+                type="text"
+                required
+                maxlength="100"
+                placeholder="輸入訪客姓名"
+                class="${inputClass}"
+              >
             </div>
 
             <div class="min-w-0">
-              <label for="vPhone" class="${labelClass}">訪客電話 <span class="text-red-500">*</span></label>
-              <input id="vPhone" type="tel" required maxlength="30" placeholder="0912-345-678" class="${inputClass}">
+              <label for="vPhone" class="${labelClass}">
+                訪客電話 <span class="text-red-500">*</span>
+              </label>
+
+              <input
+                id="vPhone"
+                type="tel"
+                required
+                maxlength="30"
+                placeholder="0912-345-678"
+                class="${inputClass}"
+              >
             </div>
 
             <div class="min-w-0">
-              <label for="vDate" class="${labelClass}">預計來訪日期 <span class="text-red-500">*</span></label>
+              <label for="vDate" class="${labelClass}">
+                預計來訪日期 <span class="text-red-500">*</span>
+              </label>
+
               <div class="relative">
-                <input id="vDate" type="text" required placeholder="yyyy/mm/dd" autocomplete="off" class="${inputClass} pr-10">
+                <input
+                  id="vDate"
+                  type="text"
+                  required
+                  placeholder="yyyy/mm/dd"
+                  autocomplete="off"
+                  class="${inputClass} pr-10"
+                >
+
                 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400">
                   <i data-lucide="calendar" class="h-5 w-5"></i>
                 </div>
@@ -577,10 +1429,21 @@
             </div>
 
             <div class="min-w-0">
-              <label for="vTime" class="${labelClass}">預計來訪時間 <span class="text-red-500">*</span></label>
+              <label for="vTime" class="${labelClass}">
+                預計來訪時間 <span class="text-red-500">*</span>
+              </label>
+
               <div class="relative">
-                <!-- 注意：加入 bg-white 覆寫 readonly 的灰底，讓它看起來可以點擊 -->
-                <input id="vTime" type="text" required placeholder="選擇時間" autocomplete="off" readonly class="${inputClass} pr-10 cursor-pointer bg-white">
+                <input
+                  id="vTime"
+                  type="text"
+                  required
+                  placeholder="選擇時間"
+                  autocomplete="off"
+                  readonly
+                  class="${inputClass} pr-10 cursor-pointer bg-white"
+                >
+
                 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400">
                   <i data-lucide="clock" class="h-5 w-5"></i>
                 </div>
@@ -588,8 +1451,15 @@
             </div>
 
             <div class="min-w-0">
-              <label for="vReason" class="${labelClass}">入舍原因 <span class="text-red-500">*</span></label>
-              <select id="vReason" required class="${inputClass}">
+              <label for="vReason" class="${labelClass}">
+                入舍原因 <span class="text-red-500">*</span>
+              </label>
+
+              <select
+                id="vReason"
+                required
+                class="${inputClass}"
+              >
                 <option value="" disabled selected>請選擇原因</option>
                 <option value="探訪朋友">探訪朋友</option>
                 <option value="家長探視">家長探視</option>
@@ -599,44 +1469,114 @@
               </select>
             </div>
 
-            <div id="vMsg" role="status" aria-live="polite" class="hidden sm:col-span-2 xl:col-span-3 rounded-xl p-3 text-sm"></div>
+            <div
+              id="vMsg"
+              role="status"
+              aria-live="polite"
+              class="hidden sm:col-span-2 xl:col-span-3 rounded-xl p-3 text-sm"
+            ></div>
 
             <div class="sm:col-span-2 xl:col-span-3 flex gap-3 pt-1">
-              <button id="submitBtn" type="submit" class="flex-1 rounded-xl bg-blue-600 px-4 py-3 text-sm font-medium text-white transition hover:bg-blue-700">提交申請</button>
-              <button id="resetBtn" type="reset" class="shrink-0 rounded-xl border border-gray-300 px-5 sm:px-7 py-3 text-sm text-gray-600 transition hover:bg-gray-50">取消</button>
+              <button
+                id="submitBtn"
+                type="submit"
+                class="flex-1 rounded-xl bg-blue-600 px-4 py-3 text-sm font-medium text-white transition hover:bg-blue-700"
+              >
+                提交申請
+              </button>
+
+              <button
+                id="resetBtn"
+                type="reset"
+                class="shrink-0 rounded-xl border border-gray-300 px-5 sm:px-7 py-3 text-sm text-gray-600 transition hover:bg-gray-50"
+              >
+                取消
+              </button>
             </div>
           </form>
         </section>
       `;
     }
 
+    // =====================================================
+    // 申請紀錄
+    // =====================================================
     function renderHistory() {
       if (loading) {
-        return `<div class="flex items-center justify-center gap-2 py-10 text-sm text-gray-400"><span class="h-4 w-4 animate-spin rounded-full border-2 border-blue-500 border-t-transparent"></span> 讀取申請紀錄中...</div>`;
+        return `
+          <div class="flex items-center justify-center gap-2 py-10 text-sm text-gray-400">
+            <span class="h-4 w-4 animate-spin rounded-full border-2 border-blue-500 border-t-transparent"></span>
+            讀取申請紀錄中...
+          </div>
+        `;
       }
+
       if (loadError) {
-        return `<div class="px-4 py-8 text-center text-sm text-red-600"><p>無法讀取申請紀錄，請檢查網路或資料庫權限。</p><button id="retryBtn" type="button" class="mx-auto mt-3 block rounded-lg border border-red-200 px-4 py-2 hover:bg-red-50">重新載入</button></div>`;
+        return `
+          <div class="px-4 py-8 text-center text-sm text-red-600">
+            <p>無法讀取申請紀錄，請檢查網路或資料庫權限。</p>
+
+            <button
+              id="retryBtn"
+              type="button"
+              class="mx-auto mt-3 block rounded-lg border border-red-200 px-4 py-2 hover:bg-red-50"
+            >
+              重新載入
+            </button>
+          </div>
+        `;
       }
+
       if (!visitors.length) {
-        return `<div class="py-10 text-center text-sm text-gray-400">尚無申請紀錄</div>`;
+        return `
+          <div class="py-10 text-center text-sm text-gray-400">
+            尚無申請紀錄
+          </div>
+        `;
       }
 
       return `
+        <!-- 手機 -->
         <div class="md:hidden divide-y divide-gray-100">
           ${visitors.map(visitor => `
             <article class="p-4">
               <div class="mb-2 flex items-start justify-between gap-3">
-                <p class="min-w-0 break-words font-semibold text-gray-900">${escapeHtml(visitor.visitorName || "—")}</p>
-                <div class="shrink-0">${getStatusBadge(visitor.status)}</div>
+                <p class="min-w-0 break-words font-semibold text-gray-900">
+                  ${escapeHtml(visitor.visitorName || "—")}
+                </p>
+
+                <div class="shrink-0">
+                  ${getStatusBadge(visitor.status)}
+                </div>
               </div>
+
               <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs text-gray-500">
-                <p>日期：<span class="text-gray-700">${escapeHtml(visitor.date || "—")}</span></p>
-                <p>時間：<span class="text-gray-700">${escapeHtml(visitor.visitTime || "—")}</span></p>
-                <p class="col-span-2 break-words">原因：<span class="text-gray-700">${escapeHtml(visitor.reason || "—")}</span></p>
+                <p>
+                  日期：
+                  <span class="text-gray-700">
+                    ${escapeHtml(visitor.date || "—")}
+                  </span>
+                </p>
+
+                <p>
+                  時間：
+                  <span class="text-gray-700">
+                    ${escapeHtml(visitor.visitTime || "—")}
+                  </span>
+                </p>
+
+                <p class="col-span-2 break-words">
+                  原因：
+                  <span class="text-gray-700">
+                    ${escapeHtml(visitor.reason || "—")}
+                  </span>
+                </p>
               </div>
             </article>
           `).join("")}
         </div>
+
+        <!-- 電腦 -->
         <div class="hidden md:block overflow-x-auto">
           <table class="w-full text-sm">
             <thead class="bg-gray-50 text-xs text-gray-500">
@@ -648,14 +1588,29 @@
                 <th class="px-4 py-3 text-left font-medium">狀態</th>
               </tr>
             </thead>
+
             <tbody class="divide-y divide-gray-100">
               ${visitors.map(visitor => `
                 <tr class="transition hover:bg-gray-50">
-                  <td class="break-words px-4 py-3 font-medium text-gray-900">${escapeHtml(visitor.visitorName || "—")}</td>
-                  <td class="whitespace-nowrap px-4 py-3 text-gray-600">${escapeHtml(visitor.date || "—")}</td>
-                  <td class="whitespace-nowrap px-4 py-3 text-gray-600">${escapeHtml(visitor.visitTime || "—")}</td>
-                  <td class="break-words px-4 py-3 text-gray-600">${escapeHtml(visitor.reason || "—")}</td>
-                  <td class="whitespace-nowrap px-4 py-3">${getStatusBadge(visitor.status)}</td>
+                  <td class="break-words px-4 py-3 font-medium text-gray-900">
+                    ${escapeHtml(visitor.visitorName || "—")}
+                  </td>
+
+                  <td class="whitespace-nowrap px-4 py-3 text-gray-600">
+                    ${escapeHtml(visitor.date || "—")}
+                  </td>
+
+                  <td class="whitespace-nowrap px-4 py-3 text-gray-600">
+                    ${escapeHtml(visitor.visitTime || "—")}
+                  </td>
+
+                  <td class="break-words px-4 py-3 text-gray-600">
+                    ${escapeHtml(visitor.reason || "—")}
+                  </td>
+
+                  <td class="whitespace-nowrap px-4 py-3">
+                    ${getStatusBadge(visitor.status)}
+                  </td>
                 </tr>
               `).join("")}
             </tbody>
@@ -664,70 +1619,167 @@
       `;
     }
 
+    // =====================================================
+    // 頁面外框
+    // =====================================================
     function renderPage() {
       document.getElementById("page").innerHTML = `
         <div class="flex min-h-screen">
-          <div id="sidebar-overlay" class="hidden fixed inset-0 z-40 bg-black/40 lg:hidden"></div>
-          <aside id="sidebar" aria-label="主要選單" class="fixed inset-y-0 left-0 z-50 flex w-64 max-w-[90vw] -translate-x-full flex-col border-r border-gray-200 bg-white transition-transform duration-300 lg:translate-x-0">
+          <div
+            id="sidebar-overlay"
+            class="hidden fixed inset-0 z-40 bg-black/40 lg:hidden"
+          ></div>
+
+          <aside
+            id="sidebar"
+            aria-label="主要選單"
+            class="fixed inset-y-0 left-0 z-50 flex w-64 max-w-[90vw] -translate-x-full flex-col border-r border-gray-200 bg-white transition-transform duration-300 lg:translate-x-0"
+          >
             <div class="flex shrink-0 items-center justify-between gap-2 border-b border-gray-100 px-4 py-5">
-              <a href="./dashboard.html" class="flex min-w-0 items-center gap-2 rounded-lg transition hover:bg-blue-50">
-                <img src="./favicon.png" alt="智慧宿舍 Logo" class="h-10 w-10 shrink-0 rounded-lg object-contain">
+              <a
+                href="./dashboard.html"
+                class="flex min-w-0 items-center gap-2 rounded-lg transition hover:bg-blue-50"
+              >
+                <img
+                  src="./favicon.png"
+                  alt="智慧宿舍 Logo"
+                  class="h-10 w-10 shrink-0 rounded-lg object-contain"
+                >
+
                 <div class="min-w-0">
-                  <p class="whitespace-nowrap text-base font-semibold text-gray-900">智慧宿舍系統</p>
+                  <p class="whitespace-nowrap text-base font-semibold text-gray-900">
+                    智慧宿舍系統
+                  </p>
                   <p class="text-xs text-gray-400">Smart Dorm</p>
                 </div>
               </a>
-              <button id="sidebar-close" type="button" aria-label="關閉選單" class="shrink-0 rounded-lg p-2 text-gray-500 hover:bg-gray-100 lg:hidden">
+
+              <button
+                id="sidebar-close"
+                type="button"
+                aria-label="關閉選單"
+                class="shrink-0 rounded-lg p-2 text-gray-500 hover:bg-gray-100 lg:hidden"
+              >
                 <i data-lucide="x" class="h-5 w-5"></i>
               </button>
             </div>
+
             <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto p-4">
               ${navItems.map(item => `
-                <a href="${item.href}" ${item.active ? 'aria-current="page"' : ""} class="sidebar-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${item.active ? "bg-blue-50 font-medium text-blue-600" : "text-gray-600 hover:bg-gray-50"}">
-                  <i data-lucide="${item.icon}" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
+                <a
+                  href="${item.href}"
+                  ${item.active ? 'aria-current="page"' : ""}
+                  class="sidebar-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
+                    item.active
+                      ? "bg-blue-50 font-medium text-blue-600"
+                      : "text-gray-600 hover:bg-gray-50"
+                  }"
+                >
+                  <i
+                    data-lucide="${item.icon}"
+                    class="h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  ></i>
+
                   <span>${item.label}</span>
                 </a>
               `).join("")}
             </nav>
+
             <div class="shrink-0 border-t border-gray-100 p-4">
               <div class="mb-3 flex items-center gap-3">
                 <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-100">
                   <i data-lucide="user" class="h-4 w-4 text-blue-600"></i>
                 </div>
+
                 <div class="min-w-0 flex-1">
-                  <p class="truncate text-sm font-medium text-gray-900">${escapeHtml(userName)}</p>
-                  <p class="truncate text-xs text-gray-400">${escapeHtml(userRoom)}</p>
+                  <p class="truncate text-sm font-medium text-gray-900">
+                    ${escapeHtml(userName)}
+                  </p>
+                  <p class="truncate text-xs text-gray-400">
+                    ${escapeHtml(userRoom)}
+                  </p>
                 </div>
               </div>
-              <button id="logoutBtn" type="button" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-500 transition hover:bg-red-50 hover:text-red-600">
-                <i data-lucide="log-out" class="h-4 w-4"></i> 登出
+
+              <button
+                id="logoutBtn"
+                type="button"
+                class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-500 transition hover:bg-red-50 hover:text-red-600"
+              >
+                <i data-lucide="log-out" class="h-4 w-4"></i>
+                登出
               </button>
             </div>
           </aside>
-          <div id="content-wrapper" class="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-64">
+
+          <div
+            id="content-wrapper"
+            class="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-64"
+          >
             <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-gray-200 bg-gray-50 px-4 py-4 sm:px-6 sm:py-5">
-              <button id="menu-btn" type="button" aria-label="開啟選單" aria-controls="sidebar" aria-expanded="false" class="-ml-2 shrink-0 rounded-lg p-2 text-gray-700 transition hover:bg-gray-200 active:scale-95 lg:hidden">
+              <button
+                id="menu-btn"
+                type="button"
+                aria-label="開啟選單"
+                aria-controls="sidebar"
+                aria-expanded="false"
+                class="-ml-2 shrink-0 rounded-lg p-2 text-gray-700 transition hover:bg-gray-200 active:scale-95 lg:hidden"
+              >
                 <i data-lucide="menu" class="h-6 w-6"></i>
               </button>
+
               <div class="min-w-0">
-                <h1 class="text-lg sm:text-xl font-bold text-gray-900">訪客管理</h1>
-                <p class="mt-0.5 truncate text-sm sm:text-lg text-gray-500">${escapeHtml(userRoom)}｜${escapeHtml(studentId)}</p>
+                <h1 class="text-lg sm:text-xl font-bold text-gray-900">
+                  訪客管理
+                </h1>
+
+                <p class="mt-0.5 truncate text-sm sm:text-lg text-gray-500">
+                  ${escapeHtml(userRoom)}｜${escapeHtml(studentId)}
+                </p>
               </div>
             </header>
+
             <main class="mx-auto flex w-full max-w-[1500px] flex-col gap-4 p-4 sm:gap-5 sm:p-6">
               <div class="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] xl:items-stretch">
-                <div id="status-container" class="order-2 h-full min-w-0 xl:order-1">${renderStatus()}</div>
-                <aside class="order-1 h-full min-w-0 xl:order-2">${renderNotice()}</aside>
+                <div
+                  id="status-container"
+                  class="order-2 h-full min-w-0 xl:order-1"
+                >
+                  ${renderStatus()}
+                </div>
+
+                <aside class="order-1 h-full min-w-0 xl:order-2">
+                  ${renderNotice()}
+                </aside>
               </div>
-              <div class="w-full min-w-0">${renderForm()}</div>
+
+              <div class="w-full min-w-0">
+                ${renderForm()}
+              </div>
+
               <section class="w-full overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
                 <div class="flex items-center gap-2 border-b border-gray-100 px-4 py-4 sm:px-5">
                   <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                    <i data-lucide="history" class="h-4 w-4" aria-hidden="true"></i>
+                    <i
+                      data-lucide="history"
+                      class="h-4 w-4"
+                      aria-hidden="true"
+                    ></i>
                   </div>
-                  <h2 class="text-base font-semibold text-gray-900">我的申請紀錄</h2>
+
+                  <h2 class="text-base font-semibold text-gray-900">
+                    我的申請紀錄
+                  </h2>
                 </div>
-                <div id="history-container" aria-live="polite">${renderHistory()}</div>
+
+                <div
+                  id="history-container"
+                  aria-live="polite"
+                  aria-busy="true"
+                >
+                  ${renderHistory()}
+                </div>
               </section>
             </main>
           </div>
@@ -738,190 +1790,693 @@
       bindSidebar();
       bindForm();
       bindRetry();
-      clearVisitorNotifications();
+
+      // 建立外框時不提前清除通知。
+      features.forEach(paintNotification);
     }
 
     function updateRecords() {
-      const statusContainer = document.getElementById("status-container");
-      const historyContainer = document.getElementById("history-container");
-      if (statusContainer) statusContainer.innerHTML = renderStatus();
-      if (historyContainer) historyContainer.innerHTML = renderHistory();
+      const statusContainer =
+        document.getElementById("status-container");
+
+      const historyContainer =
+        document.getElementById("history-container");
+
+      if (statusContainer) {
+        statusContainer.innerHTML = renderStatus();
+      }
+
+      if (historyContainer) {
+        historyContainer.innerHTML = renderHistory();
+
+        historyContainer.setAttribute(
+          "aria-busy",
+          String(loading)
+        );
+      }
+
       bindRetry();
       initIcons();
     }
 
     function bindRetry() {
-      document.getElementById("retryBtn")?.addEventListener("click", startVisitorListener);
+      document.getElementById("retryBtn")
+        ?.addEventListener(
+          "click",
+          startVisitorListener
+        );
     }
 
+    // =====================================================
+    // 訪客資料監聽
+    // =====================================================
     function startVisitorListener() {
-      unsubscribeVisitors?.();
-      loading = true; loadError = "";
+      const version =
+        prepareListener("visitor");
+
+      visitorReadReady = false;
+      loading = true;
+      loadError = "";
+
       updateRecords();
-      const visitorQuery = query(collection(db, "visitor"), where("studentId", "==", studentId));
-      
-      unsubscribeVisitors = onSnapshot(visitorQuery, { includeMetadataChanges: true }, snapshot => {
-        visitors = snapshot.docs.map(item => ({ ...item.data(), id: item.id }))
-          .sort((a, b) => {
-            const timeA = toDate(a.createdAt)?.getTime() || 0;
-            const timeB = toDate(b.createdAt)?.getTime() || 0;
-            // [修正] 這裡之前斷行了，已經幫你補上減號
-            return timeB - timeA;
-          });
-        loading = false; loadError = "";
-        updateRecords();
-        if (!snapshot.metadata.fromCache && !snapshot.metadata.hasPendingWrites) {
-          processVisitorNotifications(visitors);
+      startVisitorExpiryTimer();
+
+      const visitorQuery = query(
+        collection(db, "visitor"),
+        where("studentId", "==", studentId)
+      );
+
+      const unsubscribe = onSnapshot(
+        visitorQuery,
+        { includeMetadataChanges: true },
+
+        snapshot => {
+          if (
+            !listenerIsCurrent("visitor", version)
+          ) {
+            return;
+          }
+
+          const serverConfirmed =
+            !snapshot.metadata.fromCache &&
+            !snapshot.metadata.hasPendingWrites;
+
+          visitorReadReady = false;
+
+          visitors = snapshot.docs
+            .map(item => ({
+              ...item.data(),
+              id: item.id
+            }))
+            .sort((a, b) => {
+              const timeA =
+                toDate(a.createdAt)?.getTime() || 0;
+
+              const timeB =
+                toDate(b.createdAt)?.getTime() || 0;
+
+              return (
+                timeB - timeA ||
+                a.id.localeCompare(b.id)
+              );
+            });
+
+          loading = false;
+          loadError = "";
+
+          // 先成功顯示申請紀錄。
+          updateRecords();
+
+          if (!serverConfirmed) {
+            paintNotification("visitor");
+            return;
+          }
+
+          visitorReadReady = true;
+
+          processNotifications(
+            "visitor",
+            visitors
+          );
+
+          clearVisitorNotifications();
+        },
+
+        error => {
+          if (
+            !listenerIsCurrent("visitor", version)
+          ) {
+            return;
+          }
+
+          console.error(
+            "讀取訪客資料失敗：",
+            error
+          );
+
+          visitorReadReady = false;
+          loading = false;
+          loadError = error.message || "讀取失敗";
+
+          updateRecords();
+
+          // 失敗時不標記已讀。
+          paintNotification("visitor");
         }
-      }, error => {
-        console.error("讀取訪客資料失敗：", error);
-        loading = false; loadError = error.message || "讀取失敗";
-        updateRecords();
+      );
+
+      listeners.set("visitor", unsubscribe);
+    }
+
+    // =====================================================
+    // 其他功能通知：包裹、維修、緊急通知
+    // =====================================================
+    function startOtherNotifications() {
+      const configs = [
+        {
+          feature: "package",
+          ref: collection(db, "packages")
+        },
+        {
+          feature: "maintenance",
+          ref: collection(db, "maintenance")
+        },
+        {
+          feature: "medical",
+          ref: query(
+            collection(db, "medical"),
+            where("studentId", "==", studentId)
+          )
+        }
+      ];
+
+      configs.forEach(config => {
+        const version =
+          prepareListener(config.feature);
+
+        const unsubscribe = onSnapshot(
+          config.ref,
+          { includeMetadataChanges: true },
+
+          snapshot => {
+            if (
+              !listenerIsCurrent(
+                config.feature,
+                version
+              )
+            ) {
+              return;
+            }
+
+            if (
+              snapshot.metadata.fromCache ||
+              snapshot.metadata.hasPendingWrites
+            ) {
+              return;
+            }
+
+            let items = snapshot.docs.map(item => ({
+              ...item.data(),
+              id: item.id
+            }));
+
+            if (
+              config.feature === "package" ||
+              config.feature === "maintenance"
+            ) {
+              items = items.filter(item =>
+                item.studentId === studentId ||
+                item.ID === studentId
+              );
+            }
+
+            processNotifications(
+              config.feature,
+              items
+            );
+          },
+
+          error => {
+            if (
+              !listenerIsCurrent(
+                config.feature,
+                version
+              )
+            ) {
+              return;
+            }
+
+            console.warn(
+              `${config.feature} 通知監聽失敗：`,
+              error
+            );
+
+            paintNotification(config.feature);
+          }
+        );
+
+        listeners.set(
+          config.feature,
+          unsubscribe
+        );
       });
     }
 
+    // =====================================================
+    // 手機選單
+    // =====================================================
     function bindSidebar() {
-      const sidebar = document.getElementById("sidebar");
-      const overlay = document.getElementById("sidebar-overlay");
-      const menuButton = document.getElementById("menu-btn");
-      const closeButton = document.getElementById("sidebar-close");
-      const content = document.getElementById("content-wrapper");
-      const desktop = window.matchMedia("(min-width: 1024px)");
+      const sidebar =
+        document.getElementById("sidebar");
+
+      const overlay =
+        document.getElementById("sidebar-overlay");
+
+      const menuButton =
+        document.getElementById("menu-btn");
+
+      const closeButton =
+        document.getElementById("sidebar-close");
+
+      const content =
+        document.getElementById("content-wrapper");
+
+      const desktop = window.matchMedia(
+        "(min-width: 1024px)"
+      );
+
       let sidebarOpen = false;
 
       function syncSidebar() {
         const mobile = !desktop.matches;
         const visible = !mobile || sidebarOpen;
-        sidebar.classList.toggle("-translate-x-full", !sidebarOpen);
-        overlay.classList.toggle("hidden", !mobile || !sidebarOpen);
-        document.body.classList.toggle("overflow-hidden", mobile && sidebarOpen);
+
+        sidebar.classList.toggle(
+          "-translate-x-full",
+          !sidebarOpen
+        );
+
+        overlay.classList.toggle(
+          "hidden",
+          !mobile || !sidebarOpen
+        );
+
+        document.body.classList.toggle(
+          "overflow-hidden",
+          mobile && sidebarOpen
+        );
+
         sidebar.inert = !visible;
         content.inert = mobile && sidebarOpen;
-        menuButton.setAttribute("aria-expanded", String(mobile && sidebarOpen));
+
+        menuButton.setAttribute(
+          "aria-expanded",
+          String(mobile && sidebarOpen)
+        );
       }
 
-      function openSidebar() { sidebarOpen = true; syncSidebar(); closeButton.focus(); }
+      function openSidebar() {
+        sidebarOpen = true;
+        syncSidebar();
+        closeButton.focus();
+      }
+
       function closeSidebar(restoreFocus = true) {
         const wasOpen = sidebarOpen;
-        sidebarOpen = false; syncSidebar();
-        if (restoreFocus && wasOpen && !desktop.matches) menuButton.focus();
+
+        sidebarOpen = false;
+        syncSidebar();
+
+        if (
+          restoreFocus &&
+          wasOpen &&
+          !desktop.matches
+        ) {
+          menuButton.focus();
+        }
       }
 
-      menuButton.addEventListener("click", openSidebar);
-      closeButton.addEventListener("click", () => closeSidebar());
-      overlay.addEventListener("click", () => closeSidebar());
-      document.querySelectorAll(".sidebar-link").forEach(link => {
-        link.addEventListener("click", () => closeSidebar(false));
-      });
+      menuButton.addEventListener(
+        "click",
+        openSidebar
+      );
+
+      closeButton.addEventListener(
+        "click",
+        () => closeSidebar()
+      );
+
+      overlay.addEventListener(
+        "click",
+        () => closeSidebar()
+      );
+
+      document.querySelectorAll(".sidebar-link")
+        .forEach(link => {
+          link.addEventListener("click", () => {
+            // 目標頁面成功顯示後，才負責標記其通知已讀。
+            closeSidebar(false);
+          });
+        });
 
       document.addEventListener("keydown", event => {
         if (!sidebarOpen || desktop.matches) return;
-        if (event.key === "Escape") { closeSidebar(); return; }
-        if (event.key === "Tab") {
-          const focusable = Array.from(sidebar.querySelectorAll('a[href], button:not([disabled]), [tabindex="0"]'))
-            .filter(element => element.getClientRects().length);
-          const first = focusable[0];
-          // [修正] 這裡之前斷行了，已經幫你補上減號
-          const last = focusable[focusable.length - 1];
-          if (!first || !last) return;
-          if (event.shiftKey && document.activeElement === first) {
-            event.preventDefault(); last.focus();
-          } else if (!event.shiftKey && document.activeElement === last) {
-            event.preventDefault(); first.focus();
-          }
+
+        if (event.key === "Escape") {
+          closeSidebar();
+          return;
+        }
+
+        if (event.key !== "Tab") return;
+
+        const focusable = Array.from(
+          sidebar.querySelectorAll(
+            'a[href], button:not([disabled]), [tabindex="0"]'
+          )
+        ).filter(element =>
+          element.getClientRects().length
+        );
+
+        const first = focusable[0];
+
+        const last =
+          focusable[focusable.length - 1];
+
+        if (!first || !last) return;
+
+        if (
+          event.shiftKey &&
+          document.activeElement === first
+        ) {
+          event.preventDefault();
+          last.focus();
+        } else if (
+          !event.shiftKey &&
+          document.activeElement === last
+        ) {
+          event.preventDefault();
+          first.focus();
         }
       });
-      desktop.addEventListener("change", () => closeSidebar(false));
-      document.getElementById("logoutBtn").addEventListener("click", () => {
-        unsubscribeVisitors?.();
-        ["studentId", "currentUser", "isLoggedIn", "userId", "userName", "userRole", "userRoom"].forEach(key => localStorage.removeItem(key));
-        window.location.replace("./login.html");
-      });
+
+      desktop.addEventListener(
+        "change",
+        () => closeSidebar(false)
+      );
+
+      document.getElementById("logoutBtn")
+        .addEventListener("click", () => {
+          stopListeners();
+
+          [
+            "studentId",
+            "currentUser",
+            "isLoggedIn",
+            "userId",
+            "userName",
+            "userRole",
+            "userRoom"
+          ].forEach(key => {
+            localStorage.removeItem(key);
+          });
+
+          window.location.replace("./login.html");
+        });
+
       syncSidebar();
     }
 
+    // =====================================================
+    // 表單操作
+    // =====================================================
     function showFormMessage(text, success = false) {
-      const message = document.getElementById("vMsg");
+      const message =
+        document.getElementById("vMsg");
+
       message.textContent = text;
-      message.className = `sm:col-span-2 xl:col-span-3 rounded-xl border p-3 text-sm ${success ? "border-green-200 bg-green-50 text-green-700" : "border-red-200 bg-red-50 text-red-700"}`;
+
+      message.className =
+        "sm:col-span-2 xl:col-span-3 rounded-xl border p-3 text-sm " +
+        (
+          success
+            ? "border-green-200 bg-green-50 text-green-700"
+            : "border-red-200 bg-red-50 text-red-700"
+        );
     }
 
     function bindForm() {
-      const form = document.getElementById("vForm");
-      const submitButton = document.getElementById("submitBtn");
-      const resetButton = document.getElementById("resetBtn");
-      
-      const datePicker = flatpickr(document.getElementById("vDate"), {
-        locale: "zh_tw", dateFormat: "Y-m-d", altInput: true, altFormat: "Y/m/d", disableMobile: true, allowInput: false,
-        onReady(selectedDates, dateStr, instance) {
-          instance.altInput.placeholder = "yyyy/mm/dd";
-          instance.altInput.id = "vDateDisplay";
-          document.querySelector('label[for="vDate"]')?.setAttribute("for", "vDateDisplay");
-        }
-      });
+      const form =
+        document.getElementById("vForm");
 
-      // 初始化圓形時鐘錶盤
-      mdtimepicker('#vTime', {
-        is24hour: true, // 使用 24 小時制
-        theme: 'blue'   // 搭配你們系統的藍色系
+      const submitButton =
+        document.getElementById("submitBtn");
+
+      const resetButton =
+        document.getElementById("resetBtn");
+
+      const datePicker = flatpickr(
+        document.getElementById("vDate"),
+        {
+          locale: "zh_tw",
+          dateFormat: "Y-m-d",
+          altInput: true,
+          altFormat: "Y/m/d",
+          disableMobile: true,
+          allowInput: false,
+
+          onReady(selectedDates, dateStr, instance) {
+            instance.altInput.placeholder = "yyyy/mm/dd";
+            instance.altInput.id = "vDateDisplay";
+
+            document.querySelector(
+              'label[for="vDate"]'
+            )?.setAttribute(
+              "for",
+              "vDateDisplay"
+            );
+          }
+        }
+      );
+
+      mdtimepicker("#vTime", {
+        is24hour: true,
+        theme: "blue"
       });
 
       form.addEventListener("reset", event => {
-        if (submitting) { event.preventDefault(); return; }
+        if (submitting) {
+          event.preventDefault();
+          return;
+        }
+
         datePicker.clear();
+
         document.getElementById("vTime").value = "";
-        document.getElementById("vMsg").classList.add("hidden");
+
+        document.getElementById("vMsg")
+          .classList.add("hidden");
       });
-      
+
       form.addEventListener("submit", async event => {
         event.preventDefault();
-        if (submitting || !form.reportValidity()) return;
-        
-        const visitorName = document.getElementById("vName").value.trim();
-        const phone = document.getElementById("vPhone").value.trim();
-        const date = document.getElementById("vDate").value;
-        const visitTime = document.getElementById("vTime").value;
-        const reason = document.getElementById("vReason").value;
 
-        if (!visitorName || !phone) { showFormMessage("請填寫有效的訪客姓名與電話，不能只有空白。"); return; }
-        if (visitTime < "09:00" || visitTime > "20:00") { showFormMessage("來訪時間請安排在 09:00－20:00 之間。"); return; }
+        if (
+          submitting ||
+          !form.reportValidity()
+        ) {
+          return;
+        }
+
+        const visitorName =
+          document.getElementById("vName").value.trim();
+
+        const phone =
+          document.getElementById("vPhone").value.trim();
+
+        const date =
+          document.getElementById("vDate").value.trim();
+
+        const rawVisitTime =
+          document.getElementById("vTime").value.trim();
+
+        const reason =
+          document.getElementById("vReason").value;
+
+        if (!visitorName || !phone) {
+          showFormMessage(
+            "請填寫有效的訪客姓名與電話，不能只有空白。"
+          );
+          return;
+        }
+
+        if (!date || !rawVisitTime || !reason) {
+          showFormMessage(
+            "請完整選擇來訪日期、時間與入舍原因。"
+          );
+          return;
+        }
+
+        const timeMatch = rawVisitTime.match(
+          /^(\d{1,2}):(\d{2})(?::\d{2})?$/
+        );
+
+        if (!timeMatch) {
+          showFormMessage(
+            "時間格式不正確，請重新選擇來訪時間。"
+          );
+          return;
+        }
+
+        const hour = Number(timeMatch[1]);
+        const minute = Number(timeMatch[2]);
+
+        if (
+          hour < 0 || hour > 23 ||
+          minute < 0 || minute > 59
+        ) {
+          showFormMessage(
+            "時間格式不正確，請重新選擇來訪時間。"
+          );
+          return;
+        }
+
+        const visitTime =
+          `${String(hour).padStart(2, "0")}:` +
+          `${String(minute).padStart(2, "0")}`;
+
+        if (
+          visitTime < "09:00" ||
+          visitTime > "20:00"
+        ) {
+          showFormMessage(
+            "來訪時間請安排在 09:00－20:00 之間。"
+          );
+          return;
+        }
+
+        if (!visitorArrivalMillis({ date, visitTime })) {
+          showFormMessage(
+            "日期或時間不正確，請重新選擇。"
+          );
+          return;
+        }
 
         submitting = true;
-        submitButton.disabled = true; resetButton.disabled = true;
+
+        submitButton.disabled = true;
+        resetButton.disabled = true;
         submitButton.textContent = "送出中...";
-        document.getElementById("vMsg").classList.add("hidden");
+
+        document.getElementById("vMsg")
+          .classList.add("hidden");
 
         try {
-          await addDoc(collection(db, "visitor"), {
-            studentId, hostName: userName, room: userRoom, visitorName, phone, date, visitTime, reason, status: "pending", createdAt: serverTimestamp()
-          });
-          submitting = false; form.reset();
-          showFormMessage("申請已送出，請等待管理員審核。", true);
+          await addDoc(
+            collection(db, "visitor"),
+            {
+              studentId,
+              hostName: userName,
+              room: userRoom,
+              visitorName,
+              phone,
+              date,
+              visitTime,
+              reason,
+              status: "pending",
+              createdAt: serverTimestamp()
+            }
+          );
+
+          submitting = false;
+          form.reset();
+
+          showFormMessage(
+            "申請已送出，請等待管理員審核。",
+            true
+          );
         } catch (error) {
           console.error("送出失敗：", error);
-          showFormMessage("送出失敗，請檢查網路或資料庫權限後再試。");
+
+          showFormMessage(
+            "送出失敗，請檢查網路或資料庫權限後再試。"
+          );
         } finally {
           submitting = false;
-          submitButton.disabled = false; resetButton.disabled = false;
+
+          submitButton.disabled = false;
+          resetButton.disabled = false;
           submitButton.textContent = "提交申請";
         }
       });
     }
 
-    document.addEventListener("visibilitychange", clearVisitorNotifications);
-    window.addEventListener("focus", clearVisitorNotifications);
-    window.addEventListener("storage", event => {
-      if (event.key === notificationKey) {
-        if (document.visibilityState === "visible") clearVisitorNotifications();
-        else updateNotificationBadge(readNotificationState().unread);
+    // =====================================================
+    // 分頁同步與清理
+    // =====================================================
+    function stopListeners() {
+      visitorReadReady = false;
+
+      if (visitorExpiryTimer !== null) {
+        clearInterval(visitorExpiryTimer);
+        visitorExpiryTimer = null;
       }
+
+      for (const feature of listenerVersions.keys()) {
+        listenerVersions.set(
+          feature,
+          (listenerVersions.get(feature) || 0) + 1
+        );
+      }
+
+      listeners.forEach(unsubscribe => {
+        unsubscribe();
+      });
+
+      listeners.clear();
+    }
+
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+        if (
+          document.visibilityState !== "visible"
+        ) {
+          return;
+        }
+
+        refreshVisitorExpiry();
+        clearVisitorNotifications();
+        features.forEach(paintNotification);
+      }
+    );
+
+    window.addEventListener("focus", () => {
+      refreshVisitorExpiry();
+      clearVisitorNotifications();
+      features.forEach(paintNotification);
     });
 
-    window.addEventListener("pagehide", () => { unsubscribeVisitors?.(); unsubscribeVisitors = null; });
-    window.addEventListener("pageshow", event => { if (event.persisted) { clearVisitorNotifications(); startVisitorListener(); }});
+    window.addEventListener("storage", event => {
+      features.forEach(feature => {
+        if (
+          event.key !== notificationKey(feature) &&
+          event.key !== null
+        ) {
+          return;
+        }
 
+        delete notificationMemory[feature];
+
+        if (feature === "visitor") {
+          clearVisitorNotifications();
+        }
+
+        paintNotification(feature);
+      });
+    });
+
+    window.addEventListener(
+      "pagehide",
+      stopListeners
+    );
+
+    window.addEventListener("pageshow", event => {
+      if (!event.persisted) return;
+
+      visitorReadReady = false;
+
+      features.forEach(paintNotification);
+
+      startVisitorListener();
+      startOtherNotifications();
+    });
+
+    // =====================================================
+    // 啟動
+    // =====================================================
     renderPage();
     startVisitorListener();
+    startOtherNotifications();
   </script>
 </body>
 </html>

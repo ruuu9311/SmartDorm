@@ -968,7 +968,6 @@
       </header>
 
       <main class="workspace">
-
         <!-- 管理員驗證 -->
         <section id="authPanel" class="panel hidden max-w-[540px]">
           <div class="panel-heading">
@@ -1031,25 +1030,30 @@
         </section>
 
         <div id="workspace" class="hidden">
-
           <!-- 紀錄查詢 -->
           <div
             id="recordsPanel"
             role="tabpanel"
             aria-labelledby="tabRecords"
           >
-            <section class="overview-grid" aria-label="辨識紀錄統計">
+            <!-- 三張卡片皆統計全部 face_records -->
+            <section
+              class="overview-grid"
+              aria-label="全資料庫辨識紀錄統計"
+            >
               <div class="stat-card stat-total">
                 <div class="stat-heading">
                   <div class="stat-icon">
                     <i data-lucide="clipboard-list" class="h-5 w-5"></i>
                   </div>
-                  <h2 class="stat-title">已載入紀錄</h2>
+                  <h2 class="stat-title">資料庫總紀錄</h2>
                 </div>
 
                 <div class="stat-bottom">
                   <p id="totalCount" class="stat-value">—</p>
-                  <span id="recordLimitHint" class="stat-hint"></span>
+                  <span id="recordLimitHint" class="stat-hint">
+                    全部辨識紀錄
+                  </span>
                 </div>
               </div>
 
@@ -1063,7 +1067,7 @@
 
                 <div class="stat-bottom">
                   <p id="grantedCount" class="stat-value">—</p>
-                  <span class="stat-hint">已載入紀錄中</span>
+                  <span class="stat-hint">全資料庫統計</span>
                 </div>
               </div>
 
@@ -1077,10 +1081,17 @@
 
                 <div class="stat-bottom">
                   <p id="otherCount" class="stat-value">—</p>
-                  <span class="stat-hint">已載入紀錄中</span>
+                  <span class="stat-hint">全資料庫統計</span>
                 </div>
               </div>
             </section>
+
+            <p
+              id="statisticsNotice"
+              class="message tone-neutral"
+              role="status"
+              aria-live="polite"
+            ></p>
 
             <section class="panel filters mt-5">
               <div class="filter-main">
@@ -1091,7 +1102,7 @@
                   id="searchInput"
                   type="search"
                   class="input"
-                  placeholder="輸入學號、姓名、房號或床號"
+                  placeholder="在最新 100 筆中搜尋"
                 >
               </div>
 
@@ -1121,7 +1132,15 @@
                   <div class="panel-icon">
                     <i data-lucide="history" class="h-5 w-5"></i>
                   </div>
-                  <h2 class="panel-title">最新識別紀錄</h2>
+
+                  <div>
+                    <h2 class="panel-title">最新識別紀錄</h2>
+                    <p
+                      id="latestRecordsHint"
+                      class="mt-1 text-xs text-slate-500"
+                    >
+                    </p>
+                  </div>
                 </div>
 
                 <span id="visibleCount" class="text-xs text-slate-500">
@@ -1450,7 +1469,7 @@
       },
 
       pi: {
-        baseUrl: "http://192.168.0.9:5000",
+        baseUrl: "http://192.168.145.91:5000",
 
         endpoints: {
           status: "/enroll/status",
@@ -1469,7 +1488,6 @@
         statusConcurrency: 4,
 
         // 僅當 app.py 已實作 Firebase ID Token 驗證時改為 true。
-        // 開啟後會附加 Authorization: Bearer <ID Token>。
         sendFirebaseToken: false
       }
     };
@@ -1485,9 +1503,17 @@
     let authVersion = 0;
     let loggingOut = false;
 
+    // 最新紀錄：只供下方表格使用。
     let records = [];
     let recordsLoading = false;
     let recordsError = "";
+    let recordsFromCache = false;
+
+    // 全集合統計：與最新 100 筆分開。
+    let statistics = null;
+    let statisticsLoading = false;
+    let statisticsError = "";
+    let statisticsFromCache = false;
 
     let usersMap = new Map();
     let usersLoaded = false;
@@ -1495,6 +1521,7 @@
     let students = [];
 
     let unsubscribeRecords = null;
+    let unsubscribeStatistics = null;
     let unsubscribeUsers = null;
     let listenerVersion = 0;
 
@@ -1511,9 +1538,12 @@
     const activeApiControllers = new Set();
 
     $("piAddress").textContent = APP_CONFIG.pi.baseUrl;
-    $("recordLimitHint").textContent =
-      `最新 ${APP_CONFIG.firestore.recordLimit} 筆內`;
+    $("recordLimitHint").textContent = "全部辨識紀錄";
 
+    $("searchInput").placeholder =
+      `在最新 ${APP_CONFIG.firestore.recordLimit} 筆中搜尋`;
+
+    
     // =====================================================
     // 共用函式
     // =====================================================
@@ -1540,38 +1570,55 @@
       };
 
       $("connectionText").textContent = text;
+
       $("connectionDot").className =
         `h-2 w-2 shrink-0 rounded-full ${colors[tone] || colors.loading}`;
     }
 
     function setMessage(id, text, tone = "neutral") {
       const element = $(id);
+
       element.textContent = text;
-      element.classList.remove("tone-neutral", "tone-ok", "tone-error");
+      element.classList.remove(
+        "tone-neutral",
+        "tone-ok",
+        "tone-error"
+      );
       element.classList.add(`tone-${tone}`);
       element.hidden = !text;
     }
 
     function addCell(row, text, className = "text-slate-600") {
       const td = document.createElement("td");
+
       td.textContent = String(text ?? "");
       td.className = className;
+
       row.appendChild(td);
       return td;
     }
 
     function emptyTable(bodyId, colSpan, message) {
       const row = document.createElement("tr");
-      const cell = addCell(row, message, "text-center text-slate-500");
+
+      const cell = addCell(
+        row,
+        message,
+        "text-center text-slate-500"
+      );
+
       cell.colSpan = colSpan;
       cell.style.padding = "44px 20px";
+
       $(bodyId).replaceChildren(row);
     }
 
     function createBadge(label, tone) {
       const badge = document.createElement("span");
+
       badge.className = `badge badge-${tone}`;
       badge.textContent = label;
+
       return badge;
     }
 
@@ -1615,19 +1662,29 @@
 
       sidebar.classList.toggle("is-open", opened);
       overlay.classList.toggle("is-open", opened);
+
       document.body.style.overflow = opened ? "hidden" : "";
 
       sidebar.inert = mobile && !menuOpen;
       content.inert = opened;
-      openButton.setAttribute("aria-expanded", String(opened));
+
+      openButton.setAttribute(
+        "aria-expanded",
+        String(opened)
+      );
     }
 
     function closeSidebar(restoreFocus = true) {
       const wasOpen = menuOpen;
+
       menuOpen = false;
       syncSidebar();
 
-      if (restoreFocus && wasOpen && !desktop.matches) {
+      if (
+        restoreFocus &&
+        wasOpen &&
+        !desktop.matches
+      ) {
         openButton.focus();
       }
     }
@@ -1638,16 +1695,28 @@
       closeButton.focus();
     });
 
-    closeButton.addEventListener("click", () => closeSidebar());
-    overlay.addEventListener("click", () => closeSidebar());
+    closeButton.addEventListener(
+      "click",
+      () => closeSidebar()
+    );
 
-    desktop.addEventListener("change", () => closeSidebar(false));
+    overlay.addEventListener(
+      "click",
+      () => closeSidebar()
+    );
+
+    desktop.addEventListener(
+      "change",
+      () => closeSidebar(false)
+    );
 
     document.querySelectorAll(".admin-nav a").forEach(link => {
       link.addEventListener("click", event => {
         if (
           (running || deleting) &&
-          !confirm("作業仍在處理，離開可能無法取得最後結果，確定離開？")
+          !confirm(
+            "作業仍在處理，離開可能無法取得最後結果，確定離開？"
+          )
         ) {
           event.preventDefault();
           return;
@@ -1668,7 +1737,9 @@
       if (event.key !== "Tab") return;
 
       const elements = Array.from(
-        sidebar.querySelectorAll("a[href], button:not([disabled])")
+        sidebar.querySelectorAll(
+          "a[href], button:not([disabled])"
+        )
       ).filter(element => element.getClientRects().length);
 
       const first = elements[0];
@@ -1676,10 +1747,16 @@
 
       if (!first || !last) return;
 
-      if (event.shiftKey && document.activeElement === first) {
+      if (
+        event.shiftKey &&
+        document.activeElement === first
+      ) {
         event.preventDefault();
         last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
+      } else if (
+        !event.shiftKey &&
+        document.activeElement === last
+      ) {
         event.preventDefault();
         first.focus();
       }
@@ -1698,11 +1775,21 @@
         const selected = name === tab;
         const button = $(buttonId);
 
-        button.setAttribute("aria-selected", String(selected));
-        button.tabIndex = selected ? 0 : -1;
-        $(panelId).classList.toggle("hidden", !selected);
+        button.setAttribute(
+          "aria-selected",
+          String(selected)
+        );
 
-        if (selected && focus) button.focus();
+        button.tabIndex = selected ? 0 : -1;
+
+        $(panelId).classList.toggle(
+          "hidden",
+          !selected
+        );
+
+        if (selected && focus) {
+          button.focus();
+        }
       }
 
       if (tab === "enroll" && isVerifiedSession()) {
@@ -1710,11 +1797,20 @@
       }
     }
 
-    $("tabRecords").addEventListener("click", () => switchTab("records"));
-    $("tabEnroll").addEventListener("click", () => switchTab("enroll"));
+    $("tabRecords").addEventListener(
+      "click",
+      () => switchTab("records")
+    );
+
+    $("tabEnroll").addEventListener(
+      "click",
+      () => switchTab("enroll")
+    );
 
     $("tabBar").addEventListener("keydown", event => {
-      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
+      if (
+        !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)
+      ) {
         return;
       }
 
@@ -1733,7 +1829,7 @@
     });
 
     // =====================================================
-    // 樹莓派 API：集中建立網址、逾時、取消與回應檢查
+    // 樹莓派 API
     // =====================================================
     function buildPiUrl(endpoint, params = {}) {
       const base = APP_CONFIG.pi.baseUrl.replace(/\/+$/, "");
@@ -1747,7 +1843,10 @@
     }
 
     function abortAllApiRequests() {
-      activeApiControllers.forEach(controller => controller.abort());
+      activeApiControllers.forEach(controller => {
+        controller.abort();
+      });
+
       activeApiControllers.clear();
     }
 
@@ -1767,6 +1866,7 @@
 
       const requestUid = verifiedUid;
       const controller = new AbortController();
+
       let timedOut = false;
 
       const abortFromParent = () => controller.abort();
@@ -1774,7 +1874,11 @@
       if (signal?.aborted) {
         controller.abort();
       } else {
-        signal?.addEventListener("abort", abortFromParent, { once: true });
+        signal?.addEventListener(
+          "abort",
+          abortFromParent,
+          { once: true }
+        );
       }
 
       activeApiControllers.add(controller);
@@ -1795,7 +1899,11 @@
           }
 
           const token = await user.getIdToken();
-          headers.set("Authorization", `Bearer ${token}`);
+
+          headers.set(
+            "Authorization",
+            `Bearer ${token}`
+          );
         }
 
         if (
@@ -1805,13 +1913,16 @@
           throw new Error("登入狀態已變更，已取消呼叫。");
         }
 
-        const response = await fetch(buildPiUrl(endpoint, params), {
-          method,
-          headers,
-          body,
-          signal: controller.signal,
-          cache: "no-store"
-        });
+        const response = await fetch(
+          buildPiUrl(endpoint, params),
+          {
+            method,
+            headers,
+            body,
+            signal: controller.signal,
+            cache: "no-store"
+          }
+        );
 
         const text = await response.text();
         let data;
@@ -1824,7 +1935,11 @@
           );
         }
 
-        if (!data || typeof data !== "object" || Array.isArray(data)) {
+        if (
+          !data ||
+          typeof data !== "object" ||
+          Array.isArray(data)
+        ) {
           throw new Error("主機回應格式不正確。");
         }
 
@@ -1844,7 +1959,11 @@
       } finally {
         clearTimeout(timer);
         activeApiControllers.delete(controller);
-        signal?.removeEventListener("abort", abortFromParent);
+
+        signal?.removeEventListener(
+          "abort",
+          abortFromParent
+        );
       }
     }
 
@@ -1867,7 +1986,9 @@
         data.ok !== true ||
         typeof data.enrolled !== "boolean"
       ) {
-        throw new Error(data.error || `HTTP ${response.status}`);
+        throw new Error(
+          data.error || `HTTP ${response.status}`
+        );
       }
 
       return data.enrolled;
@@ -1875,27 +1996,38 @@
 
     function setPiStatus(text, tone = "neutral") {
       const element = $("piStatus");
+
       element.textContent = text;
       element.title = text;
+
       element.className =
         `max-w-[340px] truncate tone-${tone}`;
     }
 
     // =====================================================
-    // 紀錄查詢
+    // 辨識紀錄工具
     // =====================================================
     function resultType(record) {
       if (record.ok !== true) return "error";
       if (record.granted === true) return "granted";
       if (record.granted === false) return "denied";
+
       return "error";
     }
 
     function formatTime(value) {
-      if (!value || typeof value.toDate !== "function") return "—";
+      if (
+        !value ||
+        typeof value.toDate !== "function"
+      ) {
+        return "—";
+      }
 
       const date = value.toDate();
-      if (Number.isNaN(date.getTime())) return "—";
+
+      if (Number.isNaN(date.getTime())) {
+        return "—";
+      }
 
       return date.toLocaleString("zh-TW", {
         timeZone: "Asia/Taipei",
@@ -1916,42 +2048,183 @@
       };
     }
 
+    // =====================================================
+    // 全資料庫統計
+    // 不使用最新 100 筆的 records 陣列計算
+    // =====================================================
+    function renderStatistics() {
+      const ids = [
+        "totalCount",
+        "grantedCount",
+        "otherCount"
+      ];
+
+      if (statisticsLoading) {
+        ids.forEach(id => {
+          $(id).textContent = "—";
+        });
+
+        setMessage(
+          "statisticsNotice",
+          "正在統計全部辨識紀錄…"
+        );
+
+        return;
+      }
+
+      if (statisticsError) {
+        ids.forEach(id => {
+          $(id).textContent = "—";
+        });
+
+        setMessage(
+          "statisticsNotice",
+          statisticsError,
+          "error"
+        );
+
+        return;
+      }
+
+      if (!statistics) {
+        ids.forEach(id => {
+          $(id).textContent = "—";
+        });
+
+        setMessage("statisticsNotice", "");
+        return;
+      }
+
+      const number = value =>
+        value.toLocaleString("zh-TW");
+
+      $("totalCount").textContent =
+        number(statistics.total);
+
+      $("grantedCount").textContent =
+        number(statistics.granted);
+
+      $("otherCount").textContent =
+        number(statistics.other);
+
+      if (statisticsFromCache) {
+        setMessage(
+          "statisticsNotice",
+          "目前統計來自本機快取，尚未經伺服器確認；同步完成後會自動更新。"
+        );
+      } else {
+        setMessage(
+          "statisticsNotice",
+           +
+          `${APP_CONFIG.firestore.recordLimit} 筆。`,
+          "ok"
+        );
+      }
+    }
+
+    function updateRecordsConnection() {
+      if (!isVerifiedSession()) return;
+
+      if (recordsError || statisticsError) {
+        let text;
+
+        if (recordsError && statisticsError) {
+          text = "管理員已驗證，但紀錄與統計讀取失敗";
+        } else if (recordsError) {
+          text = statisticsLoading
+            ? "最新紀錄讀取失敗，全庫統計仍在載入"
+            : "全庫統計可用，但最新紀錄讀取失敗";
+        } else {
+          text = recordsLoading
+            ? "全庫統計讀取失敗，最新紀錄仍在載入"
+            : "最新紀錄可用，但全庫統計讀取失敗";
+        }
+
+        setConnection(text, "error");
+        return;
+      }
+
+      if (recordsLoading || statisticsLoading) {
+        setConnection(
+          "管理員已驗證，正在同步紀錄與全庫統計…"
+        );
+        return;
+      }
+
+      if (recordsFromCache || statisticsFromCache) {
+        setConnection(
+          "管理員已驗證，部分資料尚待伺服器確認"
+        );
+        return;
+      }
+
+      setConnection(
+        "管理員已驗證，最新紀錄與全庫統計已同步",
+        "ok"
+      );
+    }
+
+    // =====================================================
+    // 最新 100 筆識別紀錄
+    // =====================================================
     function renderRecords() {
       $("visibleCount").textContent = "0 筆";
 
       if (recordsLoading) {
-        emptyTable("recordsBody", 6, "正在載入識別紀錄…");
+        emptyTable(
+          "recordsBody",
+          6,
+          "正在載入最新識別紀錄…"
+        );
         return;
       }
 
       if (recordsError) {
-        emptyTable("recordsBody", 6, recordsError);
+        emptyTable(
+          "recordsBody",
+          6,
+          recordsError
+        );
         return;
       }
 
-      const keyword = $("searchInput").value.trim().toLowerCase();
-      const selected = $("statusFilter").value;
+      const keyword =
+        $("searchInput").value.trim().toLowerCase();
+
+      const selected =
+        $("statusFilter").value;
 
       const filtered = records.filter(record => {
         const info = studentInfo(record);
 
         const searchable = [
-          info.sid, info.name, info.room, info.bed
+          info.sid,
+          info.name,
+          info.room,
+          info.bed
         ].join(" ").toLowerCase();
 
         return searchable.includes(keyword) &&
-          (selected === "all" || resultType(record) === selected);
+          (
+            selected === "all" ||
+            resultType(record) === selected
+          );
       });
 
-      $("visibleCount").textContent = `${filtered.length} 筆`;
+      const filtering =
+        Boolean(keyword) || selected !== "all";
+
+      $("visibleCount").textContent = filtering
+        ? `${filtered.length} / 已載入 ${records.length} 筆`
+        : `已載入 ${records.length} 筆`;
 
       if (!filtered.length) {
         emptyTable(
           "recordsBody",
           6,
           records.length
-            ? "沒有符合篩選條件的紀錄。"
-            : "目前沒有識別紀錄。"
+            ? "最新紀錄中沒有符合篩選條件的資料。"
+            : "目前沒有可顯示的識別紀錄。"
         );
         return;
       }
@@ -1962,16 +2235,23 @@
         error: ["處理異常", "amber"]
       };
 
-      const fragment = document.createDocumentFragment();
+      const fragment =
+        document.createDocumentFragment();
 
       filtered.forEach(record => {
         const info = studentInfo(record);
         const row = document.createElement("tr");
 
-        addCell(row, formatTime(record.createdAt));
+        addCell(
+          row,
+          formatTime(record.createdAt)
+        );
 
         const statusCell = addCell(row, "");
-        statusCell.appendChild(createBadge(...views[resultType(record)]));
+
+        statusCell.appendChild(
+          createBadge(...views[resultType(record)])
+        );
 
         addCell(row, info.name);
         addCell(row, info.room);
@@ -1984,13 +2264,18 @@
       $("recordsBody").replaceChildren(fragment);
     }
 
+    // =====================================================
+    // 資料監聽
+    // =====================================================
     function stopRecordsListener() {
       listenerVersion += 1;
 
       unsubscribeRecords?.();
+      unsubscribeStatistics?.();
       unsubscribeUsers?.();
 
       unsubscribeRecords = null;
+      unsubscribeStatistics = null;
       unsubscribeUsers = null;
     }
 
@@ -2000,19 +2285,38 @@
       stopRecordsListener();
 
       const version = listenerVersion;
-      const valid = () =>
-        version === listenerVersion && isVerifiedSession();
 
+      const valid = () =>
+        version === listenerVersion &&
+        isVerifiedSession();
+
+      records = [];
       recordsLoading = true;
       recordsError = "";
+      recordsFromCache = false;
+
+      statistics = null;
+      statisticsLoading = true;
+      statisticsError = "";
+      statisticsFromCache = false;
+
       usersLoaded = false;
       usersError = "";
 
       renderRecords();
+      renderStatistics();
       renderEnrollStatus();
+      updateRecordsConnection();
 
+      // ---------------------------------------------------
+      // 學生名單
+      // ---------------------------------------------------
       unsubscribeUsers = onSnapshot(
-        collection(db, APP_CONFIG.firestore.usersCollection),
+        collection(
+          db,
+          APP_CONFIG.firestore.usersCollection
+        ),
+
         snapshot => {
           if (!valid()) return;
 
@@ -2028,46 +2332,78 @@
               bed: String(data.bed ?? "").trim()
             };
 
-            const sid = String(data.studentId ?? "").trim();
+            const sid =
+              String(data.studentId ?? "").trim();
 
-            if (sid) nextMap.set(sid, info);
+            if (sid) {
+              nextMap.set(sid, info);
+            }
+
             nextMap.set(docSnap.id, info);
 
             if (data.role === "student") {
               const key = sid || docSnap.id;
-              nextStudents.set(key, { sid: key, ...info });
+
+              nextStudents.set(
+                key,
+                { sid: key, ...info }
+              );
             }
           });
 
           usersMap = nextMap;
-          students = [...nextStudents.values()].sort((a, b) =>
-            a.room.localeCompare(b.room, "zh-Hant", { numeric: true }) ||
-            a.bed.localeCompare(b.bed, "zh-Hant", { numeric: true }) ||
-            a.sid.localeCompare(b.sid)
-          );
+
+          students = [...nextStudents.values()]
+            .sort((a, b) =>
+              a.room.localeCompare(
+                b.room,
+                "zh-Hant",
+                { numeric: true }
+              ) ||
+              a.bed.localeCompare(
+                b.bed,
+                "zh-Hant",
+                { numeric: true }
+              ) ||
+              a.sid.localeCompare(b.sid)
+            );
 
           usersLoaded = true;
           usersError = "";
 
           setMessage("usersNotice", "");
+
           renderRecords();
           renderEnrollStatus();
+          updateButtons();
 
-          if (activeTab === "enroll") refreshEnrollStatus();
+          if (activeTab === "enroll") {
+            refreshEnrollStatus();
+          }
         },
+
         error => {
           if (!valid()) return;
 
-          console.error("學生資料讀取失敗：", error);
+          console.error(
+            "學生資料讀取失敗：",
+            error
+          );
 
           usersMap = new Map();
           students = [];
           usersLoaded = false;
+
           usersError =
             `無法讀取學生資料（${error.code || "unknown"}），請確認 Firestore 權限。`;
 
           abortStatusQueries();
-          setMessage("usersNotice", usersError, "error");
+
+          setMessage(
+            "usersNotice",
+            usersError,
+            "error"
+          );
 
           renderRecords();
           renderEnrollStatus();
@@ -2075,15 +2411,84 @@
         }
       );
 
+      // ---------------------------------------------------
+      // 全部辨識紀錄統計
+      // 不加 orderBy、不加 limit。
+      // ---------------------------------------------------
+      unsubscribeStatistics = onSnapshot(
+        collection(
+          db,
+          APP_CONFIG.firestore.recordsCollection
+        ),
+
+        { includeMetadataChanges: true },
+
+        snapshot => {
+          if (!valid()) return;
+
+          let granted = 0;
+
+          snapshot.forEach(docSnap => {
+            if (
+              resultType(docSnap.data()) === "granted"
+            ) {
+              granted += 1;
+            }
+          });
+
+          statistics = {
+            total: snapshot.size,
+            granted,
+            other: snapshot.size - granted
+          };
+
+          statisticsLoading = false;
+          statisticsError = "";
+
+          statisticsFromCache =
+            snapshot.metadata.fromCache ||
+            snapshot.metadata.hasPendingWrites;
+
+          renderStatistics();
+          updateRecordsConnection();
+        },
+
+        error => {
+          if (!valid()) return;
+
+          console.error(
+            "全資料庫辨識統計讀取失敗：",
+            error
+          );
+
+          statistics = null;
+          statisticsLoading = false;
+
+          statisticsError =
+            `無法取得全資料庫統計（${error.code || "unknown"}），請確認 Firestore 權限。`;
+
+          renderStatistics();
+          updateRecordsConnection();
+        }
+      );
+
+      // ---------------------------------------------------
+      // 最新 100 筆：僅供表格顯示。
+      // ---------------------------------------------------
       const recordsQuery = query(
-        collection(db, APP_CONFIG.firestore.recordsCollection),
+        collection(
+          db,
+          APP_CONFIG.firestore.recordsCollection
+        ),
         orderBy("createdAt", "desc"),
         limit(APP_CONFIG.firestore.recordLimit)
       );
 
       unsubscribeRecords = onSnapshot(
         recordsQuery,
+
         { includeMetadataChanges: true },
+
         snapshot => {
           if (!valid()) return;
 
@@ -2095,73 +2500,87 @@
           recordsLoading = false;
           recordsError = "";
 
-          const granted = records.filter(
-            record => resultType(record) === "granted"
-          ).length;
+          recordsFromCache =
+            snapshot.metadata.fromCache ||
+            snapshot.metadata.hasPendingWrites;
 
-          $("totalCount").textContent = records.length;
-          $("grantedCount").textContent = granted;
-          $("otherCount").textContent = records.length - granted;
-
-          setConnection(
-            snapshot.metadata.fromCache
-              ? "管理員已驗證，目前顯示快取紀錄"
-              : "管理員已驗證，識別紀錄已同步",
-            snapshot.metadata.fromCache ? "loading" : "ok"
-          );
-
+          // 最新 100 筆不再用來更新上方統計。
           renderRecords();
+          updateRecordsConnection();
         },
+
         error => {
           if (!valid()) return;
 
-          console.error("辨識紀錄讀取失敗：", error);
+          console.error(
+            "最新辨識紀錄讀取失敗：",
+            error
+          );
 
           records = [];
           recordsLoading = false;
+
           recordsError =
-            `無法讀取紀錄（${error.code || "unknown"}），請確認 Firestore 規則。`;
+            `無法讀取最新紀錄（${error.code || "unknown"}），請確認 Firestore 規則。`;
 
-          ["totalCount", "grantedCount", "otherCount"].forEach(id => {
-            $(id).textContent = "—";
-          });
-
-          setConnection("管理員已驗證，但紀錄讀取失敗", "error");
+          // 表格失敗不清掉已成功取得的全庫統計。
           renderRecords();
+          updateRecordsConnection();
         }
       );
     }
 
-    $("searchInput").addEventListener("input", renderRecords);
-    $("statusFilter").addEventListener("change", renderRecords);
+    $("searchInput").addEventListener(
+      "input",
+      renderRecords
+    );
+
+    $("statusFilter").addEventListener(
+      "change",
+      renderRecords
+    );
 
     // =====================================================
     // 照片清單與按鈕狀態
     // =====================================================
     function updateButtons() {
       const verified = isVerifiedSession();
-      const busy = running || deleting || loggingOut;
 
-      $("choosePhotosBtn").disabled = busy || !verified;
-      $("photos").disabled = busy || !verified;
+      const busy =
+        running || deleting || loggingOut;
+
+      $("choosePhotosBtn").disabled =
+        busy || !verified;
+
+      $("photos").disabled =
+        busy || !verified;
 
       $("startEnrollBtn").disabled =
-        busy || !verified ||
-        !entries.some(entry => entry.status === "待處理");
+        busy ||
+        !verified ||
+        !entries.some(
+          entry => entry.status === "待處理"
+        );
 
-      $("downloadBtn").disabled = busy || !entries.length;
-      $("clearBtn").disabled = busy || !entries.length;
-      $("checkPiBtn").disabled = busy || !verified;
+      $("downloadBtn").disabled =
+        busy || !entries.length;
+
+      $("clearBtn").disabled =
+        busy || !entries.length;
+
+      $("checkPiBtn").disabled =
+        busy || !verified;
 
       $("statusRefreshBtn").disabled =
-        busy || !verified || statusLoading || !students.length;
+        busy ||
+        !verified ||
+        statusLoading ||
+        !students.length;
 
       $("logoutBtn").disabled = loggingOut;
     }
 
     function renderEnroll() {
-      const fragment = document.createDocumentFragment();
-
       const tones = {
         "成功": "text-emerald-700",
         "失敗": "text-red-700",
@@ -2175,19 +2594,41 @@
       };
 
       if (!entries.length) {
-        emptyTable("enrollBody", 4, "尚未選擇照片。");
+        emptyTable(
+          "enrollBody",
+          4,
+          "尚未選擇照片。"
+        );
       } else {
+        const fragment =
+          document.createDocumentFragment();
+
         entries.forEach(entry => {
           const row = document.createElement("tr");
 
-          addCell(row, entry.file.name, "break-all text-slate-600");
-          addCell(row, entry.sid || "—", "font-mono text-indigo-800");
+          addCell(
+            row,
+            entry.file.name,
+            "break-all text-slate-600"
+          );
+
+          addCell(
+            row,
+            entry.sid || "—",
+            "font-mono text-indigo-800"
+          );
+
           addCell(
             row,
             entry.status,
             `whitespace-nowrap font-medium ${tones[entry.status] || ""}`
           );
-          addCell(row, entry.detail, "text-slate-500");
+
+          addCell(
+            row,
+            entry.detail,
+            "text-slate-500"
+          );
 
           fragment.appendChild(row);
         });
@@ -2196,21 +2637,27 @@
       }
 
       const count = status =>
-        entries.filter(entry => entry.status === status).length;
+        entries.filter(
+          entry => entry.status === status
+        ).length;
 
       $("enrollSummary").textContent = entries.length
         ? `共 ${entries.length} 張｜成功 ${count("成功")}｜已註冊跳過 ${count("已註冊，跳過")}｜失敗 ${count("失敗")}｜待確認 ${count("結果待確認")}`
         : "尚未選擇照片。";
 
       const completed = entries.filter(entry =>
-        !["待處理", "查詢中", "上傳中"].includes(entry.status)
+        !["待處理", "查詢中", "上傳中"].includes(
+          entry.status
+        )
       ).length;
 
       const progress = entries.length
         ? completed / entries.length * 100
         : 0;
 
-      $("progressBar").style.width = `${progress}%`;
+      $("progressBar").style.width =
+        `${progress}%`;
+
       $("enrollProgress").setAttribute(
         "aria-valuenow",
         String(Math.round(progress))
@@ -2220,17 +2667,34 @@
     }
 
     $("choosePhotosBtn").addEventListener("click", () => {
-      if (running || deleting || !isVerifiedSession()) return;
+      if (
+        running ||
+        deleting ||
+        !isVerifiedSession()
+      ) {
+        return;
+      }
+
       $("photos").click();
     });
 
     $("photos").addEventListener("change", event => {
-      if (running || deleting || !isVerifiedSession()) return;
+      if (
+        running ||
+        deleting ||
+        !isVerifiedSession()
+      ) {
+        return;
+      }
 
       const seen = new Set();
 
-      entries = Array.from(event.target.files || []).map(file => {
-        const match = /^([0-9]{1,32})\.jpe?g$/i.exec(file.name);
+      entries = Array.from(
+        event.target.files || []
+      ).map(file => {
+        const match =
+          /^([0-9]{1,32})\.jpe?g$/i.exec(file.name);
+
         const sid = match?.[1] || "";
 
         let status = "待處理";
@@ -2238,10 +2702,12 @@
 
         if (!match) {
           status = "檔名錯誤";
-          detail = "請使用純數字學號.jpg，例如 411220413.jpg。";
+          detail =
+            "請使用純數字學號.jpg，例如 411220413.jpg。";
         } else if (seen.has(sid)) {
           status = "重複學號";
-          detail = "本次已選取相同學號，每位學生只處理一張。";
+          detail =
+            "本次已選取相同學號，每位學生只處理一張。";
         } else if (!file.size) {
           status = "失敗";
           detail = "照片檔案是空的。";
@@ -2249,26 +2715,40 @@
           seen.add(sid);
         }
 
-        return { file, sid, status, detail };
+        return {
+          file,
+          sid,
+          status,
+          detail
+        };
       });
 
       setMessage("enrollMessage", "");
       renderEnroll();
     });
 
+    // 原始分段中重複出現的事件，這裡只保留一次。
     $("clearBtn").addEventListener("click", () => {
       if (running || deleting) return;
 
       entries = [];
       $("photos").value = "";
+
       setMessage("enrollMessage", "");
       renderEnroll();
     });
 
     $("checkPiBtn").addEventListener("click", async () => {
-      if (!isVerifiedSession() || running || deleting) return;
+      if (
+        !isVerifiedSession() ||
+        running ||
+        deleting
+      ) {
+        return;
+      }
 
       const version = authVersion;
+
       $("checkPiBtn").disabled = true;
       setPiStatus("正在檢查…");
 
@@ -2278,12 +2758,18 @@
           APP_CONFIG.pi.timeouts.check
         );
 
-        if (version === authVersion && isVerifiedSession()) {
+        if (
+          version === authVersion &&
+          isVerifiedSession()
+        ) {
           setPiStatus("主機連線正常", "ok");
         }
       } catch (error) {
         if (version === authVersion) {
-          setPiStatus(`連線失敗：${errorMessage(error)}`, "error");
+          setPiStatus(
+            `連線失敗：${errorMessage(error)}`,
+            "error"
+          );
         }
       } finally {
         updateButtons();
@@ -2303,6 +2789,7 @@
 
     function abortStatusQueries() {
       statusRunId += 1;
+
       statusController?.abort();
       statusController = null;
       statusLoading = false;
@@ -2317,7 +2804,9 @@
     function renderEnrollStatus() {
       const rows = students.map(student => ({
         ...student,
-        status: enrollStatus.get(student.sid) || { state: "unknown" }
+        status: enrollStatus.get(student.sid) || {
+          state: "unknown"
+        }
       }));
 
       const enrolled = rows.filter(
@@ -2336,19 +2825,32 @@
             ? "尚無學生資料。"
             : "等待學生名單。";
 
-      const keyword = $("statusSearch").value.trim().toLowerCase();
-      const selected = $("statusListFilter").value;
+      const keyword =
+        $("statusSearch").value.trim().toLowerCase();
+
+      const selected =
+        $("statusListFilter").value;
 
       const filtered = rows.filter(row => {
         const searchable = [
-          row.sid, row.name, row.room, row.bed
+          row.sid,
+          row.name,
+          row.room,
+          row.bed
         ].join(" ").toLowerCase();
 
-        if (!searchable.includes(keyword)) return false;
-        if (selected === "all") return true;
+        if (!searchable.includes(keyword)) {
+          return false;
+        }
+
+        if (selected === "all") {
+          return true;
+        }
 
         if (selected === "other") {
-          return !["enrolled", "none"].includes(row.status.state);
+          return !["enrolled", "none"].includes(
+            row.status.state
+          );
         }
 
         return row.status.state === selected;
@@ -2370,33 +2872,48 @@
         return;
       }
 
-      const fragment = document.createDocumentFragment();
+      const fragment =
+        document.createDocumentFragment();
 
       filtered.forEach(row => {
         const tr = document.createElement("tr");
 
-        addCell(tr, row.sid, "font-mono text-indigo-800");
+        addCell(
+          tr,
+          row.sid,
+          "font-mono text-indigo-800"
+        );
+
         addCell(tr, row.name || "—");
 
         const actionCell = addCell(tr, "");
 
         if (row.status.state === "enrolled") {
-          const button = document.createElement("button");
+          const button =
+            document.createElement("button");
 
           button.type = "button";
           button.textContent = "刪除";
-          button.className = "button button-danger button-small";
+          button.className =
+            "button button-danger button-small";
 
           button.disabled =
-            running || deleting || statusLoading ||
-            loggingOut || !isVerifiedSession();
+            running ||
+            deleting ||
+            statusLoading ||
+            loggingOut ||
+            !isVerifiedSession();
 
           button.setAttribute(
             "aria-label",
             `刪除學號 ${row.sid} 的人臉資料`
           );
 
-          button.addEventListener("click", () => deleteFace(row));
+          button.addEventListener(
+            "click",
+            () => deleteFace(row)
+          );
+
           actionCell.appendChild(button);
         } else {
           actionCell.textContent = "—";
@@ -2407,7 +2924,10 @@
 
         addCell(tr, "").appendChild(
           createBadge(
-            ...(statusViews[row.status.state] || statusViews.unknown)
+            ...(
+              statusViews[row.status.state] ||
+              statusViews.unknown
+            )
           )
         );
 
@@ -2431,20 +2951,27 @@
       const targets = students.filter(student => {
         if (force) return true;
 
-        const current = enrollStatus.get(student.sid);
-        return !current || ["error", "unknown"].includes(current.state);
+        const current =
+          enrollStatus.get(student.sid);
+
+        return !current ||
+          ["error", "unknown"].includes(current.state);
       });
 
       if (!targets.length) return;
 
       const controller = new AbortController();
+
       statusController = controller;
       const runId = ++statusRunId;
 
       statusLoading = true;
 
       targets.forEach(student => {
-        enrollStatus.set(student.sid, { state: "loading" });
+        enrollStatus.set(
+          student.sid,
+          { state: "loading" }
+        );
       });
 
       setMessage("statusListMessage", "");
@@ -2456,7 +2983,10 @@
 
       async function worker() {
         while (nextIndex < targets.length) {
-          if (controller.signal.aborted || runId !== statusRunId) {
+          if (
+            controller.signal.aborted ||
+            runId !== statusRunId
+          ) {
             return;
           }
 
@@ -2478,10 +3008,16 @@
             if (runId !== statusRunId) return;
 
             failed += 1;
-            enrollStatus.set(student.sid, { state: "error" });
+
+            enrollStatus.set(
+              student.sid,
+              { state: "error" }
+            );
           }
 
-          if (runId === statusRunId) renderEnrollStatus();
+          if (runId === statusRunId) {
+            renderEnrollStatus();
+          }
         }
       }
 
@@ -2517,7 +3053,8 @@
       } else {
         setMessage(
           "statusListMessage",
-          "已更新：" + new Date().toLocaleTimeString("zh-TW", {
+          "已更新：" +
+          new Date().toLocaleTimeString("zh-TW", {
             timeZone: "Asia/Taipei",
             hour12: false
           }),
@@ -2533,8 +3070,15 @@
       refreshEnrollStatus(true);
     });
 
-    $("statusSearch").addEventListener("input", renderEnrollStatus);
-    $("statusListFilter").addEventListener("change", renderEnrollStatus);
+    $("statusSearch").addEventListener(
+      "input",
+      renderEnrollStatus
+    );
+
+    $("statusListFilter").addEventListener(
+      "change",
+      renderEnrollStatus
+    );
 
     // =====================================================
     // 刪除人臉資料
@@ -2572,6 +3116,7 @@
 
       try {
         const form = new FormData();
+
         form.append("name", row.sid);
 
         const { response, data } = await piRequest(
@@ -2585,29 +3130,44 @@
 
         if (version !== authVersion) return;
 
-        if (response.ok && data.ok === true) {
-          enrollStatus.set(row.sid, { state: "none" });
+        if (
+          response.ok &&
+          data.ok === true
+        ) {
+          enrollStatus.set(
+            row.sid,
+            { state: "none" }
+          );
 
           setMessage(
             "statusListMessage",
             `主機已確認刪除學號 ${row.sid} 的人臉資料。`,
             "ok"
           );
-        } else if (data.error === "not_enrolled") {
-          enrollStatus.set(row.sid, { state: "none" });
+        } else if (
+          data.error === "not_enrolled"
+        ) {
+          enrollStatus.set(
+            row.sid,
+            { state: "none" }
+          );
 
           setMessage(
             "statusListMessage",
             `學號 ${row.sid} 未註冊，未做任何變更。`
           );
-        } else if (data.error === "backup_failed") {
+        } else if (
+          data.error === "backup_failed"
+        ) {
           setMessage(
             "statusListMessage",
             "主機回報備份失敗，已取消刪除，請查看後端服務紀錄。",
             "error"
           );
         } else {
-          throw new Error(data.error || `HTTP ${response.status}`);
+          throw new Error(
+            data.error || `HTTP ${response.status}`
+          );
         }
       } catch (error) {
         if (version !== authVersion) return;
@@ -2622,11 +3182,15 @@
         );
       } finally {
         deleting = false;
+
         renderEnrollStatus();
         updateButtons();
       }
 
-      if (recheck && isVerifiedSession()) {
+      if (
+        recheck &&
+        isVerifiedSession()
+      ) {
         refreshEnrollStatus();
       }
     }
@@ -2635,19 +3199,30 @@
     // 批次註冊
     // =====================================================
     function describeEnrollError(data) {
-      if (data.error === "need exactly one face") {
+      if (
+        data.error === "need exactly one face"
+      ) {
         return `照片需剛好一張人臉，目前偵測到 ${data.faces ?? "未知"} 張。`;
       }
 
-      if (data.error === "cannot decode image") {
+      if (
+        data.error === "cannot decode image"
+      ) {
         return "無法讀取照片，請換一張有效的 JPG/JPEG。";
       }
 
-      return data.error || "註冊失敗，請查看辨識主機紀錄。";
+      return data.error ||
+        "註冊失敗，請查看辨識主機紀錄。";
     }
 
     $("startEnrollBtn").addEventListener("click", async () => {
-      if (!isVerifiedSession() || running || deleting) return;
+      if (
+        !isVerifiedSession() ||
+        running ||
+        deleting
+      ) {
+        return;
+      }
 
       const pending = entries.filter(
         entry => entry.status === "待處理"
@@ -2663,15 +3238,21 @@
       }
 
       const version = authVersion;
+
       const sessionValid = () =>
-        version === authVersion && isVerifiedSession();
+        version === authVersion &&
+        isVerifiedSession();
 
       abortStatusQueries();
       running = true;
 
       let stopped = false;
 
-      setMessage("enrollMessage", "正在處理，請勿關閉頁面。");
+      setMessage(
+        "enrollMessage",
+        "正在處理，請勿關閉頁面。"
+      );
+
       renderEnrollStatus();
       updateButtons();
 
@@ -2699,13 +3280,16 @@
 
             if (enrolled) {
               entry.status = "已註冊，跳過";
-              entry.detail = "保留原資料，未重複註冊。";
+              entry.detail =
+                "保留原資料，未重複註冊。";
+
               renderEnroll();
               continue;
             }
           } catch (error) {
             entry.status = "失敗";
-            entry.detail = "查詢狀態失敗：" + errorMessage(error);
+            entry.detail =
+              "查詢狀態失敗：" + errorMessage(error);
 
             if (sessionValid()) {
               setMessage(
@@ -2729,8 +3313,13 @@
           renderEnroll();
 
           const form = new FormData();
+
           form.append("name", entry.sid);
-          form.append("image", entry.file, entry.sid + ".jpg");
+          form.append(
+            "image",
+            entry.file,
+            entry.sid + ".jpg"
+          );
 
           try {
             const { response, data } = await piRequest(
@@ -2742,7 +3331,10 @@
               }
             );
 
-            if (response.ok && data.ok === true) {
+            if (
+              response.ok &&
+              data.ok === true
+            ) {
               entry.status = "成功";
               entry.detail = "註冊完成。";
             } else if (
@@ -2750,10 +3342,12 @@
               data.error === "already_enrolled"
             ) {
               entry.status = "已註冊，跳過";
-              entry.detail = "後端拒絕重複註冊。";
+              entry.detail =
+                "後端拒絕重複註冊。";
             } else {
               entry.status = "失敗";
-              entry.detail = describeEnrollError(data);
+              entry.detail =
+                describeEnrollError(data);
             }
           } catch (error) {
             entry.status = "結果待確認";
@@ -2773,20 +3367,30 @@
           }
 
           renderEnroll();
-          await new Promise(resolve => setTimeout(resolve, 500));
+
+          await new Promise(resolve => {
+            setTimeout(resolve, 500);
+          });
         }
       } finally {
         running = false;
 
         for (const entry of entries) {
           if (
-            ["成功", "已註冊，跳過", "結果待確認"].includes(entry.status)
+            [
+              "成功",
+              "已註冊，跳過",
+              "結果待確認"
+            ].includes(entry.status)
           ) {
             enrollStatus.delete(entry.sid);
           }
         }
 
-        if (sessionValid() && !stopped) {
+        if (
+          sessionValid() &&
+          !stopped
+        ) {
           setMessage(
             "enrollMessage",
             "處理完成。請查看各筆結果，並下載 CSV 留存。",
@@ -2797,7 +3401,9 @@
         renderEnroll();
         renderEnrollStatus();
 
-        if (sessionValid()) refreshEnrollStatus();
+        if (sessionValid()) {
+          refreshEnrollStatus();
+        }
       }
     });
 
@@ -2805,7 +3411,13 @@
     // CSV 匯出
     // =====================================================
     $("downloadBtn").addEventListener("click", () => {
-      if (running || deleting || !entries.length) return;
+      if (
+        running ||
+        deleting ||
+        !entries.length
+      ) {
+        return;
+      }
 
       function csvCell(value) {
         let text = String(value ?? "");
@@ -2814,7 +3426,9 @@
           text = "'" + text;
         }
 
-        return '"' + text.replaceAll('"', '""') + '"';
+        return '"' +
+          text.replaceAll('"', '""') +
+          '"';
       }
 
       const rows = [
@@ -2828,13 +3442,19 @@
       ];
 
       const csv = "\uFEFF" +
-        rows.map(row => row.map(csvCell).join(",")).join("\r\n");
+        rows.map(row =>
+          row.map(csvCell).join(",")
+        ).join("\r\n");
 
       const url = URL.createObjectURL(
-        new Blob([csv], { type: "text/csv;charset=utf-8;" })
+        new Blob(
+          [csv],
+          { type: "text/csv;charset=utf-8;" }
+        )
       );
 
       const link = document.createElement("a");
+
       link.href = url;
       link.download = "人臉照片註冊結果.csv";
 
@@ -2842,7 +3462,9 @@
       link.click();
       link.remove();
 
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setTimeout(() => {
+        URL.revokeObjectURL(url);
+      }, 1000);
     });
 
     // =====================================================
@@ -2857,6 +3479,12 @@
       records = [];
       recordsLoading = false;
       recordsError = "";
+      recordsFromCache = false;
+
+      statistics = null;
+      statisticsLoading = false;
+      statisticsError = "";
+      statisticsFromCache = false;
 
       usersMap = new Map();
       usersLoaded = false;
@@ -2864,15 +3492,12 @@
       students = [];
       enrollStatus = new Map();
 
-      ["totalCount", "grantedCount", "otherCount"].forEach(id => {
-        $(id).textContent = "—";
-      });
-
       $("visibleCount").textContent = "0 筆";
 
       setMessage("usersNotice", "");
       setMessage("statusListMessage", "");
 
+      renderStatistics();
       renderRecords();
       renderEnrollStatus();
       updateButtons();
@@ -2889,10 +3514,16 @@
       $("tabBar").hidden = true;
 
       $("authError").textContent = message;
-      $("authError").classList.toggle("hidden", !message);
+
+      $("authError").classList.toggle(
+        "hidden",
+        !message
+      );
 
       setConnection(
-        message ? "管理員驗證未通過" : "需要管理員驗證",
+        message
+          ? "管理員驗證未通過"
+          : "需要管理員驗證",
         message ? "error" : "loading"
       );
     }
@@ -2913,11 +3544,14 @@
 
         $("adminPassword").value = "";
       } catch (error) {
-        $("authError").textContent = errorMessage(error);
+        $("authError").textContent =
+          errorMessage(error);
+
         $("authError").classList.remove("hidden");
       } finally {
         $("adminLoginBtn").disabled = false;
-        $("adminLoginBtn").textContent = "驗證並進入";
+        $("adminLoginBtn").textContent =
+          "驗證並進入";
       }
     });
 
@@ -2927,18 +3561,28 @@
 
       showAuthPanel();
 
-      if (!user || (previousUid && previousUid !== user.uid)) {
+      if (
+        !user ||
+        (
+          previousUid &&
+          previousUid !== user.uid
+        )
+      ) {
         entries = [];
         $("photos").value = "";
+
         renderEnroll();
       }
 
       if (!user) return;
 
-      setConnection("正在確認 Firebase 管理員權限…");
+      setConnection(
+        "正在確認 Firebase 管理員權限…"
+      );
 
       try {
-        const tokenResult = await user.getIdTokenResult(true);
+        const tokenResult =
+          await user.getIdTokenResult(true);
 
         if (
           version !== authVersion ||
@@ -2948,7 +3592,9 @@
         }
 
         const isAdmin =
-          tokenResult.claims[APP_CONFIG.auth.requiredClaim] === true;
+          tokenResult.claims[
+            APP_CONFIG.auth.requiredClaim
+          ] === true;
 
         if (!isAdmin) {
           showAuthPanel(
@@ -2964,7 +3610,9 @@
         $("workspace").classList.remove("hidden");
         $("tabBar").hidden = false;
 
-        setConnection("管理員已驗證，正在讀取資料…");
+        setConnection(
+          "管理員已驗證，正在讀取資料…"
+        );
 
         switchTab(activeTab);
         updateButtons();
@@ -3012,11 +3660,17 @@
           "userName",
           "userRole",
           "userRoom"
-        ].forEach(key => localStorage.removeItem(key));
+        ].forEach(key => {
+          localStorage.removeItem(key);
+        });
 
-        window.location.replace(APP_CONFIG.auth.loginPage);
+        window.location.replace(
+          APP_CONFIG.auth.loginPage
+        );
       } catch (error) {
-        alert("登出失敗：" + errorMessage(error));
+        alert(
+          "登出失敗：" + errorMessage(error)
+        );
 
         if (isVerifiedSession()) {
           startRecordsListener();
@@ -3027,10 +3681,18 @@
       }
     }
 
-    $("logoutBtn").addEventListener("click", logout);
+    $("logoutBtn").addEventListener(
+      "click",
+      logout
+    );
 
     window.addEventListener("beforeunload", event => {
-      if (loggingOut || (!running && !deleting)) return;
+      if (
+        loggingOut ||
+        (!running && !deleting)
+      ) {
+        return;
+      }
 
       event.preventDefault();
       event.returnValue = "";
@@ -3046,13 +3708,18 @@
     window.addEventListener("pageshow", event => {
       updateDateDisplay();
 
-      if (event.persisted && isVerifiedSession()) {
+      if (
+        event.persisted &&
+        isVerifiedSession()
+      ) {
         startRecordsListener();
       }
     });
 
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) updateDateDisplay();
+      if (!document.hidden) {
+        updateDateDisplay();
+      }
     });
 
     // =====================================================
@@ -3060,6 +3727,7 @@
     // =====================================================
     syncSidebar();
     updateDateDisplay();
+    renderStatistics();
     renderEnroll();
     renderEnrollStatus();
     updateButtons();
