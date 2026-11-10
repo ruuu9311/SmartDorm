@@ -358,7 +358,6 @@
     }
   </style>
 </head>
-
 <body>
   <div id="page">
     <div class="flex min-h-screen flex-col items-center justify-center gap-4 text-slate-400">
@@ -507,30 +506,96 @@
       `;
     }
 
-    function dateTimeText(date, time) {
-      if (typeof date?.toDate === "function") {
-        return date.toDate().toLocaleString("zh-TW", {
-          year: "numeric",
-          month: "2-digit",
-          day: "2-digit",
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false
-        });
+    // =====================================================
+    // 時間顯示：統一輸出 yyyy/mm/dd hh:mm
+    // =====================================================
+    const TIME_ZONE = "Asia/Taipei";
+
+    // Firestore Timestamp、Date 轉成文字
+    function timestampText(value) {
+      let date = null;
+
+      if (typeof value?.toDate === "function") {
+        date = value.toDate();
+      } else if (typeof value?.seconds === "number") {
+        date = new Date(value.seconds * 1000);
+      } else if (value instanceof Date) {
+        date = value;
       }
 
-      if (
-        date &&
-        typeof date.seconds === "number"
-      ) {
-        return new Date(date.seconds * 1000)
-          .toLocaleString("zh-TW");
+      if (!date || Number.isNaN(date.getTime())) return "";
+
+      return date.toLocaleString("zh-TW", {
+        timeZone: TIME_ZONE,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+      });
+    }
+
+    // "2026-11-04 04:16:43" 轉成 yyyy/mm/dd hh:mm；其他文字原樣顯示
+    function timeFromText(value) {
+      const text = String(value ?? "")
+        .normalize("NFKC")
+        .trim();
+
+      if (!text) return "";
+
+      const match = text.match(
+        /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})[ T]+(\d{1,2}):(\d{2})/
+      );
+
+      if (!match) return text;
+
+      const [, year, month, day, hour, minute] = match;
+
+      return `${year}/${month.padStart(2, "0")}/${day.padStart(2, "0")} ` +
+        `${hour.padStart(2, "0")}:${minute}`;
+    }
+
+    function anyTimeText(value) {
+      return timestampText(value) || timeFromText(value);
+    }
+
+    function firstTime(...values) {
+      for (const value of values) {
+        const text = anyTimeText(value);
+        if (text) return text;
       }
 
-      return [
-        typeof date === "string" ? date : "",
-        typeof time === "string" ? time : ""
-      ].filter(Boolean).join(" ") || "—";
+      return "—";
+    }
+
+    function joinText(...parts) {
+      return parts
+        .filter(part => typeof part === "string" && part.trim())
+        .join(" ");
+    }
+
+    // 到達時間：優先使用最新登記時間，再依序找其他欄位
+    function packageArrivalText(pkg) {
+      const lastEntry = Array.isArray(pkg.entries)
+        ? pkg.entries[pkg.entries.length - 1]
+        : null;
+
+      return firstTime(
+        pkg.latestRegisterTime,
+        pkg.registerTime,
+        lastEntry?.registerTime,
+        pkg.createdAt,
+        joinText(pkg.arrivalDate, pkg.arrivalTime)
+      );
+    }
+
+    // 領取時間：優先使用時間戳記 pickedAt
+    function packagePickupText(pkg) {
+      return firstTime(
+        pkg.pickedAt,
+        joinText(pkg.pickupDate, pkg.pickupTime)
+      );
     }
 
     function heading(icon, title) {
@@ -1127,12 +1192,7 @@
 
               <p class="min-w-0 break-words">
                 到達時間：
-                ${escapeHtml(
-                  dateTimeText(
-                    pkg.arrivalDate,
-                    pkg.arrivalTime
-                  )
-                )}
+                ${escapeHtml(packageArrivalText(pkg))}
               </p>
             </div>
           </div>
@@ -1191,12 +1251,7 @@
                   <dt class="shrink-0">領取：</dt>
 
                   <dd class="min-w-0 break-words">
-                    ${escapeHtml(
-                      dateTimeText(
-                        pkg.pickupDate,
-                        pkg.pickupTime
-                      )
-                    )}
+                    ${escapeHtml(packagePickupText(pkg))}
                   </dd>
                 </div>
               </dl>
@@ -1228,12 +1283,7 @@
                   </td>
 
                   <td class="whitespace-nowrap text-xs text-secondary">
-                    ${escapeHtml(
-                      dateTimeText(
-                        pkg.pickupDate,
-                        pkg.pickupTime
-                      )
-                    )}
+                    ${escapeHtml(packagePickupText(pkg))}
                   </td>
 
                   <td>

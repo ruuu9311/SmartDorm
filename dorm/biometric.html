@@ -277,5 +277,167 @@
     setTimeout(() => { scanStatus.textContent = ''; }, 2000);
   });
 </script>
+  <script type="module">
+    import {
+      initializeApp, getApps, getApp
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
+
+    import {
+      getFirestore, collection, onSnapshot, query, orderBy, limit
+    } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+    const emergencyConfig = {
+      apiKey: "AIzaSyAs6t5RsKjIr0mJEI6gnk579AIcG-_FJ_I",
+      authDomain: "smartdorm-3ab79.firebaseapp.com",
+      projectId: "smartdorm-3ab79",
+      storageBucket: "smartdorm-3ab79.firebasestorage.app",
+      messagingSenderId: "240227925869",
+      appId: "1:240227925869:web:5a71f95a2f18bef1972464"
+    };
+
+    if (localStorage.getItem("userRole") === "admin") {
+      const db = getFirestore(
+        getApps().length ? getApp() : initializeApp(emergencyConfig)
+      );
+
+      const DISMISSED_KEY = "smartdorm:admin-emergency-dismissed:v1";
+
+      let dismissed;
+
+      try {
+        dismissed = new Set(
+          JSON.parse(sessionStorage.getItem(DISMISSED_KEY) || "[]")
+        );
+      } catch (error) {
+        dismissed = new Set();
+      }
+
+      function isActive(data) {
+        const status = String(data.status ?? "")
+          .normalize("NFKC").trim().toLowerCase();
+
+        return ["pending", "processing", "待處理", "待確認", "處理中"]
+          .includes(status);
+      }
+
+      const overlay = document.createElement("div");
+
+      overlay.style.cssText =
+        "position:fixed;inset:0;z-index:2147483000;display:none;" +
+        "align-items:center;justify-content:center;padding:16px;" +
+        "background:rgba(15,23,42,.6);";
+
+      document.body.appendChild(overlay);
+
+      function showPopup(alerts) {
+        overlay.replaceChildren();
+
+        if (!alerts.length) {
+          overlay.style.display = "none";
+          return;
+        }
+
+        const box = document.createElement("div");
+
+        box.setAttribute("role", "alertdialog");
+        box.setAttribute("aria-modal", "true");
+
+        box.style.cssText =
+          "width:min(420px,100%);padding:22px;border-radius:14px;" +
+          "border-top:6px solid #C62D42;background:#FFF5F6;color:#8E2736;" +
+          "font:14px/1.6 'Noto Sans TC',system-ui,sans-serif;" +
+          "box-shadow:0 18px 48px rgba(157,30,48,.35);";
+
+        const title = document.createElement("h2");
+
+        title.textContent = `緊急求助 ${alerts.length} 件`;
+        title.style.cssText =
+          "margin:0 0 10px;font-size:20px;font-weight:700;color:#A91F32;";
+
+        box.appendChild(title);
+
+        alerts.slice(0, 3).forEach(([, data]) => {
+          const room = [data.room, data.bed]
+            .map(value => String(value ?? "").trim())
+            .filter(Boolean)
+            .join("-") || "—";
+
+          const line = document.createElement("p");
+
+          line.textContent =
+            `${room} 房／床－${data.name || "—"}（${data.studentId || "—"}）`;
+
+          line.style.cssText = "margin:0 0 6px;overflow-wrap:anywhere;";
+          box.appendChild(line);
+        });
+
+        const actions = document.createElement("div");
+
+        actions.style.cssText = "display:flex;gap:8px;margin-top:14px;";
+
+        const go = document.createElement("a");
+
+        go.href = "./admin-medical.html";
+        go.textContent = "前往處理";
+
+        go.style.cssText =
+          "flex:1;padding:10px;border-radius:9px;background:#B42335;" +
+          "color:#fff;text-align:center;font-weight:700;text-decoration:none;";
+
+        const close = document.createElement("button");
+
+        close.type = "button";
+        close.textContent = "關閉";
+
+        close.style.cssText =
+          "flex:1;padding:10px;border:1px solid #B42335;border-radius:9px;" +
+          "background:#fff;color:#9F2435;font:inherit;font-weight:700;" +
+          "cursor:pointer;";
+
+        close.addEventListener("click", () => {
+          alerts.forEach(([id]) => dismissed.add(id));
+
+          try {
+            sessionStorage.setItem(
+              DISMISSED_KEY,
+              JSON.stringify([...dismissed])
+            );
+          } catch (error) {}
+
+          overlay.style.display = "none";
+        });
+
+        actions.append(go, close);
+        box.appendChild(actions);
+
+        overlay.appendChild(box);
+        overlay.style.display = "flex";
+      }
+
+      onSnapshot(
+        query(
+          collection(db, "medical"),
+          orderBy("createdAt", "desc"),
+          limit(200)
+        ),
+
+        snapshot => {
+          const active = snapshot.docs
+            .filter(item => isActive(item.data()))
+            .map(item => [item.id, item.data()]);
+
+          const activeIds = new Set(active.map(([id]) => id));
+
+          dismissed = new Set(
+            [...dismissed].filter(id => activeIds.has(id))
+          );
+
+          showPopup(active.filter(([id]) => !dismissed.has(id)));
+        },
+
+        error => console.error("緊急通報監聽失敗：", error)
+      );
+    }
+  </script>
 </body>
 </html>
